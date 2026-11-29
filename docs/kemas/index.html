@@ -330,7 +330,7 @@ legend { font-family: var(--f-mono); font-size: 11px; letter-spacing: .09em; tex
 @media (prefers-reduced-motion: no-preference) { .card, .btn, .filter { transition: border-color .15s, background .15s, filter .15s; } }
 html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 720px), (pointer: coarse) { input, select, textarea { font-size: 16px !important; } .card .next { padding: 8px 0; } .btn { min-height: 40px; } }
-@media (max-width: 560px) { .long { display: none; } .short { display: inline; } .sync-chip { padding: 6px 9px; } .brand span { display: none; } .brand b { font-size: 17px; font-stretch: 100%; letter-spacing: 0; } .brand { min-width: 0; } #new-btn { padding: 7px 11px; } header.top .wrap { gap: 10px; padding-block: 10px; } .tabs { order: 3; width: 100%; } .tabs button { flex: 1; } }
+@media (max-width: 560px) { .long { display: none; } .short { display: inline; } .sync-chip { padding: 6px 9px; } .brand span { display: none; } .brand b { font-size: 17px; font-stretch: 100%; letter-spacing: 0; } .brand { min-width: 0; } #new-btn { padding: 7px 11px; } header.top .wrap { gap: 10px; padding-block: 10px; } .tabs { order: 3; width: 100%; } .tabs button { flex: 1; padding: 7px 6px; white-space: nowrap; font-size: 13.5px; } }
 </style>
 </head>
 <body>
@@ -340,7 +340,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     <div class="brand"><b>KEMAS APPAREL</b><span>Job board</span></div>
     <nav class="tabs" role="tablist" aria-label="Views">
       <button id="tab-board" role="tab" data-tab="board" aria-selected="true">Board</button>
-      <button id="tab-drops" role="tab" data-tab="drops" aria-selected="false">Drops</button>
+      <button id="tab-drops" role="tab" data-tab="drops" aria-selected="false"><span class="long">Self shirt projects</span><span class="short">Self shirts</span></button>
       <button id="tab-jobs" role="tab" data-tab="jobs" aria-selected="false">All jobs</button>
       <button id="tab-money" role="tab" data-tab="money" aria-selected="false">Money</button>
     </nav>
@@ -591,7 +591,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   /* ---------- board ---------- */
   function cardHTML(p) {
     const s = stageOf(p.stage), c = calc(p), d = dueInfo(p);
-    const chips = [...(isDrop(p) ? [`<span class="chip drop">KEMAS DROP</span>`] : []), `<span class="chip">${c.q.toLocaleString()} pcs</span>`];
+    const chips = [...(isDrop(p) ? [`<span class="chip drop">SELF SHIRT</span>`] : []), `<span class="chip">${c.q.toLocaleString()} pcs</span>`];
     const bcx = buyerCalc(p);
     if (bcx.n) chips.push(`<span class="chip">${bcx.n} buyers</span>`);
     if (bcx.check) chips.push(`<span class="chip warn">${bcx.check} to check</span>`);
@@ -613,7 +613,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     const da = a.due ? parseDay(a.due).getTime() : Infinity, dbb = b.due ? parseDay(b.due).getTime() : Infinity;
     return da - dbb || String(a.code).localeCompare(String(b.code));
   }
-  const kindBar = () => `<div class="kindbar">${[["all", "All"], ["client", "Client orders"], ["own", "Kemas drops"]].map(([k, l]) => `<button type="button" class="filter" data-kindf="${k}" aria-pressed="${state.kindFilter === k}">${l}</button>`).join("")}</div>`;
+  const kindBar = () => `<div class="kindbar">${[["all", "All"], ["client", "Client orders"], ["own", "Self shirt projects"]].map(([k, l]) => `<button type="button" class="filter" data-kindf="${k}" aria-pressed="${state.kindFilter === k}">${l}</button>`).join("")}</div>`;
   function renderBoard() {
     const ps = state.projects.filter(kindOk);
     const cols = [...STAGES];
@@ -732,7 +732,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === state.tab)));
     const v = $("#view");
     if (!state.loaded) { v.innerHTML = `<div class="loading">Loading your projects…</div>`; return; }
-    if (!state.projects.length) {
+    if (!state.projects.length && state.tab !== "drops") {
       v.innerHTML = `<div class="viewhead"></div><div class="empty-state"><h3>No projects yet</h3><p>Add your first shirt project: the client, how many pieces, what you charge and what it costs you. It will show up on the board by stage.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn primary" type="button" data-new>+ New project</button><label class="btn" for="import-file">Import backup</label></div><input id="import-file" type="file" accept="application/json,.json" hidden></div>`;
       return;
     }
@@ -1122,7 +1122,7 @@ function updateKemasAgentCodes() {
     const lines = setup.variants.map(v => `- ${v.name}: ${money(num(v.price))}`);
     const description = [setup.info.trim(), lines.length ? "Price per shirt:\n" + lines.join("\n") : "", "Tick how many shirts you want in each size. Leave the other sizes empty."].filter(Boolean).join("\n\n");
     const cfg = { key, title: setup.title, description, pickups: setup.pickups, sizes, types: setup.variants.map(v => ({ name: v.name, help: `${money(num(v.price))} each` })) };
-    return `// KEMAS APPAREL order system for one drop.
+    return `// KEMAS APPAREL order system for one self shirt project.
 // 1. Press Run with "setup" selected. It makes the main order form and the orders spreadsheet.
 // 2. Deploy > New deployment > type: Web app. Execute as: Me. Who has access: Anyone. Deploy.
 // 3. Copy the Web app URL into the Kemas app. The app then syncs orders and makes agent forms.
@@ -1267,7 +1267,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 `;
   }
   async function gsFetch(d, params) {
-    if (!d.gs || !d.gs.url || !d.gs.key) throw new Error("This drop isn't connected to Google yet.");
+    if (!d.gs || !d.gs.url || !d.gs.key) throw new Error("This project isn't connected to Google yet.");
     let u;
     try { u = new URL(d.gs.url); } catch (_) { throw new Error("That web app link isn't valid."); }
     if (!/^script\.google(usercontent)?\.com$/.test(u.hostname)) throw new Error("Paste the Web app URL from Apps Script. It starts with https://script.google.com/");
@@ -1324,8 +1324,8 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
   }
   function renderDrops() {
     const drops = state.projects.filter(isDrop).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
-    const head = `<div class="viewhead"><div><h2>Kemas drops</h2><p>Your own shirts. Every agent has their own Google Form, and all of it comes together here.</p></div><button class="btn small primary" type="button" data-newdrop>+ New drop</button></div>`;
-    if (!drops.length) return head + `<div class="empty-state"><h3>No drops yet</h3><p>A drop is a shirt you sell yourself, like PASUM Retro or UM Legacy. Start a new one, or open an existing project and switch it to <b>Kemas drop</b>.</p><button class="btn primary" type="button" data-newdrop>+ New drop</button></div>`;
+    const head = `<div class="viewhead"><div><h2>Self shirt projects</h2><p>Shirts you design and sell yourself. Every agent has their own Google Form, and all of it comes together here.</p></div><button class="btn small primary" type="button" data-newdrop>+ New self shirt project</button></div>`;
+    if (!drops.length) return head + `<div class="empty-state"><h3>No self shirt projects yet</h3><p>These are shirts you sell yourself, like PASUM Retro or UM Legacy. Start a new one, or open an existing project and switch its type to <b>Self shirt project</b>.</p><button class="btn primary" type="button" data-newdrop>+ New self shirt project</button></div>`;
     return head + `<div class="drops">${drops.map(p => {
       const c = calc(p), bc = buyerCalc(p), s = stageOf(p.stage), base = baseCalc(p);
       const board = agentsOf(p).map(a => ({ a, st: agentStats(p, a, base.q, base.sale) })).sort((x, y) => y.st.pcs - x.st.pcs);
@@ -1447,7 +1447,7 @@ function createKemasOrderForm() {
         onSave(clone(setup)); draw();
         wrap.querySelector("#fm-out").innerHTML = `<fieldset><legend>Your order system</legend>
           <ol class="steps">
-            <li>On a laptop, open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> signed in to the Google account that should own the forms. Name the project after this drop.</li>
+            <li>On a laptop, open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> signed in to the Google account that should own the forms. Name it after this shirt project.</li>
             <li>Delete what's in the editor, paste the script, check <b>setup</b> is picked next to Run, then press <b>Run</b>. Allow access (Advanced → Go to project → Allow).</li>
             <li>Optional: open the main form from the log and add a <b>File upload</b> question called <b>Payment receipt</b>. Do it now, before making agent forms, so their copies get it too.</li>
             <li>Press <b>Deploy → New deployment</b>, pick type <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then <b>Deploy</b>. Copy the <b>Web app URL</b>.</li>
@@ -1539,7 +1539,7 @@ function createKemasOrderForm() {
       <div class="sheet-head"><div><div class="code">${esc(draft.code)}</div><h2 id="m-title">${isNew ? "New project" : esc(draft.name || "Project")}</h2></div><button type="button" class="x" id="m-close" aria-label="Close">×</button></div>
       <div class="sheet-body">
         <fieldset><legend>Stage</legend><div class="stages" id="m-stages">${ALL.map(s => `<button type="button" style="--c:var(${s.c})" data-stage="${s.id}" aria-pressed="${draft.stage === s.id}">${esc(s.label)}</button>`).join("")}</div></fieldset>
-        <fieldset><legend>Type</legend><div class="toggles" id="m-kind"><button type="button" class="toggle" data-kind="client" aria-pressed="${!isDrop(draft)}">Client order (I'm supplying)</button><button type="button" class="toggle" data-kind="own" aria-pressed="${isDrop(draft)}">Kemas drop (my own shirts)</button></div></fieldset>
+        <fieldset><legend>Type</legend><div class="toggles" id="m-kind"><button type="button" class="toggle" data-kind="client" aria-pressed="${!isDrop(draft)}">Client order (I'm supplying)</button><button type="button" class="toggle" data-kind="own" aria-pressed="${isDrop(draft)}">Self shirt project (my own shirts)</button></div></fieldset>
         <fieldset id="m-gs-fs" ${isDrop(draft) ? "" : "hidden"}><legend>Orders from Google Forms</legend><div id="m-gs"></div></fieldset>
         <fieldset><legend>Project</legend><div class="grid2">
           <div class="field full"><label for="f-name">Project name</label><input id="f-name" name="name" required value="${esc(draft.name)}" placeholder="e.g. Futsal club jersey 2027"><span class="err" id="name-err" hidden>Give the project a name so you can find it later.</span></div>
@@ -1675,7 +1675,7 @@ function createKemasOrderForm() {
       const box = $("#m-gs"); if (!box) return;
       const g = draft.gs || {};
       if (!g.url) {
-        box.innerHTML = `<div class="gs-box"><p class="note" style="font-size:14px;color:var(--ink)">Each drop gets its own order system: a main form, one form per agent, and one spreadsheet with a tab per agent plus an <b>ALL</b> tab that combines them. Buyers never have to pick an agent code; the form they use says who sold it.</p>
+        box.innerHTML = `<div class="gs-box"><p class="note" style="font-size:14px;color:var(--ink)">Each self shirt project gets its own order system: a main form, one form per agent, and one spreadsheet with a tab per agent plus an <b>ALL</b> tab that combines them. Buyers never have to pick an agent code; the form they use says who sold it.</p>
           <div class="share-row"><button type="button" class="btn small primary" data-gs="setup">Set up order forms</button></div></div>`;
         return;
       }
@@ -1683,7 +1683,7 @@ function createKemasOrderForm() {
         <div class="bstats" style="margin:0"><span class="chip ok">Connected</span><span class="chip">Synced ${esc(ago(g.lastSync))}</span><span class="chip">${num(g.rows)} rows in the sheet</span></div>
         <div class="gs-links">${g.sheetUrl ? `<a href="${esc(g.sheetUrl)}" target="_blank" rel="noopener">Open orders sheet</a>` : ""}${g.directUrl ? `<a href="${esc(g.directUrl)}" target="_blank" rel="noopener">Main order form</a><button type="button" class="linkbtn" data-gs="copydirect">Copy main form link</button>` : ""}</div>
         <div class="share-row"><button type="button" class="btn small primary" data-gs="sync">Sync orders now</button><button type="button" class="btn small" data-gs="setup">Form setup &amp; script</button></div>
-        <p class="note" id="gs-msg">New orders from every agent's form come in when you sync. The Drops tab also syncs by itself when you open it.</p></div>`;
+        <p class="note" id="gs-msg">New orders from every agent's form come in when you sync. The Self shirt projects tab also syncs by itself when you open it.</p></div>`;
     }
     drawGs();
     $("#m-kind").addEventListener("click", e => {
