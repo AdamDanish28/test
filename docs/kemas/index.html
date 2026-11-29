@@ -300,6 +300,13 @@ legend { font-family: var(--f-mono); font-size: 11px; letter-spacing: .09em; tex
 .code-out { background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-family: var(--f-mono); font-size: 12px; line-height: 1.5; max-height: 260px; overflow: auto; white-space: pre; margin: 0; }
 .var-row { display: grid; grid-template-columns: minmax(0, 1fr) 100px 34px; gap: 6px; align-items: center; }
 .var-row + .var-row { margin-top: 6px; }
+.var-photos { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0 12px; font-size: 12.5px; color: var(--muted); }
+.vph { width: 52px; height: 52px; padding: 0; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--sunk); flex: none; }
+.vph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vph[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.vph.none { font-size: 11px; color: var(--muted); }
+.qr-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.qr-row img { width: 96px; height: 96px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .check-row { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .agents { display: flex; flex-direction: column; gap: 10px; }
 .agent { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--paper); }
@@ -751,7 +758,12 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   })();
   const photoMem = new Map(), photoLoading = new Map();
   const MAX_PHOTOS = 12;
-  function findPhoto(id, extra) { for (const p of [...(extra || []), ...state.projects]) { const ph = (p.photos || []).find(x => x.id === id); if (ph) return ph; } return null; }
+  function findPhoto(id, extra) {
+    const qr = state.priceList && state.priceList.payment && state.priceList.payment.qr;
+    if (qr && qr.id === id) return qr;
+    for (const p of [...(extra || []), ...state.projects]) { const ph = (p.photos || []).find(x => x.id === id); if (ph) return ph; }
+    return null;
+  }
   function photoURL(ph) {
     if (!ph) return Promise.resolve(null);
     if (photoMem.has(ph.id)) return Promise.resolve(photoMem.get(ph.id));
@@ -1117,11 +1129,38 @@ function updateKemasAgentCodes() {
   }
   /* ---------- Kemas drops: one form per agent, one spreadsheet, a web app the app syncs with ---------- */
   const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 56]).join("");
-  function dropScript(setup, key) {
+  // Pictures for the form: a design photo per shirt type and the payment QR. A script can only fetch them
+  // from a web address, so they come from the private Gists that sync made.
+  function formImages(d, setup) {
+    const photos = d.photos || [], missing = [];
+    const types = setup.variants.map(v => {
+      if (!v.photo) return "";
+      const ph = photos.find(x => x.id === v.photo);
+      if (!ph) return "";
+      if (!ph.raw) { missing.push(`the photo for ${v.name}`); return ""; }
+      return ph.raw;
+    });
+    const pay = (state.priceList && state.priceList.payment) || {};
+    let payment = null;
+    if (pay.qr) { if (pay.qr.raw) payment = { title: pay.title || "Payment QR", url: pay.qr.raw }; else missing.push("the payment QR"); }
+    return { types, payment, missing };
+  }
+  const IMG_HELPER = `
+function addImage_(form, title, url) {
+  try {
+    var text = UrlFetchApp.fetch(url).getContentText();
+    var m = text.match(/^data:(image\\/[a-z+]+);base64,(.+)$/);
+    if (!m) { Logger.log("Picture for " + title + " isn't an image."); return; }
+    form.addImageItem().setTitle(title).setImage(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], "image"));
+  } catch (e) { Logger.log("Couldn't add the picture for " + title + ": " + e); }
+}
+`;
+  function dropScript(setup, key, imgs) {
+    imgs = imgs || { types: [], payment: null };
     const sizes = setup.sizes.length ? setup.sizes : SIZES.slice(0, 7);
     const lines = setup.variants.map(v => `- ${v.name}: ${money(num(v.price))}`);
     const description = [setup.info.trim(), lines.length ? "Price per shirt:\n" + lines.join("\n") : "", "Tick how many shirts you want in each size. Leave the other sizes empty."].filter(Boolean).join("\n\n");
-    const cfg = { key, title: setup.title, description, pickups: setup.pickups, sizes, types: setup.variants.map(v => ({ name: v.name, help: `${money(num(v.price))} each` })) };
+    const cfg = { key, title: setup.title, description, pickups: setup.pickups, sizes, types: setup.variants.map((v, i) => ({ name: v.name, help: `${money(num(v.price))} each`, image: imgs.types[i] || "" })), payment: imgs.payment };
     return `// KEMAS APPAREL order system for one self shirt project.
 // 1. Press Run with "setup" selected. It makes the main order form and the orders spreadsheet.
 // 2. Deploy > New deployment > type: Web app. Execute as: Me. Who has access: Anyone. Deploy.
@@ -1158,12 +1197,14 @@ function buildForm_() {
   if (CONFIG.pickups.length) form.addListItem().setTitle("Pickup point").setChoiceValues(CONFIG.pickups).setRequired(true);
   else form.addTextItem().setTitle("College / address").setRequired(true);
   CONFIG.types.forEach(function (t) {
+    if (t.image) addImage_(form, t.name, t.image);
     form.addGridItem().setTitle(t.name + " — how many per size?").setHelpText(t.help).setRows(CONFIG.sizes).setColumns(["1", "2", "3", "4", "5"]);
   });
+  if (CONFIG.payment) addImage_(form, CONFIG.payment.title, CONFIG.payment.url);
   form.addParagraphTextItem().setTitle("Notes (optional)");
   return form;
 }
-
+${IMG_HELPER}
 function tabForForm_(ss, form, known) {
   var tabs = ss.getSheets(), id = form.getId(), loose = null;
   for (var i = 0; i < tabs.length; i++) {
@@ -1352,7 +1393,8 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
     }).join("")}</div>`;
   }
 
-  function formScript(setup) {
+  function formScript(setup, imgs) {
+    imgs = imgs || { types: [], payment: null };
     const sizes = setup.sizes.length ? setup.sizes : SIZES.slice(0, 7);
     const lines = setup.variants.map(v => `- ${v.name}: ${money(num(v.price))}`);
     const desc = [setup.info.trim(), lines.length ? "Price per shirt:\n" + lines.join("\n") : "", "Tick how many shirts you want in each size. Leave the other sizes empty."].filter(Boolean).join("\n\n");
@@ -1367,10 +1409,12 @@ function createKemasOrderForm() {
   ${(setup.agents || []).length ? `form.addListItem().setTitle("Agent code").setHelpText(${J(AGENT_HELP)}).setChoiceValues(${J(agentChoices(setup.agents))});` : ""}
   ${setup.pickups.length ? `form.addListItem().setTitle("Pickup point").setChoiceValues(${J(setup.pickups)}).setRequired(true);` : `form.addTextItem().setTitle("College / address").setRequired(true);`}
   var sizes = ${J(sizes)};
-  var types = ${J(setup.variants.map(v => ({ name: v.name, help: `${money(num(v.price))} each` })))};
+  var types = ${J(setup.variants.map((v, i) => ({ name: v.name, help: `${money(num(v.price))} each`, image: imgs.types[i] || "" })))};
   types.forEach(function (t) {
+    if (t.image) addImage_(form, t.name, t.image);
     form.addGridItem().setTitle(t.name + " — how many per size?").setHelpText(t.help).setRows(sizes).setColumns(["1", "2", "3", "4", "5"]);
   });
+  ${imgs.payment ? `addImage_(form, ${J(imgs.payment.title)}, ${J(imgs.payment.url)});` : ""}
   form.addParagraphTextItem().setTitle("Notes (optional)");
   var sheet = SpreadsheetApp.create(title + " (responses)");
   form.setDestination(FormApp.DestinationType.SPREADSHEET, sheet.getId());
@@ -1378,7 +1422,7 @@ function createKemasOrderForm() {
   Logger.log("Edit the form: " + form.getEditUrl());
   Logger.log("Responses sheet: " + sheet.getUrl());
 }
-`;
+${IMG_HELPER}`;
   }
   function openFormMaker(d, onSave, onConnect) {
     const drop = isDrop(d);
@@ -1402,26 +1446,49 @@ function createKemasOrderForm() {
     </div>`;
     document.body.appendChild(wrap);
     const body = wrap.querySelector("#fm-body");
+    const missingNote = () => { const m = formImages(d, setup).missing; return m.length ? `<p class="err" style="margin-bottom:8px">The script can't add ${esc(m.join(" and "))} yet: pictures reach Google through your sync. Turn on sync at the top of the app, save the project, wait for <b>Synced</b>, then make the script again.</p>` : ""; };
+    const photoPicker = (v, i) => (d.photos || []).length ? `<div class="var-photos" data-v="${i}"><span>Photo:</span><button type="button" class="vph none" data-vphoto="" aria-pressed="${!v.photo}" aria-label="No photo">None</button>${d.photos.map((ph, k) => `<button type="button" class="vph" data-vphoto="${esc(ph.id)}" aria-pressed="${v.photo === ph.id}" aria-label="Design photo ${k + 1}"><img data-ph="${esc(ph.id)}" alt=""></button>`).join("")}</div>` : "";
+    const payBox = () => { const pay = state.priceList.payment || {}; return `<fieldset class="pl-sec"><legend>Payment</legend>
+        <div class="qr-row">${pay.qr ? `<img data-ph="${esc(pay.qr.id)}" alt="Payment QR">` : ""}<div class="col" style="flex:1;min-width:200px;gap:8px">
+          <div class="field"><label for="fm-qrt">Title above the QR</label><input id="fm-qrt" data-pay="title" value="${esc(pay.title || "")}" placeholder="QR (CIMB 1234 5678)"></div>
+          <div class="share-row"><label class="btn small" for="fm-qr">${pay.qr ? "Change QR" : "Upload payment QR"}</label><input id="fm-qr" type="file" accept="image/*" hidden>${pay.qr ? `<button type="button" class="linkbtn danger" data-fm="rmqr">Remove</button>` : ""}</div>
+        </div></div>
+        <p class="note">Saved once and used on every form. A <b>Payment receipt</b> upload can't be added by a script (Google doesn't allow it), so add that question to the main form by hand. Agent forms are copies, so they get it too.</p>
+      </fieldset>`; };
     function draw() {
       body.innerHTML = `<p class="note" style="font-size:14px">This builds a Google Form that asks each buyer for their name, phone, pickup point and how many shirts per size. The app can read its responses exactly, with no guessing.</p>
         <div class="field"><label for="fm-t">Form title</label><input id="fm-t" data-s="title" value="${esc(setup.title)}"></div>
         <fieldset class="pl-sec"><legend>Shirt types and prices</legend>
-          ${setup.variants.map((v, i) => `<div class="var-row" data-v="${i}"><input class="inp" data-vf="name" value="${esc(v.name)}" placeholder="e.g. Maroon, or Long sleeve" aria-label="Shirt type"><input class="inp" data-vf="price" type="number" step="0.01" inputmode="decimal" value="${esc(v.price)}" placeholder="${esc(state.currency)}" aria-label="Price"><button type="button" class="x2" data-fm="rmv" aria-label="Remove" style="border:0;background:transparent;font-size:18px;color:var(--muted)">×</button></div>`).join("")}
+          ${setup.variants.map((v, i) => `<div><div class="var-row" data-v="${i}"><input class="inp" data-vf="name" value="${esc(v.name)}" placeholder="e.g. Maroon, or Long sleeve" aria-label="Shirt type"><input class="inp" data-vf="price" type="number" step="0.01" inputmode="decimal" value="${esc(v.price)}" placeholder="${esc(state.currency)}" aria-label="Price"><button type="button" class="x2" data-fm="rmv" aria-label="Remove" style="border:0;background:transparent;font-size:18px;color:var(--muted)">×</button></div>${photoPicker(v, i)}</div>`).join("")}
           <div><button type="button" class="linkbtn" data-fm="addv">+ Add shirt type</button></div>
-          <p class="note">Each type gets its own size grid. Use the colour or sleeve in the name (e.g. "Maroon", "Navy long sleeve") so the app can sort them.</p>
+          <p class="note">Each type gets its own size grid${(d.photos || []).length ? ", with the design photo you pick shown above it" : ". Add design photos to the project to show them on the form"}. Use the colour, collar or sleeve in the name (e.g. "Maroon", "Retro collar") so the app can sort them.</p>
         </fieldset>
+        ${payBox()}
         <fieldset><legend>Sizes on the form</legend><div class="toggles">${SIZES.map(k => `<button type="button" class="toggle" data-size="${k}" aria-pressed="${setup.sizes.includes(k)}">${k}</button>`).join("")}</div></fieldset>
         <div class="field"><label for="fm-p">Pickup points (one per line)</label><textarea id="fm-p" data-s="pickups" placeholder="KK12&#10;KK7&#10;Kona Mokapot">${esc(setup.pickups.join("\n"))}</textarea><span class="help">Leave empty to ask for their college or address instead.</span></div>
         <div class="field"><label for="fm-i">Shown at the top of the form</label><textarea id="fm-i" data-s="info" placeholder="Payment: Maybank 1234 5678 (Kemas Apparel). Closes 20 Dec. Pickup from 5 Jan.">${esc(setup.info)}</textarea><span class="help">Payment details, closing date, pickup dates. The prices are added for you.</span></div>
         ${drop ? `<p class="note">This becomes your main order form. Each agent gets their own copy of it, made from the app once you're connected.</p>` : setup.agents.length ? `<p class="note">The form also asks for an agent code. Choices: ${esc(agentChoices(setup.agents).join(", "))}.</p>` : `<p class="note">Add agents to this project first if you want the form to ask for an agent code.</p>`}
         <div id="fm-out"></div>`;
+      hydratePhotos(body, [d]);
     }
     draw();
+    body.addEventListener("change", async e => {
+      if (e.target.id !== "fm-qr") return;
+      const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+      try {
+        const { data, w, h } = await shrinkImage(f);
+        const id = "qr" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        await photoDB.set(id, data); photoMem.set(id, data);
+        state.priceList = { ...state.priceList, payment: { title: (state.priceList.payment || {}).title || "Payment QR", qr: { id, w, h, at: new Date().toISOString() } } };
+        state.priceListAt = new Date().toISOString(); persist(); draw(); toast("Payment QR saved");
+      } catch (_) { toast("That file couldn't be opened as a picture."); }
+    });
     body.addEventListener("input", e => {
       const t = e.target;
       if (t.dataset.s === "pickups") setup.pickups = t.value.split("\n").map(x => x.trim()).filter(Boolean);
       else if (t.dataset.s) setup[t.dataset.s] = t.value;
       const row = t.closest("[data-v]"); if (row && t.dataset.vf) setup.variants[+row.dataset.v][t.dataset.vf] = t.value;
+      if (t.dataset.pay === "title") { clearTimeout(body._pt); const v = t.value; body._pt = setTimeout(() => { state.priceList = { ...state.priceList, payment: { ...(state.priceList.payment || {}), title: v } }; state.priceListAt = new Date().toISOString(); persist(); }, 600); }
     });
     const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey, true); };
     const onKey = e => { if (e.key === "Escape") { e.stopImmediatePropagation(); close(); } };
@@ -1429,11 +1496,13 @@ function createKemasOrderForm() {
     wrap.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.size) { const k = b.dataset.size; setup.sizes = setup.sizes.includes(k) ? setup.sizes.filter(x => x !== k) : SIZES.filter(x => x === k || setup.sizes.includes(x)); b.setAttribute("aria-pressed", String(setup.sizes.includes(k))); return; }
+      if (b.dataset.vphoto !== undefined) { const i = +b.closest("[data-v]").dataset.v; setup.variants[i].photo = b.dataset.vphoto || ""; b.closest(".var-photos").querySelectorAll(".vph").forEach(x => x.setAttribute("aria-pressed", String(x === b))); return; }
       const a = b.dataset.fm; if (!a) return;
+      if (a === "rmqr") { const pay = { ...(state.priceList.payment || {}) }; delete pay.qr; state.priceList = { ...state.priceList, payment: pay }; state.priceListAt = new Date().toISOString(); persist(); draw(); return; }
       if (a === "close") close();
       else if (a === "addv") { setup.variants.push({ name: "", price: "" }); draw(); }
       else if (a === "rmv") { setup.variants.splice(+b.closest("[data-v]").dataset.v, 1); draw(); }
-      else if (a === "copy") copyText(drop ? dropScript(setup, d.gs.key) : formScript(setup)).then(() => toast("Script copied"));
+      else if (a === "copy") copyText(drop ? dropScript(setup, d.gs.key, formImages(d, setup)) : formScript(setup, formImages(d, setup))).then(() => toast("Script copied"));
       else if (a === "connect") {
         const inp = wrap.querySelector("#fm-url"), msg = wrap.querySelector("#fm-msg");
         d.gs.url = inp.value.trim(); msg.className = "note"; msg.textContent = "Connecting…"; b.disabled = true;
@@ -1453,7 +1522,7 @@ function createKemasOrderForm() {
             <li>Press <b>Deploy → New deployment</b>, pick type <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then <b>Deploy</b>. Copy the <b>Web app URL</b>.</li>
             <li>Paste it below and tap <b>Connect</b>. After that, make agent forms and sync orders straight from the app.</li>
           </ol>
-          <pre class="code-out">${esc(dropScript(setup, d.gs.key))}</pre>
+          ${missingNote()}<pre class="code-out">${esc(dropScript(setup, d.gs.key, formImages(d, setup)))}</pre>
           <div class="share-row" style="margin-top:8px"><button type="button" class="btn small primary" data-fm="copy">Copy script</button></div>
           <div class="field" style="margin-top:14px"><label for="fm-url">Web app URL</label><input id="fm-url" value="${esc(d.gs.url || "")}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" spellcheck="false"><span class="note" id="fm-msg">Only someone with your app's secret key can read these orders. Anyone with the link alone can't.</span></div>
           <div class="share-row"><button type="button" class="btn small" data-fm="connect">Connect</button></div>
@@ -1474,7 +1543,7 @@ function createKemasOrderForm() {
             <li>Copy the <b>Edit the form</b> link from the log. You'll need it to update the agent list later (Agents → Update agents on the form).</li>
             <li>When orders come in, open the responses sheet, copy everything and use <b>Import orders</b> here. Prices are worked out from this setup.</li>
           </ol>
-          <pre class="code-out">${esc(formScript(setup))}</pre>
+          ${missingNote()}<pre class="code-out">${esc(formScript(setup, formImages(d, setup)))}</pre>
           <div class="share-row" style="margin-top:8px"><button type="button" class="btn small primary" data-fm="copy">Copy script</button></div>
         </fieldset>`;
         wrap.querySelector("#fm-out").scrollIntoView({ block: "start", behavior: "smooth" });
@@ -2008,7 +2077,7 @@ function createKemasOrderForm() {
     $("#plform").addEventListener("submit", e => {
       e.preventDefault();
       PL_SECTIONS.forEach(([k]) => { draft[k] = draft[k].filter(it => String(it.name).trim()); if (!draft[k].length) draft[k] = clone(DEFAULT_PL[k]); });
-      state.priceList = draft; state.priceListAt = new Date().toISOString();
+      state.priceList = { ...draft, payment: state.priceList.payment }; state.priceListAt = new Date().toISOString();
       try { persist(); } catch (_) { toast("Couldn't save the cost list."); return; }
       close(); render(); toast("Cost list saved");
     });
@@ -2098,6 +2167,16 @@ function createKemasOrderForm() {
         const g = await gh("/gists", { method: "POST", body: JSON.stringify({ description: `KEMAS APPAREL photo · ${p.code || ""} ${p.name || ""}`.trim(), public: false, files: { [name]: { content: data } } }) });
         ph.gist = g.id; ph.raw = g.files && g.files[name] ? g.files[name].raw_url : "";
         p.updatedAt = new Date().toISOString(); changed = true;
+      }
+    }
+    const pq = state.priceList && state.priceList.payment && state.priceList.payment.qr;
+    if (pq && !pq.gist) {
+      const data = await photoDB.get(pq.id);
+      if (data) {
+        const name = `kemas-photo-${pq.id}.txt`;
+        const g = await gh("/gists", { method: "POST", body: JSON.stringify({ description: "KEMAS APPAREL payment QR", public: false, files: { [name]: { content: data } } }) });
+        pq.gist = g.id; pq.raw = g.files && g.files[name] ? g.files[name].raw_url : "";
+        state.priceListAt = new Date().toISOString(); changed = true;
       }
     }
     if (changed) { persistLocal(); render(); }
