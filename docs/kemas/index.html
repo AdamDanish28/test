@@ -26,6 +26,7 @@
   --muted: #5c6371;
   --line: #dcdfe6;
   --accent: #1d3fd0;
+  --drop: #8a6420;
   --accent-ink: #ffffff;
   --ok: #18804a;
   --warn: #a96200;
@@ -43,14 +44,14 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --paper: #0f1115; --surface: #171a21; --sunk: #1e222b; --ink: #eceef3; --muted: #9ba2b0; --line: #2a2f3a;
-  --accent: #7590ff; --accent-ink: #0b0e16; --ok: #4cc683; --warn: #f0a83a; --bad: #ff6b5f;
+  --accent: #7590ff; --accent-ink: #0b0e16; --ok: #4cc683; --warn: #f0a83a; --bad: #ff6b5f; --drop: #dcb56c;
   --s-design: #9b83ff; --s-client: #f0b23e; --s-print: #3cc4dd; --s-ready: #52cf85; --s-done: #9aa1ad; --s-hold: #ff7a66;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
   color-scheme: dark;
 } }
 :root[data-theme="dark"] {
   --paper: #0f1115; --surface: #171a21; --sunk: #1e222b; --ink: #eceef3; --muted: #9ba2b0; --line: #2a2f3a;
-  --accent: #7590ff; --accent-ink: #0b0e16; --ok: #4cc683; --warn: #f0a83a; --bad: #ff6b5f;
+  --accent: #7590ff; --accent-ink: #0b0e16; --ok: #4cc683; --warn: #f0a83a; --bad: #ff6b5f; --drop: #dcb56c;
   --s-design: #9b83ff; --s-client: #f0b23e; --s-print: #3cc4dd; --s-ready: #52cf85; --s-done: #9aa1ad; --s-hold: #ff7a66;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
   color-scheme: dark;
@@ -79,6 +80,8 @@ header.top .wrap { display: flex; align-items: center; gap: 16px; padding-block:
 .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 .btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
 .btn:hover { border-color: var(--muted); }
+a.btn { text-decoration: none; color: var(--ink); }
+a.btn.primary { color: var(--accent-ink); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover { filter: brightness(1.08); }
 .btn.danger { color: var(--bad); }
@@ -159,6 +162,24 @@ main { padding-block: 0 64px; }
 .chip.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); font-weight: 600; }
 .chip.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); font-weight: 600; }
 .chip.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.chip.drop { background: color-mix(in srgb, var(--drop) 16%, transparent); color: var(--drop); font-weight: 600; letter-spacing: .04em; }
+.kindbar { display: flex; gap: 6px; flex-wrap: wrap; }
+.drops { display: flex; flex-direction: column; gap: 16px; }
+.drop-card { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--drop); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; cursor: pointer; box-shadow: var(--shadow); min-width: 0; }
+.drop-card:hover { border-color: var(--muted); border-top-color: var(--drop); }
+.drop-top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.drop-top h3 { margin: 0; font-family: var(--f-display); font-stretch: 110%; font-size: 20px; font-weight: 800; margin-right: auto; overflow-wrap: anywhere; }
+.drop-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.drop-stats div { background: var(--sunk); padding: 9px 11px; min-width: 0; }
+.drop-stats .k { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.drop-stats .v { font-family: var(--f-mono); font-weight: 600; font-size: 16px; margin-top: 2px; overflow-wrap: anywhere; }
+.drop-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.drop-foot .grow { margin-right: auto; }
+.gs-box { display: flex; flex-direction: column; gap: 10px; }
+.gs-links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+.gs-links a { color: var(--accent); font-weight: 600; }
+.alink { font-size: 13px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.alink a { color: var(--accent); font-weight: 600; }
 .card .next { align-self: flex-start; margin-top: 2px; border: 0; background: transparent; padding: 2px 0; font-size: 12.5px; font-weight: 600; color: var(--accent); }
 .card .next:hover { text-decoration: underline; }
 
@@ -319,6 +340,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     <div class="brand"><b>KEMAS APPAREL</b><span>Job board</span></div>
     <nav class="tabs" role="tablist" aria-label="Views">
       <button id="tab-board" role="tab" data-tab="board" aria-selected="true">Board</button>
+      <button id="tab-drops" role="tab" data-tab="drops" aria-selected="false">Drops</button>
       <button id="tab-jobs" role="tab" data-tab="jobs" aria-selected="false">All jobs</button>
       <button id="tab-money" role="tab" data-tab="money" aria-selected="false">Money</button>
     </nav>
@@ -436,7 +458,9 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     return { n: buyersOf(p).length, pcs, amount, paid, check, collected };
   }
 
-  const state = { projects: [], deleted: {}, currencyAt: "", priceList: null, priceListAt: "", currency: "RM", tab: "board", q: "", stageFilter: "active", mode: "loading", loaded: false };
+  const state = { projects: [], deleted: {}, currencyAt: "", priceList: null, priceListAt: "", currency: "RM", tab: "board", q: "", stageFilter: "active", kindFilter: "all", mode: "loading", loaded: false };
+  const isDrop = p => p && p.kind === "own";
+  const kindOk = p => state.kindFilter === "all" || (state.kindFilter === "own" ? isDrop(p) : !isDrop(p));
 
   const $ = s => document.querySelector(s);
   const esc = v => String(v ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -567,7 +591,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   /* ---------- board ---------- */
   function cardHTML(p) {
     const s = stageOf(p.stage), c = calc(p), d = dueInfo(p);
-    const chips = [`<span class="chip">${c.q.toLocaleString()} pcs</span>`];
+    const chips = [...(isDrop(p) ? [`<span class="chip drop">KEMAS DROP</span>`] : []), `<span class="chip">${c.q.toLocaleString()} pcs</span>`];
     const bcx = buyerCalc(p);
     if (bcx.n) chips.push(`<span class="chip">${bcx.n} buyers</span>`);
     if (bcx.check) chips.push(`<span class="chip warn">${bcx.check} to check</span>`);
@@ -589,8 +613,9 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     const da = a.due ? parseDay(a.due).getTime() : Infinity, dbb = b.due ? parseDay(b.due).getTime() : Infinity;
     return da - dbb || String(a.code).localeCompare(String(b.code));
   }
+  const kindBar = () => `<div class="kindbar">${[["all", "All"], ["client", "Client orders"], ["own", "Kemas drops"]].map(([k, l]) => `<button type="button" class="filter" data-kindf="${k}" aria-pressed="${state.kindFilter === k}">${l}</button>`).join("")}</div>`;
   function renderBoard() {
-    const ps = state.projects;
+    const ps = state.projects.filter(kindOk);
     const cols = [...STAGES];
     if (ps.some(p => p.stage === "hold")) cols.push(HOLD);
     const html = cols.map(s => {
@@ -603,7 +628,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
         <div class="cards">${items.map(cardHTML).join("") || `<div class="empty-col">Nothing here</div>`}${more}</div>
       </section>`;
     }).join("");
-    return `<div class="viewhead"><div><h2>Where every job is</h2><p>Tap a card to edit it. Tap “Next” when a job moves forward.</p></div><button class="btn small" type="button" data-pricelist>Cost list</button></div>
+    return `<div class="viewhead"><div><h2>Where every job is</h2><p>Tap a card to edit it. Tap “Next” when a job moves forward.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${kindBar()}<button class="btn small" type="button" data-pricelist>Cost list</button></div></div>
       <div class="board-scroll"><div class="board" style="--cols:${cols.length}">${html}</div></div>`;
   }
 
@@ -612,6 +637,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     const q = state.q.trim().toLowerCase();
     const filters = [["active", "Active"], ["all", "All"], ...ALL.map(s => [s.id, s.label])];
     let rows = state.projects.filter(p => {
+      if (!kindOk(p)) return false;
       if (state.stageFilter === "active" && (p.stage === "done" || p.stage === "hold")) return false;
       if (!["active", "all"].includes(state.stageFilter) && p.stage !== state.stageFilter) return false;
       if (q && ![p.code, p.name, p.client, p.contact, p.printer, p.shirt, p.notes, ...buyersOf(p).map(b => `${b.name} ${b.phone}`), ...agentsOf(p).map(a => `${a.name} ${a.code}`)].some(v => String(v || "").toLowerCase().includes(q))) return false;
@@ -631,6 +657,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
       </tr>`;
     }).join("");
     return `<div class="viewhead"><div><h2>All jobs</h2><p>${rows.length} shown. Search by project, client, printer or notes.</p></div></div>
+      <div class="toolbar">${kindBar()}</div>
       <div class="toolbar">
         <input class="search" id="search" type="search" placeholder="Search jobs…" value="${esc(state.q)}" aria-label="Search jobs">
         ${filters.map(([id, l]) => `<button class="filter" type="button" data-filter="${id}" aria-pressed="${state.stageFilter === id}">${esc(l)}</button>`).join("")}
@@ -710,7 +737,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
       return;
     }
     const hadFocus = document.activeElement && document.activeElement.id === "search";
-    v.innerHTML = state.tab === "board" ? renderBoard() : state.tab === "jobs" ? renderJobs() : renderMoney();
+    v.innerHTML = state.tab === "board" ? renderBoard() : state.tab === "drops" ? renderDrops() : state.tab === "jobs" ? renderJobs() : renderMoney();
     hydratePhotos(v);
     if (hadFocus) { const s = $("#search"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
   }
@@ -891,7 +918,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     buyers.forEach(b => {
       const raw = cleanText(b.agentRaw); delete b.agentRaw;
       b.agent = b.agent || "";
-      if (!raw || /^(no agent|none|tiada|tiada ejen|-|n\/?a|nil|no)$/i.test(raw)) return;
+      if (!raw || /^(no agent|none|tiada|tiada ejen|-|n\/?a|nil|no|direct)$/i.test(raw)) return;
       const hit = (agents || []).find(a => a.code && new RegExp("(^|[^A-Za-z0-9])" + a.code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^A-Za-z0-9]|$)", "i").test(raw)) || (agents || []).find(a => a.name && a.name.trim().toLowerCase() === raw.toLowerCase());
       if (hit) b.agent = hit.code; else b.flags.push(`Agent "${raw}" isn't in this project`);
     });
@@ -903,7 +930,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     return res;
   }
   function parseOrdersRaw(text, setup) {
-    const rows = parseDelimited(text);
+    const rows = Array.isArray(text) ? text.map(r => r.map(c => String(c ?? "").trim())).filter(r => r.some(Boolean)) : parseDelimited(text);
     if (!rows.length) return { buyers: [], mode: "", hasReceipt: false };
     let hi = -1, h = {};
     for (let i = 0; i < Math.min(rows.length, 6); i++) { const m = mapHeader(rows[i]); if (m.name != null && (m.size != null || m.details != null || m.type != null || m.grid || m.qty != null)) { hi = i; h = m; break; } }
@@ -977,6 +1004,9 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
         l = { ...clone(tmpl), id: newLine(d.pl).id, label: c };
         const ls = (d.pl.addons || []).find(a => /long/i.test(a.name));
         if (ls) { l.addons = (l.addons || []).filter(x => x !== ls.id); if (/long sleeve/i.test(c)) l.addons.push(ls.id); }
+        // a type named after a collar ("Retro collar", "Polo") gets that collar's cost
+        const col = (d.pl.collars || []).filter(k => k.id !== "round").find(k => new RegExp("(^|\\W)" + k.name.split(" ")[0].replace(/[^A-Za-z0-9]/g, "") + "(\\W|$)", "i").test(c));
+        if (col) l.collar = col.id;
       }
       l.sizes = { ...t[c] }; l.pieces = ""; l.auto = true; return l;
     });
@@ -1085,6 +1115,243 @@ function updateKemasAgentCodes() {
       if (b.dataset.as === "copy") copyText(agentUpdateScript(url, agentsOf(d))).then(() => toast("Script copied"));
     });
   }
+  /* ---------- Kemas drops: one form per agent, one spreadsheet, a web app the app syncs with ---------- */
+  const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 56]).join("");
+  function dropScript(setup, key) {
+    const sizes = setup.sizes.length ? setup.sizes : SIZES.slice(0, 7);
+    const lines = setup.variants.map(v => `- ${v.name}: ${money(num(v.price))}`);
+    const description = [setup.info.trim(), lines.length ? "Price per shirt:\n" + lines.join("\n") : "", "Tick how many shirts you want in each size. Leave the other sizes empty."].filter(Boolean).join("\n\n");
+    const cfg = { key, title: setup.title, description, pickups: setup.pickups, sizes, types: setup.variants.map(v => ({ name: v.name, help: `${money(num(v.price))} each` })) };
+    return `// KEMAS APPAREL order system for one drop.
+// 1. Press Run with "setup" selected. It makes the main order form and the orders spreadsheet.
+// 2. Deploy > New deployment > type: Web app. Execute as: Me. Who has access: Anyone. Deploy.
+// 3. Copy the Web app URL into the Kemas app. The app then syncs orders and makes agent forms.
+var CONFIG = ${JSON.stringify(cfg, null, 2)};
+
+function setup() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty("SHEET_ID")) { Logger.log("Already set up. Orders sheet: " + SpreadsheetApp.openById(props.getProperty("SHEET_ID")).getUrl()); return; }
+  var ss = SpreadsheetApp.create(CONFIG.title + " — orders");
+  var first = ss.getSheets()[0];
+  var form = buildForm_();
+  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  SpreadsheetApp.flush();
+  tabForForm_(ss, form, []).setName("DIRECT");
+  first.setName("ALL");
+  var agents = ss.insertSheet("Agents");
+  agents.appendRow(["Code", "Name", "Order form (send this)", "Edit form", "Orders"]);
+  agents.appendRow(["DIRECT", "Kemas (no agent)", form.getPublishedUrl(), form.getEditUrl(), "=MAX(0,COUNTA(DIRECT!A:A)-1)"]);
+  agents.setFrozenRows(1);
+  agents.getRange("1:1").setFontWeight("bold");
+  props.setProperties({ SHEET_ID: ss.getId(), DIRECT_FORM_ID: form.getId() });
+  rebuildAll_(ss);
+  Logger.log("Orders sheet: " + ss.getUrl());
+  Logger.log("Main order form: " + form.getPublishedUrl());
+  Logger.log("Next: Deploy > New deployment > Web app, then paste the Web app URL into the Kemas app.");
+}
+
+function buildForm_() {
+  var form = FormApp.create(CONFIG.title);
+  form.setDescription(CONFIG.description);
+  form.addTextItem().setTitle("Name").setRequired(true);
+  form.addTextItem().setTitle("Phone number (WhatsApp)").setRequired(true);
+  if (CONFIG.pickups.length) form.addListItem().setTitle("Pickup point").setChoiceValues(CONFIG.pickups).setRequired(true);
+  else form.addTextItem().setTitle("College / address").setRequired(true);
+  CONFIG.types.forEach(function (t) {
+    form.addGridItem().setTitle(t.name + " — how many per size?").setHelpText(t.help).setRows(CONFIG.sizes).setColumns(["1", "2", "3", "4", "5"]);
+  });
+  form.addParagraphTextItem().setTitle("Notes (optional)");
+  return form;
+}
+
+function tabForForm_(ss, form, known) {
+  var tabs = ss.getSheets(), id = form.getId(), loose = null;
+  for (var i = 0; i < tabs.length; i++) {
+    var u = tabs[i].getFormUrl();
+    if (!u) continue;
+    if (u.indexOf(id) >= 0) return tabs[i];
+    if (tabs[i].getName() !== "DIRECT" && known.indexOf(tabs[i].getName()) < 0) loose = tabs[i];
+  }
+  return loose;
+}
+
+function sheet_() { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID")); }
+
+function syncAgents_(list) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var ss = sheet_();
+    var main = FormApp.openById(PropertiesService.getScriptProperties().getProperty("DIRECT_FORM_ID"));
+    var tab = ss.getSheetByName("Agents");
+    var rows = tab.getDataRange().getValues();
+    var known = rows.map(function (r) { return String(r[0]); });
+    list.forEach(function (a) {
+      var code = String(a.code || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      if (!code || ["DIRECT", "ALL", "AGENTS", "CODE"].indexOf(code) >= 0) return;
+      var name = String(a.name || code);
+      var i = known.indexOf(code);
+      if (i >= 0) {
+        if (String(rows[i][1]) !== name) {
+          tab.getRange(i + 1, 2).setValue(name);
+          try { FormApp.openByUrl(String(rows[i][3])).setTitle(CONFIG.title + " · " + name); } catch (e) {}
+        }
+        return;
+      }
+      var copy = DriveApp.getFileById(main.getId()).makeCopy(CONFIG.title + " · " + name);
+      var f = FormApp.openById(copy.getId());
+      f.setTitle(CONFIG.title + " · " + name);
+      f.setAcceptingResponses(true);
+      try { f.setPublished(true); } catch (e) {}
+      f.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+      SpreadsheetApp.flush();
+      var t = tabForForm_(ss, f, known);
+      if (t) t.setName(code);
+      tab.appendRow([code, name, f.getPublishedUrl(), f.getEditUrl(), "=MAX(0,COUNTA('" + code + "'!A:A)-1)"]);
+      known.push(code);
+      rows.push([code, name, f.getPublishedUrl(), f.getEditUrl()]);
+    });
+    rebuildAll_(ss);
+  } finally { lock.releaseLock(); }
+}
+
+function codes_(ss) {
+  return ss.getSheetByName("Agents").getDataRange().getValues().slice(1)
+    .map(function (r) { return String(r[0]); })
+    .filter(function (c) { return c && ss.getSheetByName(c); });
+}
+
+function columnLetter_(n) { var s = ""; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+
+function rebuildAll_(ss) {
+  var direct = ss.getSheetByName("DIRECT"), n = direct.getLastColumn(), col = columnLetter_(n);
+  var header = ["Agent"].concat(direct.getRange(1, 1, 1, n).getDisplayValues()[0]);
+  var parts = codes_(ss).map(function (c) { var q = "'" + c + "'"; return "HSTACK(IF(LEN(" + q + "!A2:A),\\"" + c + "\\",)," + q + "!A2:" + col + ")"; });
+  var all = ss.getSheetByName("ALL");
+  all.clear();
+  all.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight("bold");
+  all.getRange("A2").setFormula("=IFERROR(QUERY(VSTACK(" + parts.join(",") + "),\\"select * where Col2 is not null\\",0),\\"\\")");
+  all.setFrozenRows(1);
+}
+
+function snapshot_() {
+  var ss = sheet_(), direct = ss.getSheetByName("DIRECT"), n = direct.getLastColumn();
+  var header = ["Agent"].concat(direct.getRange(1, 1, 1, n).getDisplayValues()[0]);
+  var agents = ss.getSheetByName("Agents").getDataRange().getDisplayValues().slice(1);
+  var rows = [];
+  agents.forEach(function (r) {
+    var t = ss.getSheetByName(r[0]);
+    if (!t || t.getLastRow() < 2) return;
+    var w = Math.min(n, t.getLastColumn());
+    t.getRange(2, 1, t.getLastRow() - 1, w).getDisplayValues().forEach(function (v) {
+      if (!v[0]) return;
+      while (v.length < n) v.push("");
+      rows.push([r[0]].concat(v));
+    });
+  });
+  return { ok: true, sheetUrl: ss.getUrl(), header: header, rows: rows,
+    agents: agents.map(function (r) { return { code: r[0], name: r[1], formUrl: r[2], editUrl: r[3], orders: Number(r[4]) || 0 }; }) };
+}
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.key !== CONFIG.key) return out_({ ok: false, error: "wrong key" });
+  try {
+    if (!PropertiesService.getScriptProperties().getProperty("SHEET_ID")) return out_({ ok: false, error: "Run setup first" });
+    if (p.action === "agents") syncAgents_(JSON.parse(p.list || "[]"));
+    return out_(snapshot_());
+  } catch (err) { return out_({ ok: false, error: String((err && err.message) || err) }); }
+}
+
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+`;
+  }
+  async function gsFetch(d, params) {
+    if (!d.gs || !d.gs.url || !d.gs.key) throw new Error("This drop isn't connected to Google yet.");
+    let u;
+    try { u = new URL(d.gs.url); } catch (_) { throw new Error("That web app link isn't valid."); }
+    if (!/^script\.google(usercontent)?\.com$/.test(u.hostname)) throw new Error("Paste the Web app URL from Apps Script. It starts with https://script.google.com/");
+    u.searchParams.set("key", d.gs.key);
+    Object.entries(params || {}).forEach(([k, v]) => u.searchParams.set(k, v));
+    let text;
+    try { text = await (await fetch(u.toString(), { cache: "no-store", redirect: "follow" })).text(); }
+    catch (_) { throw new Error("Couldn't reach the web app. In Apps Script, check the deployment's Who has access is set to Anyone."); }
+    let j;
+    try { j = JSON.parse(text); } catch (_) { throw new Error(/<html|accounts\.google/i.test(text) ? "Google asked for a sign-in. Set the deployment's Who has access to Anyone." : "The web app didn't send order data."); }
+    if (!j.ok) throw new Error(j.error === "wrong key" ? "The key doesn't match. Copy the script from the app again, paste it in Apps Script and deploy a new version." : j.error === "Run setup first" ? "Run the setup function in Apps Script first." : (j.error || "Something went wrong in Apps Script."));
+    return j;
+  }
+  function ensureLines(d) {
+    if (!d.pl) d.pl = clone(state.priceList);
+    if (!hasLines(d)) { d.lines = [newLine(d.pl)]; d.v = 2; if (d.base == null || d.base === "") d.base = d.pl.base; d.fabric = d.fabric || (d.pl.fabrics[0] || {}).id || ""; }
+  }
+  // Merge what Google sent: agent form links, and orders not seen before. Returns how many orders are new.
+  function applySnapshot(d, snap) {
+    d.gs = { ...(d.gs || {}), sheetUrl: snap.sheetUrl || (d.gs || {}).sheetUrl, lastSync: new Date().toISOString(), rows: (snap.rows || []).length };
+    d.agents = d.agents || [];
+    (snap.agents || []).forEach(sa => {
+      if (sa.code === "DIRECT") { d.gs.directUrl = sa.formUrl; d.gs.directEdit = sa.editUrl; return; }
+      let a = d.agents.find(x => sameCode(x.code, sa.code));
+      if (!a) { a = { id: "a" + Math.random().toString(36).slice(2, 9), name: sa.name, code: sa.code, phone: "", task: "Promote", type: "shirt", rate: "", paid: false }; d.agents.push(a); }
+      a.formUrl = sa.formUrl; a.editUrl = sa.editUrl;
+    });
+    const res = parseOrdersRaw([snap.header || [], ...(snap.rows || [])], d.form);
+    resolveAgents(res.buyers, d.agents);
+    d.buyers = d.buyers || [];
+    const keys = new Set(d.buyers.map(buyerKey));
+    const fresh = res.buyers.filter(b => !keys.has(buyerKey(b)));
+    d.buyers.push(...fresh);
+    ensureLines(d); syncLinesFromBuyers(d);
+    return fresh.length;
+  }
+  async function syncDrop(p, quiet) {
+    const d = clone(p);
+    const n = applySnapshot(d, await gsFetch(d));
+    const { id, ...data } = d;
+    await saveProject(id, data);
+    if (!quiet || n) toast(n ? `${p.name}: ${n} new order${n === 1 ? "" : "s"}` : `${p.name} is up to date`);
+    return n;
+  }
+  let dropSyncing = false;
+  async function autoSyncDrops() {
+    if (dropSyncing) return; dropSyncing = true;
+    try {
+      for (const p of state.projects.filter(x => isDrop(x) && x.gs && x.gs.url)) {
+        if (Date.now() - new Date(p.gs.lastSync || 0) < 120000) continue;
+        try { await syncDrop(p, true); } catch (_) {}
+      }
+    } finally { dropSyncing = false; }
+  }
+  function renderDrops() {
+    const drops = state.projects.filter(isDrop).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    const head = `<div class="viewhead"><div><h2>Kemas drops</h2><p>Your own shirts. Every agent has their own Google Form, and all of it comes together here.</p></div><button class="btn small primary" type="button" data-newdrop>+ New drop</button></div>`;
+    if (!drops.length) return head + `<div class="empty-state"><h3>No drops yet</h3><p>A drop is a shirt you sell yourself, like PASUM Retro or UM Legacy. Start a new one, or open an existing project and switch it to <b>Kemas drop</b>.</p><button class="btn primary" type="button" data-newdrop>+ New drop</button></div>`;
+    return head + `<div class="drops">${drops.map(p => {
+      const c = calc(p), bc = buyerCalc(p), s = stageOf(p.stage), base = baseCalc(p);
+      const board = agentsOf(p).map(a => ({ a, st: agentStats(p, a, base.q, base.sale) })).sort((x, y) => y.st.pcs - x.st.pcs);
+      const direct = buyersOf(p).filter(b => !b.agent);
+      const directPcs = direct.reduce((x, b) => x + (b.items || []).reduce((y, it) => y + num(it.qty || 1), 0), 0);
+      const rows = board.map(({ a, st }) => `<tr><td><div class="t1">${esc(a.name || a.code)}</div><div class="t2">${esc(a.code)}</div></td><td class="num">${st.n}</td><td class="num">${st.pcs}</td><td class="num">${esc(money(st.sales))}</td><td class="num">${esc(money(st.commission))}</td></tr>`).join("")
+        + (direct.length ? `<tr><td><div class="t1">Direct</div><div class="t2">No agent</div></td><td class="num">${direct.length}</td><td class="num">${directPcs}</td><td class="num">${esc(money(direct.reduce((x, b) => x + num(b.amount), 0)))}</td><td class="num">—</td></tr>` : "");
+      const con = p.gs && p.gs.url;
+      return `<article class="drop-card" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.name)}">
+        <div class="drop-top"><h3>${esc(p.name || "Untitled")}</h3><span class="mono" style="font-size:12px;color:var(--muted)">${esc(p.code)}</span><span class="pill" style="--c:var(${s.c})">${esc(s.label)}</span></div>
+        <div class="drop-stats">
+          <div><div class="k">Orders</div><div class="v">${bc.n}</div></div>
+          <div><div class="k">Shirts</div><div class="v">${c.q}</div></div>
+          <div><div class="k">Sales</div><div class="v">${esc(money(c.sale))}</div></div>
+          <div><div class="k">Profit</div><div class="v ${c.profit >= 0 ? "pos" : "neg"}">${esc(money(c.profit))}</div></div>
+          <div><div class="k">Unpaid</div><div class="v">${esc(money(Math.max(0, c.balance)))}</div></div>
+        </div>
+        ${rows ? `<div class="tablebox mini"><table><thead><tr><th>Agent</th><th class="num">Orders</th><th class="num">Pcs</th><th class="num">Sales</th><th class="num">Commission</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
+        <div class="drop-foot"><span class="grow">${con ? `Synced with Google ${esc(ago(p.gs.lastSync))}` : "Not connected to Google Forms yet. Open it to set up."}</span>
+          ${con && p.gs.sheetUrl ? `<a class="btn small" href="${esc(p.gs.sheetUrl)}" target="_blank" rel="noopener">Open orders sheet</a>` : ""}
+          ${con ? `<button class="btn small" type="button" data-dropsync="${esc(p.id)}">Sync now</button>` : ""}
+        </div>
+      </article>`;
+    }).join("")}</div>`;
+  }
+
   function formScript(setup) {
     const sizes = setup.sizes.length ? setup.sizes : SIZES.slice(0, 7);
     const lines = setup.variants.map(v => `- ${v.name}: ${money(num(v.price))}`);
@@ -1113,7 +1380,9 @@ function createKemasOrderForm() {
 }
 `;
   }
-  function openFormMaker(d, onSave) {
+  function openFormMaker(d, onSave, onConnect) {
+    const drop = isDrop(d);
+    if (drop) { d.gs = d.gs || {}; if (!d.gs.key) d.gs.key = newKey(); }
     const base = d.form || {};
     const setup = {
       title: base.title || `${d.name || "KEMAS"} order form`,
@@ -1127,7 +1396,7 @@ function createKemasOrderForm() {
     if (!setup.variants.length) setup.variants = [{ name: "Short sleeve", price: "" }, { name: "Long sleeve", price: "" }];
     const wrap = document.createElement("div"); wrap.className = "scrim"; wrap.style.zIndex = "60";
     wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fm-title">
-      <div class="sheet-head"><div><div class="code">ORDER FORM</div><h2 id="fm-title">Make a Google Form</h2></div><button type="button" class="x" data-fm="close" aria-label="Close">×</button></div>
+      <div class="sheet-head"><div><div class="code">ORDER FORM</div><h2 id="fm-title">${drop ? "Set up order forms" : "Make a Google Form"}</h2></div><button type="button" class="x" data-fm="close" aria-label="Close">×</button></div>
       <div class="sheet-body" id="fm-body"></div>
       <div class="sheet-foot"><span class="spacer"></span><button type="button" class="btn" data-fm="close">Close</button><button type="button" class="btn primary" data-fm="make">Make the script</button></div>
     </div>`;
@@ -1144,7 +1413,7 @@ function createKemasOrderForm() {
         <fieldset><legend>Sizes on the form</legend><div class="toggles">${SIZES.map(k => `<button type="button" class="toggle" data-size="${k}" aria-pressed="${setup.sizes.includes(k)}">${k}</button>`).join("")}</div></fieldset>
         <div class="field"><label for="fm-p">Pickup points (one per line)</label><textarea id="fm-p" data-s="pickups" placeholder="KK12&#10;KK7&#10;Kona Mokapot">${esc(setup.pickups.join("\n"))}</textarea><span class="help">Leave empty to ask for their college or address instead.</span></div>
         <div class="field"><label for="fm-i">Shown at the top of the form</label><textarea id="fm-i" data-s="info" placeholder="Payment: Maybank 1234 5678 (Kemas Apparel). Closes 20 Dec. Pickup from 5 Jan.">${esc(setup.info)}</textarea><span class="help">Payment details, closing date, pickup dates. The prices are added for you.</span></div>
-        ${setup.agents.length ? `<p class="note">The form also asks for an agent code. Choices: ${esc(agentChoices(setup.agents).join(", "))}.</p>` : `<p class="note">Add agents to this project first if you want the form to ask for an agent code.</p>`}
+        ${drop ? `<p class="note">This becomes your main order form. Each agent gets their own copy of it, made from the app once you're connected.</p>` : setup.agents.length ? `<p class="note">The form also asks for an agent code. Choices: ${esc(agentChoices(setup.agents).join(", "))}.</p>` : `<p class="note">Add agents to this project first if you want the form to ask for an agent code.</p>`}
         <div id="fm-out"></div>`;
     }
     draw();
@@ -1164,7 +1433,33 @@ function createKemasOrderForm() {
       if (a === "close") close();
       else if (a === "addv") { setup.variants.push({ name: "", price: "" }); draw(); }
       else if (a === "rmv") { setup.variants.splice(+b.closest("[data-v]").dataset.v, 1); draw(); }
-      else if (a === "copy") copyText(formScript(setup)).then(() => toast("Script copied"));
+      else if (a === "copy") copyText(drop ? dropScript(setup, d.gs.key) : formScript(setup)).then(() => toast("Script copied"));
+      else if (a === "connect") {
+        const inp = wrap.querySelector("#fm-url"), msg = wrap.querySelector("#fm-msg");
+        d.gs.url = inp.value.trim(); msg.className = "note"; msg.textContent = "Connecting…"; b.disabled = true;
+        gsFetch(d).then(snap => { const n = applySnapshot(d, snap); msg.className = "note"; msg.style.color = "var(--ok)"; msg.textContent = `Connected. ${n} order${n === 1 ? "" : "s"} found. Tap Save on the project to keep this.`; if (onConnect) onConnect(); })
+          .catch(err => { msg.className = "err"; msg.style.color = ""; msg.textContent = err.message; })
+          .finally(() => { b.disabled = false; });
+      }
+      else if (a === "make" && drop) {
+        setup.variants = setup.variants.filter(v => v.name.trim());
+        if (!setup.variants.length) { toast("Add at least one shirt type."); draw(); return; }
+        onSave(clone(setup)); draw();
+        wrap.querySelector("#fm-out").innerHTML = `<fieldset><legend>Your order system</legend>
+          <ol class="steps">
+            <li>On a laptop, open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> signed in to the Google account that should own the forms. Name the project after this drop.</li>
+            <li>Delete what's in the editor, paste the script, check <b>setup</b> is picked next to Run, then press <b>Run</b>. Allow access (Advanced → Go to project → Allow).</li>
+            <li>Optional: open the main form from the log and add a <b>File upload</b> question called <b>Payment receipt</b>. Do it now, before making agent forms, so their copies get it too.</li>
+            <li>Press <b>Deploy → New deployment</b>, pick type <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then <b>Deploy</b>. Copy the <b>Web app URL</b>.</li>
+            <li>Paste it below and tap <b>Connect</b>. After that, make agent forms and sync orders straight from the app.</li>
+          </ol>
+          <pre class="code-out">${esc(dropScript(setup, d.gs.key))}</pre>
+          <div class="share-row" style="margin-top:8px"><button type="button" class="btn small primary" data-fm="copy">Copy script</button></div>
+          <div class="field" style="margin-top:14px"><label for="fm-url">Web app URL</label><input id="fm-url" value="${esc(d.gs.url || "")}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" spellcheck="false"><span class="note" id="fm-msg">Only someone with your app's secret key can read these orders. Anyone with the link alone can't.</span></div>
+          <div class="share-row"><button type="button" class="btn small" data-fm="connect">Connect</button></div>
+        </fieldset>`;
+        wrap.querySelector("#fm-out").scrollIntoView({ block: "start", behavior: "smooth" });
+      }
       else if (a === "make") {
         setup.variants = setup.variants.filter(v => v.name.trim());
         if (!setup.variants.length) { toast("Add at least one shirt type."); draw(); return; }
@@ -1224,7 +1519,7 @@ function createKemasOrderForm() {
 
   function openModal(p) {
     const isNew = !p;
-    const draft = p ? migrateProject(clone(p)) : { v: 2, code: nextCode(), name: "", client: "", contact: "", stage: "design", due: "", printer: "", shirt: "", extra: "", paid: "", adjust: "", notes: "", history: [] };
+    const draft = p ? migrateProject(clone(p)) : { v: 2, kind: (arguments[1] && arguments[1].kind) || "client", code: nextCode(), name: "", client: "", contact: "", stage: "design", due: "", printer: "", shirt: "", extra: "", paid: "", adjust: "", notes: "", history: [] };
     if (!hasLines(draft)) {
       // new project, or an older one saved before shirt types existed
       draft.pl = clone(state.priceList);
@@ -1244,6 +1539,8 @@ function createKemasOrderForm() {
       <div class="sheet-head"><div><div class="code">${esc(draft.code)}</div><h2 id="m-title">${isNew ? "New project" : esc(draft.name || "Project")}</h2></div><button type="button" class="x" id="m-close" aria-label="Close">×</button></div>
       <div class="sheet-body">
         <fieldset><legend>Stage</legend><div class="stages" id="m-stages">${ALL.map(s => `<button type="button" style="--c:var(${s.c})" data-stage="${s.id}" aria-pressed="${draft.stage === s.id}">${esc(s.label)}</button>`).join("")}</div></fieldset>
+        <fieldset><legend>Type</legend><div class="toggles" id="m-kind"><button type="button" class="toggle" data-kind="client" aria-pressed="${!isDrop(draft)}">Client order (I'm supplying)</button><button type="button" class="toggle" data-kind="own" aria-pressed="${isDrop(draft)}">Kemas drop (my own shirts)</button></div></fieldset>
+        <fieldset id="m-gs-fs" ${isDrop(draft) ? "" : "hidden"}><legend>Orders from Google Forms</legend><div id="m-gs"></div></fieldset>
         <fieldset><legend>Project</legend><div class="grid2">
           <div class="field full"><label for="f-name">Project name</label><input id="f-name" name="name" required value="${esc(draft.name)}" placeholder="e.g. Futsal club jersey 2027"><span class="err" id="name-err" hidden>Give the project a name so you can find it later.</span></div>
           <div class="field"><label for="f-client">Client</label><input id="f-client" name="client" value="${esc(draft.client)}" placeholder="Person or group"></div>
@@ -1374,6 +1671,39 @@ function createKemasOrderForm() {
     });
     draft.buyers = draft.buyers || [];
     draft.agents = draft.agents || [];
+    function drawGs() {
+      const box = $("#m-gs"); if (!box) return;
+      const g = draft.gs || {};
+      if (!g.url) {
+        box.innerHTML = `<div class="gs-box"><p class="note" style="font-size:14px;color:var(--ink)">Each drop gets its own order system: a main form, one form per agent, and one spreadsheet with a tab per agent plus an <b>ALL</b> tab that combines them. Buyers never have to pick an agent code; the form they use says who sold it.</p>
+          <div class="share-row"><button type="button" class="btn small primary" data-gs="setup">Set up order forms</button></div></div>`;
+        return;
+      }
+      box.innerHTML = `<div class="gs-box">
+        <div class="bstats" style="margin:0"><span class="chip ok">Connected</span><span class="chip">Synced ${esc(ago(g.lastSync))}</span><span class="chip">${num(g.rows)} rows in the sheet</span></div>
+        <div class="gs-links">${g.sheetUrl ? `<a href="${esc(g.sheetUrl)}" target="_blank" rel="noopener">Open orders sheet</a>` : ""}${g.directUrl ? `<a href="${esc(g.directUrl)}" target="_blank" rel="noopener">Main order form</a><button type="button" class="linkbtn" data-gs="copydirect">Copy main form link</button>` : ""}</div>
+        <div class="share-row"><button type="button" class="btn small primary" data-gs="sync">Sync orders now</button><button type="button" class="btn small" data-gs="setup">Form setup &amp; script</button></div>
+        <p class="note" id="gs-msg">New orders from every agent's form come in when you sync. The Drops tab also syncs by itself when you open it.</p></div>`;
+    }
+    drawGs();
+    $("#m-kind").addEventListener("click", e => {
+      const b = e.target.closest("[data-kind]"); if (!b) return;
+      draft.kind = b.dataset.kind;
+      $("#m-kind").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      $("#m-gs-fs").hidden = !isDrop(draft);
+      drawGs(); drawAgents();
+    });
+    $("#m-gs").addEventListener("click", e => {
+      const b = e.target.closest("[data-gs]"); if (!b) return;
+      const act = b.dataset.gs;
+      if (act === "setup") { readTop(); openFormMaker(draft, setup => { draft.form = setup; }, () => { drawGs(); drawAgents(); drawBuyers(); drawLines(); }); return; }
+      if (act === "copydirect") { copyText(draft.gs.directUrl).then(() => toast("Main form link copied")); return; }
+      if (act === "sync") {
+        b.disabled = true; b.textContent = "Syncing…";
+        gsFetch(draft).then(snap => { const n = applySnapshot(draft, snap); drawGs(); drawAgents(); drawBuyers(); drawLines(); toast(n ? `${n} new order${n === 1 ? "" : "s"}. Tap Save to keep them.` : "No new orders"); })
+          .catch(err => { b.disabled = false; b.textContent = "Sync orders now"; const m = $("#gs-msg"); m.className = "err"; m.textContent = err.message; });
+      }
+    });
     const TASKS = ["Promote", "Distribute", "Promote + distribute"];
     const CTYPES = [["shirt", "per shirt"], ["percent", "% of their sales"], ["fixed", "fixed amount"]];
     function genCode(name) {
@@ -1395,7 +1725,8 @@ function createKemasOrderForm() {
     }
     function drawAgents() {
       const box = $("#m-agents");
-      const buttons = `<div class="share-row"><button type="button" class="btn small" data-aact="add">+ Add agent</button>${draft.agents.length ? `<button type="button" class="btn small" data-aact="formupdate">Update agents on the form</button>` : ""}</div>`;
+      const conn = isDrop(draft) && draft.gs && draft.gs.url;
+      const buttons = `<div class="share-row"><button type="button" class="btn small" data-aact="add">+ Add agent</button>${draft.agents.length ? (isDrop(draft) ? (conn ? `<button type="button" class="btn small primary" data-aact="makeforms">Make agent forms</button>` : "") : `<button type="button" class="btn small" data-aact="formupdate">Update agents on the form</button>`) : ""}</div><p class="note" id="a-msg" style="margin-top:6px">${isDrop(draft) ? (conn ? "Each agent gets their own copy of your order form. New agents get one when you tap Make agent forms." : "Connect this drop to Google (above) to make each agent their own order form.") : ""}</p>`;
       if (!draft.agents.length) { box.innerHTML = `<p class="note" style="margin-bottom:10px">Agents promote or distribute for you. Give each one a code; buyers put the code in the Google Form, and the app works out each agent's commission. Commission counts as a cost.</p>${buttons}`; return; }
       box.innerHTML = `<div class="bstats" id="a-total"></div><div class="agents">${draft.agents.map(a => `<div class="agent" data-aid="${esc(a.id)}">
           <div class="agent-grid">
@@ -1406,6 +1737,7 @@ function createKemasOrderForm() {
             <div class="field"><label>Commission</label><select data-af="type">${CTYPES.map(([k, l]) => `<option value="${k}" ${a.type === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
             <div class="field"><label>${a.type === "percent" ? "Percent (%)" : `Amount (${esc(state.currency)})`}</label><input data-af="rate" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(a.rate)}"></div>
           </div>
+          ${isDrop(draft) ? `<div class="alink">${a.formUrl ? `<span>Order form:</span><a href="${esc(a.formUrl)}" target="_blank" rel="noopener">Open</a><button type="button" class="linkbtn" data-aact="copyform">Copy link</button>${draft.gs && draft.gs.sheetUrl ? `<a href="${esc(draft.gs.sheetUrl)}" target="_blank" rel="noopener">Their tab: ${esc(a.code)}</a>` : ""}` : `<span style="color:var(--muted)">No order form yet</span>`}</div>` : ""}
           <div class="agent-foot"><span class="astats"></span>
             <button type="button" class="toggle" data-aact="paid" aria-pressed="${!!a.paid}">Paid out</button>
             ${buyersOf(draft).length ? `<button type="button" class="linkbtn" data-aact="copy">Copy their buyers</button>` : ""}
@@ -1436,6 +1768,16 @@ function createKemasOrderForm() {
       const t = e.target.closest("button"); if (!t || !t.dataset.aact) return;
       const act = t.dataset.aact, a = findA(t);
       if (act === "add") { draft.agents.push({ id: "a" + Math.random().toString(36).slice(2, 9), name: "", code: "", phone: "", task: "Promote", type: "shirt", rate: "", paid: false }); drawAgents(); drawBuyers(); const ins = document.querySelectorAll('#m-agents [data-af="name"]'); ins[ins.length - 1].focus(); return; }
+      if (act === "copyform" && a) { copyText(a.formUrl).then(() => toast("Form link copied")); return; }
+      if (act === "makeforms") {
+        const bad = draft.agents.filter(x => !x.code);
+        if (bad.length) { toast("Give every agent a code first."); return; }
+        const msg = $("#a-msg"); t.disabled = true; t.textContent = "Making forms…"; msg.textContent = "Google is copying the form for each new agent. This can take a few seconds per agent.";
+        gsFetch(draft, { action: "agents", list: JSON.stringify(draft.agents.map(x => ({ code: x.code, name: x.name || x.code }))) })
+          .then(snap => { const n = applySnapshot(draft, snap); drawAgents(); drawBuyers(); drawLines(); drawGs(); toast(`Agent forms ready${n ? `, ${n} new orders` : ""}. Tap Save to keep them.`); })
+          .catch(err => { t.disabled = false; t.textContent = "Make agent forms"; msg.className = "err"; msg.textContent = err.message; });
+        return;
+      }
       if (act === "formupdate") { openAgentScript(draft, url => { draft.form = { ...(draft.form || {}), editUrl: url }; }); return; }
       if (!a) return;
       if (act === "paid") { a.paid = !a.paid; t.setAttribute("aria-pressed", String(a.paid)); drawAgentTotal(); return; }
@@ -1534,7 +1876,7 @@ function createKemasOrderForm() {
       if (t.dataset.btog && b) { b[t.dataset.btog] = !b[t.dataset.btog]; t.setAttribute("aria-pressed", String(!!b[t.dataset.btog])); drawBuyerTop(); updCalc(); return; }
       const act = t.dataset.bact; if (!act) return;
       if (act === "import") { openImport(draft.buyers, fresh => { draft.buyers.push(...fresh); buyersChanged(true); updCalc(); drawAgents(); toast(`${fresh.length} order${fresh.length === 1 ? "" : "s"} added. Tap Save to keep them.`); }, draft.form, agentsOf(draft)); return; }
-      if (act === "formmaker") { readTop(); openFormMaker(draft, setup => { draft.form = setup; }); return; }
+      if (act === "formmaker") { readTop(); openFormMaker(draft, setup => { draft.form = setup; }, () => { drawGs(); drawAgents(); drawBuyers(); drawLines(); }); return; }
       if (act === "addb") { const nb = { id: "b" + Math.random().toString(36).slice(2, 10), ts: new Date().toLocaleString(), name: "", phone: "", place: "", items: [{ color: knownColors()[0] || "", size: "M", qty: 1 }], amount: 0, paid: false, receipt: "", note: "", flags: [], collected: false, src: "" }; draft.buyers.unshift(nb); openB = nb.id; bFilter = "all"; buyersChanged(true); updCalc(); const inp = document.querySelector(`[data-bid="${nb.id}"] [data-bf="name"]`); if (inp) inp.focus(); return; }
       if (act === "pickup") {
         const groups = {};
@@ -1674,8 +2016,13 @@ function createKemasOrderForm() {
 
   /* ---------- events ---------- */
   document.addEventListener("click", async e => {
-    const tab = e.target.closest("[data-tab]"); if (tab) { state.tab = tab.dataset.tab; try { localStorage.setItem("kemas-tab", state.tab); } catch (_) {} render(); return; }
-    if (e.target.closest("#new-btn, [data-new]")) { openModal(null); return; }
+    const tab = e.target.closest("[data-tab]"); if (tab) { state.tab = tab.dataset.tab; try { localStorage.setItem("kemas-tab", state.tab); } catch (_) {} render(); if (state.tab === "drops") autoSyncDrops(); return; }
+    const kf = e.target.closest("[data-kindf]"); if (kf) { state.kindFilter = kf.dataset.kindf; render(); return; }
+    if (e.target.closest("[data-newdrop]")) { openModal(null, { kind: "own" }); return; }
+    const ds = e.target.closest("[data-dropsync]");
+    if (ds) { const p = state.projects.find(x => x.id === ds.dataset.dropsync); if (p) { ds.disabled = true; ds.textContent = "Syncing…"; syncDrop(p).catch(err => { toast(err.message); render(); }); } return; }
+    if (e.target.closest("a[href]") && !e.target.closest("#modal-root")) return;
+    if (e.target.closest("#new-btn, [data-new]")) { openModal(null, { kind: state.tab === "drops" ? "own" : "client" }); return; }
     if (e.target.closest("#export-btn")) { exportBackup(); return; }
     if (e.target.closest("[data-pricelist]")) { openPriceList(); return; }
     const adv = e.target.closest("[data-advance]");
@@ -1874,7 +2221,7 @@ function createKemasOrderForm() {
   setInterval(() => { if (document.visibilityState === "visible" && !sync.running) syncNow(); }, 60000);
 
   /* ---------- boot ---------- */
-  try { const t = localStorage.getItem("kemas-tab"); if (["board", "jobs", "money"].includes(t)) state.tab = t; } catch (_) {}
+  try { const t = localStorage.getItem("kemas-tab"); if (["board", "drops", "jobs", "money"].includes(t)) state.tab = t; } catch (_) {}
   render();
 
   function boot() {
