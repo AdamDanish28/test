@@ -1148,11 +1148,15 @@ function updateKemasAgentCodes() {
   const IMG_HELPER = `
 function addImage_(form, title, url) {
   try {
-    var text = UrlFetchApp.fetch(url).getContentText();
-    var m = text.match(/^data:(image\\/[a-z+]+);base64,(.+)$/);
-    if (!m) { Logger.log("Picture for " + title + " isn't an image."); return; }
-    form.addImageItem().setTitle(title).setImage(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], "image"));
-  } catch (e) { Logger.log("Couldn't add the picture for " + title + ": " + e); }
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) { Logger.log("NOT ADDED: picture for " + title + " (download failed, code " + res.getResponseCode() + ")"); return null; }
+    var text = res.getContentText().trim();
+    var m = text.match(/^data:(image\\/[a-z+]+);base64,([\\s\\S]+)$/);
+    if (!m) { Logger.log("NOT ADDED: picture for " + title + " (the file isn't a picture)"); return null; }
+    var item = form.addImageItem().setTitle(title).setImage(Utilities.newBlob(Utilities.base64Decode(m[2].replace(/\\s/g, "")), m[1], "picture"));
+    Logger.log("Added picture: " + title);
+    return item;
+  } catch (e) { Logger.log("NOT ADDED: picture for " + title + " (" + e + ")"); return null; }
 }
 `;
   function dropScript(setup, key, imgs) {
@@ -1197,12 +1201,33 @@ function buildForm_() {
   if (CONFIG.pickups.length) form.addListItem().setTitle("Pickup point").setChoiceValues(CONFIG.pickups).setRequired(true);
   else form.addTextItem().setTitle("College / address").setRequired(true);
   CONFIG.types.forEach(function (t) {
-    if (t.image) addImage_(form, t.name, t.image);
+    if (t.image) addImage_(form, t.name, t.image); else Logger.log("No picture chosen in the app for " + t.name);
     form.addGridItem().setTitle(t.name + " — how many per size?").setHelpText(t.help).setRows(CONFIG.sizes).setColumns(["1", "2", "3", "4", "5"]);
   });
-  if (CONFIG.payment) addImage_(form, CONFIG.payment.title, CONFIG.payment.url);
+  if (CONFIG.payment) addImage_(form, CONFIG.payment.title, CONFIG.payment.url); else Logger.log("No payment QR saved in the app");
   form.addParagraphTextItem().setTitle("Notes (optional)");
   return form;
+}
+
+// Adds the design photos and payment QR to the main form you already made, in the right places.
+// Run it once. Agent forms made after this are copies, so they get the pictures too.
+function addPictures() {
+  var id = PropertiesService.getScriptProperties().getProperty("DIRECT_FORM_ID");
+  if (!id) { Logger.log("Run setup first."); return; }
+  var form = FormApp.openById(id);
+  var have = form.getItems(FormApp.ItemType.IMAGE).map(function (i) { return i.getTitle(); });
+  CONFIG.types.forEach(function (t) {
+    if (!t.image) { Logger.log("No picture chosen in the app for " + t.name); return; }
+    if (have.indexOf(t.name) >= 0) { Logger.log("Already there: " + t.name); return; }
+    var grid = form.getItems(FormApp.ItemType.GRID).filter(function (g) { return g.getTitle() === t.name + " — how many per size?"; })[0];
+    var img = addImage_(form, t.name, t.image);
+    if (img && grid) form.moveItem(img.getIndex(), grid.getIndex());
+  });
+  if (!CONFIG.payment) { Logger.log("No payment QR saved in the app"); return; }
+  if (have.indexOf(CONFIG.payment.title) >= 0) { Logger.log("Already there: " + CONFIG.payment.title); return; }
+  var qr = addImage_(form, CONFIG.payment.title, CONFIG.payment.url);
+  var notes = form.getItems().filter(function (i) { return i.getTitle() === "Notes (optional)"; })[0];
+  if (qr && notes) form.moveItem(qr.getIndex(), notes.getIndex());
 }
 ${IMG_HELPER}
 function tabForForm_(ss, form, known) {
@@ -1411,7 +1436,7 @@ function createKemasOrderForm() {
   var sizes = ${J(sizes)};
   var types = ${J(setup.variants.map((v, i) => ({ name: v.name, help: `${money(num(v.price))} each`, image: imgs.types[i] || "" })))};
   types.forEach(function (t) {
-    if (t.image) addImage_(form, t.name, t.image);
+    if (t.image) addImage_(form, t.name, t.image); else Logger.log("No picture chosen in the app for " + t.name);
     form.addGridItem().setTitle(t.name + " — how many per size?").setHelpText(t.help).setRows(sizes).setColumns(["1", "2", "3", "4", "5"]);
   });
   ${imgs.payment ? `addImage_(form, ${J(imgs.payment.title)}, ${J(imgs.payment.url)});` : ""}
