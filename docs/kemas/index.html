@@ -1193,8 +1193,8 @@ function setup() {
   Logger.log("Next: Deploy > New deployment > Web app, then paste the Web app URL into the Kemas app.");
 }
 
-function buildForm_() {
-  var form = FormApp.create(CONFIG.title);
+function buildForm_(title) {
+  var form = FormApp.create(title || CONFIG.title);
   form.setDescription(CONFIG.description);
   form.addTextItem().setTitle("Name").setRequired(true);
   form.addTextItem().setTitle("Phone number (WhatsApp)").setRequired(true);
@@ -1264,11 +1264,7 @@ function syncAgents_(list) {
         }
         return;
       }
-      var copy = DriveApp.getFileById(main.getId()).makeCopy(CONFIG.title + " · " + name);
-      var f = FormApp.openById(copy.getId());
-      f.setTitle(CONFIG.title + " · " + name);
-      f.setAcceptingResponses(true);
-      try { f.setPublished(true); } catch (e) {}
+      var f = agentForm_(main, CONFIG.title + " · " + name);
       f.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
       SpreadsheetApp.flush();
       var t = tabForForm_(ss, f, known);
@@ -1279,6 +1275,25 @@ function syncAgents_(list) {
     });
     rebuildAll_(ss);
   } finally { lock.releaseLock(); }
+}
+
+// A copy of the main form keeps its pictures and receipt upload, but Google makes copies unpublished.
+// Publish it before changing anything. If that isn't possible, build a fresh form instead.
+function agentForm_(main, title) {
+  var copy = DriveApp.getFileById(main.getId()).makeCopy(title);
+  var f = FormApp.openById(copy.getId());
+  try {
+    if (typeof f.isPublished === "function" && !f.isPublished()) f.setPublished(true);
+    f.setTitle(title);
+    f.setAcceptingResponses(true);
+    return f;
+  } catch (e) {
+    Logger.log("Couldn't publish the copy (" + e + "). Making a fresh form for " + title + " instead.");
+    try { copy.setTrashed(true); } catch (e2) {}
+    var fresh = buildForm_(title);
+    Logger.log("Add the Payment receipt upload to " + title + " by hand: " + fresh.getEditUrl());
+    return fresh;
+  }
 }
 
 function codes_(ss) {
@@ -1324,7 +1339,10 @@ function doGet(e) {
   if (p.key !== CONFIG.key) return out_({ ok: false, error: "wrong key" });
   try {
     if (!PropertiesService.getScriptProperties().getProperty("SHEET_ID")) return out_({ ok: false, error: "Run setup first" });
-    if (p.action === "agents") syncAgents_(JSON.parse(p.list || "[]"));
+    if (p.action === "agents") {
+      try { syncAgents_(JSON.parse(p.list || "[]")); }
+      catch (err) { return out_({ ok: false, error: "Making agent forms stopped: " + String((err && err.message) || err) + ". Agents made before this point are saved; try again." }); }
+    }
     return out_(snapshot_());
   } catch (err) { return out_({ ok: false, error: String((err && err.message) || err) }); }
 }
