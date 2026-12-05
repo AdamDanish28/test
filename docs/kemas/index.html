@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Amiri:wght@700&display=swap">
 <style>
 /* Layout: a print-shop job board. Sticky header, money strip, then Board / Jobs / Money views. Job cards read like order tickets. */
 :root {
@@ -1652,7 +1652,7 @@ ${IMG_HELPER}`;
   function loadImg(src) { return new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   async function drawBoard(p, opts) {
-    try { await Promise.all(["800 64px Archivo", "600 36px Archivo", "500 24px 'IBM Plex Mono'"].map(f => document.fonts.load(f))); } catch (_) {}
+    try { await Promise.all(["700 56px Amiri", "800 64px Archivo", "600 36px Archivo", "500 24px 'IBM Plex Mono'"].map(f => document.fonts.load(f))); } catch (_) {}
     const base = baseCalc(p);
     const rows = agentsOf(p).map(a => ({ a, st: agentStats(p, a, base.q, base.sale) })).sort((x, y) => y.st.pcs - x.st.pcs || y.st.sales - x.st.sales || String(x.a.name).localeCompare(String(y.a.name)));
     const proofs = opts.proofs ? (await Promise.all(rows.flatMap(r => payoutsOf(r.a).filter(po => po.photo).map(po => ({ r, po }))).map(async x => ({ ...x, img: await loadImg(await photoURL(x.po.photo)) })))).filter(x => x.img) : [];
@@ -1661,8 +1661,8 @@ ${IMG_HELPER}`;
     const pw = (W - pad * 2 - 24) / 2;
     const proofRows = [];
     for (let i = 0; i < proofs.length; i += 2) { const pair = proofs.slice(i, i + 2); proofRows.push({ pair, h: Math.max(...pair.map(x => Math.min(640, pw * x.img.height / x.img.width))) }); }
-    const head = 330, listH = Math.max(1, rows.length) * (rowH + gap), proofH = proofs.length ? 90 + proofRows.reduce((a, r) => a + r.h + 70, 0) : 0, foot = 110;
-    const H = head + listH + proofH + foot;
+    const head = 330, listH = Math.max(1, rows.length) * (rowH + gap), proofH = proofs.length ? 90 + proofRows.reduce((a, r) => a + r.h + 70, 0) : 0, foot = 110, verseH = opts.verse ? 290 : 0;
+    const H = head + listH + proofH + verseH + foot;
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const x = c.getContext("2d");
     const spaced = (t, px) => { try { x.letterSpacing = px + "px"; } catch (_) {} return t; };
@@ -1716,18 +1716,32 @@ ${IMG_HELPER}`;
         y += pr.h + 70;
       });
     }
+    if (opts.verse) {
+      // Al-Baqarah 2:148: "So race to all that is good"
+      const vy = H - foot - verseH + 30;
+      x.fillStyle = C.gold; x.fillRect(W / 2 - 40, vy, 80, 3);
+      x.textAlign = "center";
+      try { x.direction = "rtl"; } catch (_) {}
+      x.fillStyle = C.gold; x.font = `700 60px Amiri, "Geeza Pro", "Traditional Arabic", "Arial", serif`;
+      x.fillText("فَاسْتَبِقُوا الْخَيْرَاتِ", W / 2, vy + 92);
+      try { x.direction = "ltr"; } catch (_) {}
+      x.fillStyle = C.text; x.font = `500 28px ${F}`; x.fillText("So race to all that is good", W / 2, vy + 144);
+      x.fillStyle = C.muted; x.font = `italic 500 26px ${F}`; x.fillText("Maka berlumba-lumbalah kamu dalam kebaikan", W / 2, vy + 182);
+      x.font = `500 22px ${M}`; x.fillText(spaced("AL-BAQARAH 2:148", 3), W / 2, vy + 220); spaced("", 0);
+      x.textAlign = "left";
+    }
     x.fillStyle = C.line; x.fillRect(pad, H - foot + 20, W - pad * 2, 2);
     x.fillStyle = C.muted; x.font = `500 24px ${M}`; x.fillText("@kemas.apparel", pad, H - 40);
     x.textAlign = "right"; x.fillText(p.code || "", W - pad, H - 40); x.textAlign = "left";
     return c;
   }
   function openLeaderboard(p) {
-    const opts = { commission: true, sales: false, proofs: agentsOf(p).some(a => payoutsOf(a).some(po => po.photo)) };
+    const opts = { commission: true, sales: false, verse: true, proofs: agentsOf(p).some(a => payoutsOf(a).some(po => po.photo)) };
     const wrap = document.createElement("div"); wrap.className = "scrim"; wrap.style.zIndex = "60";
     wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lb-title">
       <div class="sheet-head"><div><div class="code">${esc(p.code || "")}</div><h2 id="lb-title">Agent leaderboard</h2></div><button type="button" class="x" data-lb="close" aria-label="Close">×</button></div>
       <div class="sheet-body">
-        <div class="toggles"><button type="button" class="toggle" data-opt="commission" aria-pressed="${opts.commission}">Show commission</button><button type="button" class="toggle" data-opt="sales" aria-pressed="${opts.sales}">Show sales</button><button type="button" class="toggle" data-opt="proofs" aria-pressed="${opts.proofs}">Add payout receipts</button></div>
+        <div class="toggles"><button type="button" class="toggle" data-opt="commission" aria-pressed="${opts.commission}">Show commission</button><button type="button" class="toggle" data-opt="sales" aria-pressed="${opts.sales}">Show sales</button><button type="button" class="toggle" data-opt="verse" aria-pressed="true">Quran verse</button><button type="button" class="toggle" data-opt="proofs" aria-pressed="${opts.proofs}">Add payout receipts</button></div>
         <img class="lb-preview" id="lb-img" alt="Agent leaderboard for ${esc(p.name || "")}">
         <p class="note">Ranked by shirts sold. No buyer names or numbers are on it. Payout receipts can show bank details, so check them before you share.</p>
       </div>
