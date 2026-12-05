@@ -222,7 +222,7 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: 0
 
 /* modal */
 .scrim { position: fixed; inset: 0; background: rgba(10,12,20,.45); z-index: 50; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 32px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 32px) max(16px, env(safe-area-inset-left, 0px)); }
-.sheet { background: var(--surface); width: 100%; max-width: 760px; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.3); overflow: hidden; }
+.sheet { background: var(--surface); width: 100%; max-width: 760px; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.3); overflow: hidden; overflow: clip; }
 .sheet-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
 .sheet-head h2 { margin: 0; font-family: var(--f-display); font-stretch: 110%; font-weight: 800; font-size: 19px; }
 .sheet-head .code { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
@@ -305,6 +305,14 @@ legend { font-family: var(--f-mono); font-size: 11px; letter-spacing: .09em; tex
 .vph img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vph[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
 .vph.none { font-size: 11px; color: var(--muted); }
+.mtabs { position: sticky; top: 0; z-index: 6; display: flex; gap: 2px; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--line); padding: 0 20px; scrollbar-width: none; }
+.mtabs::-webkit-scrollbar { display: none; }
+.mtabs button { border: 0; background: transparent; padding: 12px 12px 10px; font-size: 14px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; flex: none; }
+.mtabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.mtabs button .n { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; margin-left: 4px; padding: 1px 6px; border-radius: 99px; background: var(--sunk); color: var(--muted); }
+.m-sum { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.m-sum b { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) { .mtabs { padding: 0 8px; } .mtabs button { padding: 11px 9px 9px; font-size: 13.5px; } }
 .lb-preview { width: 100%; max-width: 540px; margin: 0 auto; display: block; border-radius: 10px; border: 1px solid var(--line); background: #14120E; }
 .qr-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .qr-row img { width: 96px; height: 96px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
@@ -1785,12 +1793,20 @@ ${IMG_HELPER}`;
     const opt = (list, sel, lab) => list.map(x => `<option value="${esc(x.id)}" ${x.id === sel ? "selected" : ""}>${esc(lab(x))}</option>`).join("");
     const nameWithPrice = x => `${x.name} (${plus(x.price)})`;
     root.innerHTML = `<div class="scrim" id="scrim"><form class="sheet" id="pform" role="dialog" aria-modal="true" aria-labelledby="m-title" novalidate>
-      <div class="sheet-head"><div><div class="code">${esc(draft.code)}</div><h2 id="m-title">${isNew ? "New project" : esc(draft.name || "Project")}</h2></div><button type="button" class="x" id="m-close" aria-label="Close">×</button></div>
+      <div class="sheet-head"><div><div class="code">${esc(draft.code)}</div><h2 id="m-title">${isNew ? "New project" : esc(draft.name || "Project")}</h2><div class="m-sum" id="m-sum"></div></div><button type="button" class="x" id="m-close" aria-label="Close">×</button></div>
+      <nav class="mtabs" role="tablist" aria-label="Project sections" id="m-tabs">
+        <button type="button" role="tab" data-mtab="details">Details</button>
+        <button type="button" role="tab" data-mtab="order">Order</button>
+        <button type="button" role="tab" data-mtab="money">Money</button>
+        <button type="button" role="tab" data-mtab="agents">Agents<span class="n" id="mt-agents"></span></button>
+        <button type="button" role="tab" data-mtab="buyers">Buyers<span class="n" id="mt-buyers"></span></button>
+        <button type="button" role="tab" data-mtab="google">Google Form</button>
+      </nav>
       <div class="sheet-body">
-        <fieldset><legend>Stage</legend><div class="stages" id="m-stages">${ALL.map(s => `<button type="button" style="--c:var(${s.c})" data-stage="${s.id}" aria-pressed="${draft.stage === s.id}">${esc(s.label)}</button>`).join("")}</div></fieldset>
-        <fieldset><legend>Type</legend><div class="toggles" id="m-kind"><button type="button" class="toggle" data-kind="client" aria-pressed="${!isDrop(draft)}">Client order (I'm supplying)</button><button type="button" class="toggle" data-kind="own" aria-pressed="${isDrop(draft)}">Self shirt project (my own shirts)</button></div></fieldset>
-        <fieldset id="m-gs-fs" ${isDrop(draft) ? "" : "hidden"}><legend>Orders from Google Forms</legend><div id="m-gs"></div></fieldset>
-        <fieldset><legend>Project</legend><div class="grid2">
+        <fieldset data-pane="details"><legend>Stage</legend><div class="stages" id="m-stages">${ALL.map(s => `<button type="button" style="--c:var(${s.c})" data-stage="${s.id}" aria-pressed="${draft.stage === s.id}">${esc(s.label)}</button>`).join("")}</div></fieldset>
+        <fieldset data-pane="details"><legend>Type</legend><div class="toggles" id="m-kind"><button type="button" class="toggle" data-kind="client" aria-pressed="${!isDrop(draft)}">Client order (I'm supplying)</button><button type="button" class="toggle" data-kind="own" aria-pressed="${isDrop(draft)}">Self shirt project (my own shirts)</button></div></fieldset>
+        <fieldset id="m-gs-fs" data-pane="google"><legend>Orders from Google Forms</legend><div id="m-gs"></div></fieldset>
+        <fieldset data-pane="details"><legend>Project</legend><div class="grid2">
           <div class="field full"><label for="f-name">Project name</label><input id="f-name" name="name" required value="${esc(draft.name)}" placeholder="e.g. Futsal club jersey 2027"><span class="err" id="name-err" hidden>Give the project a name so you can find it later.</span></div>
           <div class="field"><label for="f-client">Client</label><input id="f-client" name="client" value="${esc(draft.client)}" placeholder="Person or group"></div>
           <div class="field"><label for="f-contact">Contact</label><input id="f-contact" name="contact" value="${esc(draft.contact)}" placeholder="Phone, WhatsApp or IG"></div>
@@ -1798,7 +1814,7 @@ ${IMG_HELPER}`;
           <div class="field"><label for="f-printer">Printer / supplier</label><input id="f-printer" name="printer" value="${esc(draft.printer)}" placeholder="Who is printing it"></div>
           <div class="field full"><label for="f-shirt">Design notes</label><input id="f-shirt" name="shirt" value="${esc(draft.shirt)}" placeholder="e.g. Black and gold, logo front, sponsor on back"></div>
         </div></fieldset>
-        <fieldset><legend>Order</legend>
+        <fieldset data-pane="order"><legend>Order</legend>
           <p class="note" style="margin:0 0 10px">The base cost and the +RM options are <b>your costs</b> from your cost list. Put what the customer pays in each shirt type's selling price.</p>
           <div class="grid2">
             <div class="field"><label for="f-base">Base cost per shirt (${esc(state.currency)})</label><input id="f-base" name="base" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.base)}"><span class="help">What you pay for round neck + free fabric. Usually ${esc(money(num(state.priceList.base)))}</span></div>
@@ -1811,24 +1827,24 @@ ${IMG_HELPER}`;
           </div>
           <div id="m-plnote" style="margin-top:8px"></div>
         </fieldset>
-        <fieldset><legend>Money (${esc(state.currency)})</legend><div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+        <fieldset data-pane="money"><legend>Money (${esc(state.currency)})</legend><div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
           <div class="field"><label for="f-adjust">Discount / extra</label><input id="f-adjust" name="adjust" type="number" step="0.01" inputmode="decimal" value="${esc(draft.adjust)}"><span class="help">For the whole order. Minus for a discount, e.g. -50</span></div>
           <div class="field"><label for="f-extra">Other costs</label><input id="f-extra" name="extra" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.extra)}"><span class="help">Delivery, setup, packaging</span></div>
           <div class="field"><label for="f-paid" id="f-paid-label">Paid so far</label><input id="f-paid" name="paid" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.paid)}"><span class="help">Deposits + payments</span></div>
         </div>
         <div class="calc" id="m-calc" style="margin-top:12px"></div></fieldset>
-        <fieldset><legend>Agents</legend><div id="m-agents"></div></fieldset>
-        <fieldset><legend>Buyers</legend><div id="m-buyers"></div></fieldset>
-        <fieldset><legend>Design photos</legend>
+        <fieldset data-pane="agents"><legend>Agents</legend><div id="m-agents"></div></fieldset>
+        <fieldset data-pane="buyers"><legend>Buyers</legend><div id="m-buyers"></div></fieldset>
+        <fieldset data-pane="order"><legend>Design photos</legend>
           <div class="photos" id="m-photos"></div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="btn small" for="m-photo-in" id="m-photo-btn">+ Add photos</label><input id="m-photo-in" type="file" accept="image/*" multiple hidden><span class="note" id="m-photo-note">Mockups, artwork or the printed sample. Tap a photo to see it full size.</span></div>
         </fieldset>
-        <fieldset><legend>Send</legend><div class="share-row">
+        <fieldset data-pane="order"><legend>Send</legend><div class="share-row">
           <button type="button" class="btn small" id="m-copy-print">Copy order for printer</button>
           <button type="button" class="btn small" id="m-copy-quote">Copy quote for client</button>
         </div><p class="note" style="margin-top:6px">Copies the order as text, ready to paste into WhatsApp. The printer copy has no prices.</p></fieldset>
-        <fieldset><legend>Notes</legend><div class="field"><label for="f-notes" style="position:absolute;left:-9999px">Notes</label><textarea id="f-notes" name="notes" placeholder="Design changes, colours, what the client asked for…">${esc(draft.notes)}</textarea></div></fieldset>
-        ${(draft.history || []).length ? `<fieldset><legend>Stage history</legend><ul class="history">${[...draft.history].reverse().map(h => `<li><time>${esc(fmtStamp(h.at))}</time><span class="pill" style="--c:var(${stageOf(h.stage).c})">${esc(stageOf(h.stage).label)}</span></li>`).join("")}</ul></fieldset>` : ""}
+        <fieldset data-pane="details"><legend>Notes</legend><div class="field"><label for="f-notes" style="position:absolute;left:-9999px">Notes</label><textarea id="f-notes" name="notes" placeholder="Design changes, colours, what the client asked for…">${esc(draft.notes)}</textarea></div></fieldset>
+        ${(draft.history || []).length ? `<fieldset data-pane="details"><legend>Stage history</legend><ul class="history">${[...draft.history].reverse().map(h => `<li><time>${esc(fmtStamp(h.at))}</time><span class="pill" style="--c:var(${stageOf(h.stage).c})">${esc(stageOf(h.stage).label)}</span></li>`).join("")}</ul></fieldset>` : ""}
       </div>
       <div class="sheet-foot">
         ${isNew ? "" : `<button type="button" class="btn danger" id="m-del">Delete</button>`}
@@ -1839,6 +1855,15 @@ ${IMG_HELPER}`;
       </div>
     </form></div>`;
     const form = $("#pform");
+    function showTab(name) {
+      if (name === "google" && !isDrop(draft)) name = "details";
+      if (!["details", "order", "money", "agents", "buyers", "google"].includes(name)) name = "details";
+      state.modalTab = name;
+      form.querySelectorAll("[data-pane]").forEach(el => { el.hidden = el.dataset.pane !== name; });
+      form.querySelectorAll("[data-mtab]").forEach(b => { b.setAttribute("aria-selected", String(b.dataset.mtab === name)); if (b.dataset.mtab === "google") b.hidden = !isDrop(draft); if (b.dataset.mtab === name) { const bar = b.parentElement; bar.scrollLeft = Math.max(0, b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2); } });
+    }
+    $("#m-tabs").addEventListener("click", e => { const b = e.target.closest("[data-mtab]"); if (!b) return; showTab(b.dataset.mtab); const sc = $("#scrim"); if (sc) sc.scrollTop = 0; });
+    showTab(isNew ? "details" : (state.modalTab || "details"));
     const bi = () => bigIdx(draft.pl);
 
     function linesHTML() {
@@ -1884,6 +1909,9 @@ ${IMG_HELPER}`;
       const fp = $("#f-paid"), hasB = buyersOf(draft).length > 0;
       fp.disabled = hasB; if (hasB) fp.value = c.paid; fp.nextElementSibling.textContent = hasB ? "Adds up buyers marked paid" : "Deposits + payments";
       $("#f-paid-label").textContent = hasB ? "Collected from buyers" : "Paid so far";
+      $("#m-sum").innerHTML = `<b>${c.q}</b> pcs · Sales <b>${esc(money(c.sale))}</b> · Profit <b class="${c.profit >= 0 ? "pos" : "neg"}">${esc(money(c.profit))}</b>${c.sale && c.balance > 0 ? ` · Owed <b>${esc(money(c.balance))}</b>` : ""}`;
+      $("#mt-agents").textContent = (draft.agents || []).length || ""; $("#mt-agents").hidden = !(draft.agents || []).length;
+      $("#mt-buyers").textContent = (draft.buyers || []).length || ""; $("#mt-buyers").hidden = !(draft.buyers || []).length;
       $("#m-calc").innerHTML = [["Pieces", c.q.toLocaleString()], ["Sales", money(c.sale)], ["Cost", money(c.cost)], ["Profit", money(c.profit)], ["Balance", c.sale ? (c.balance > 0 ? money(c.balance) : "Paid") : "—"], ...(c.agents ? [["Agents", money(c.agents)]] : [])]
         .map(([k, v]) => `<div><div class="k">${k}</div><div class="v ${k === "Profit" ? (c.profit >= 0 ? "pos" : "neg") : ""}">${esc(v)}</div></div>`).join("");
       const stale = stable(draft.pl) !== stable(state.priceList);
@@ -1939,7 +1967,7 @@ ${IMG_HELPER}`;
       const b = e.target.closest("[data-kind]"); if (!b) return;
       draft.kind = b.dataset.kind;
       $("#m-kind").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      $("#m-gs-fs").hidden = !isDrop(draft);
+      showTab(state.modalTab);
       drawGs(); drawAgents();
     });
     $("#m-gs").addEventListener("click", e => {
@@ -2206,7 +2234,7 @@ ${IMG_HELPER}`;
     const showErr = err => { const el = $("#save-err"); el.textContent = err && err.code === "quota_exceeded" ? "Storage is full. Delete old projects and try again." : "Couldn't save. Try again."; el.hidden = false; };
     form.addEventListener("submit", async e => {
       e.preventDefault(); readTop();
-      if (!draft.name) { $("#name-err").hidden = false; $("#f-name").focus(); return; }
+      if (!draft.name) { showTab("details"); $("#name-err").hidden = false; $("#f-name").focus(); return; }
       const { id, ...data } = draft;
       removedPhotos.forEach(ph => { photoDB.del(ph.id); photoMem.delete(ph.id); if (ph.gist && sync.token) gh(`/gists/${encodeURIComponent(ph.gist)}`, { method: "DELETE" }).catch(() => {}); });
       delete data.sizes; delete data.qty; delete data.price;
