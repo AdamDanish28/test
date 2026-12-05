@@ -180,6 +180,11 @@ main { padding-block: 0 64px; }
 .gs-links a { color: var(--accent); font-weight: 600; }
 .alink { font-size: 13px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .alink a { color: var(--accent); font-weight: 600; }
+.payouts { display: flex; flex-direction: column; gap: 6px; }
+.po { display: grid; grid-template-columns: 52px minmax(0, 120px) auto 30px; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.po .inp { background: var(--surface); }
+.postat { font-size: 13px; font-weight: 600; }
+.postat.full { color: var(--ok); } .postat.part { color: var(--warn); }
 .card .next { align-self: flex-start; margin-top: 2px; border: 0; background: transparent; padding: 2px 0; font-size: 12.5px; font-weight: 600; color: var(--accent); }
 .card .next:hover { text-decoration: underline; }
 
@@ -485,6 +490,18 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   const qtyOf = p => { if (buyersOf(p).length) return buyerCalc(p).pcs; if (hasLines(p)) return p.lines.reduce((a, l) => a + lineCalc(p, l).pcs, 0); const s = SIZES.reduce((a, k) => a + num(p.sizes && p.sizes[k]), 0); return s > 0 ? s : num(p.qty); };
   const agentsOf = p => (Array.isArray(p.agents) ? p.agents : []);
   const sameCode = (a, b) => !!a && !!b && String(a).trim().toUpperCase() === String(b).trim().toUpperCase();
+  // An agent can be paid in several transfers; each payout has a receipt photo, an amount and a date.
+  function payoutsOf(a) {
+    if (Array.isArray(a.payouts)) return a.payouts;
+    if (a.proof) return [{ id: "po-old", photo: a.proof, amount: "", at: a.paidAt || a.proof.at || "" }];
+    return [];
+  }
+  function agentPaid(a, commission) {
+    const ps = payoutsOf(a), sum = ps.reduce((x, po) => x + num(po.amount), 0);
+    if (sum > 0) return { paid: sum, owed: Math.max(0, commission - sum), full: sum >= commission - 0.005, count: ps.length, last: ps.reduce((m, po) => (po.at > m ? po.at : m), "") };
+    if (a.paid) return { paid: commission, owed: 0, full: true, count: ps.length, last: a.paidAt || "" };
+    return { paid: 0, owed: commission, full: false, count: ps.length, last: "" };
+  }
   function agentStats(p, a, totalQ, totalSale) {
     const bs = buyersOf(p), mine = bs.filter(b => sameCode(b.agent, a.code));
     const pcs = mine.reduce((x, b) => x + (b.items || []).reduce((y, it) => y + num(it.qty || 1), 0), 0);
@@ -772,7 +789,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     if (qr && qr.id === id) return qr;
     for (const p of [...(extra || []), ...state.projects]) {
       const ph = (p.photos || []).find(x => x.id === id); if (ph) return ph;
-      const ag = (p.agents || []).find(a => a.proof && a.proof.id === id); if (ag) return ag.proof;
+      for (const a of p.agents || []) { const po = payoutsOf(a).find(x => x.photo && x.photo.id === id); if (po) return po.photo; }
     }
     return null;
   }
@@ -1638,7 +1655,7 @@ ${IMG_HELPER}`;
     try { await Promise.all(["800 64px Archivo", "600 36px Archivo", "500 24px 'IBM Plex Mono'"].map(f => document.fonts.load(f))); } catch (_) {}
     const base = baseCalc(p);
     const rows = agentsOf(p).map(a => ({ a, st: agentStats(p, a, base.q, base.sale) })).sort((x, y) => y.st.pcs - x.st.pcs || y.st.sales - x.st.sales || String(x.a.name).localeCompare(String(y.a.name)));
-    const proofs = opts.proofs ? (await Promise.all(rows.filter(r => r.a.paid && r.a.proof).map(async r => ({ r, img: await loadImg(await photoURL(r.a.proof)) })))).filter(x => x.img) : [];
+    const proofs = opts.proofs ? (await Promise.all(rows.flatMap(r => payoutsOf(r.a).filter(po => po.photo).map(po => ({ r, po }))).map(async x => ({ ...x, img: await loadImg(await photoURL(x.po.photo)) })))).filter(x => x.img) : [];
     const W = 1080, pad = 72, rowH = 150, gap = 18, F = "Archivo, 'Arial', sans-serif", M = "'IBM Plex Mono', 'Courier New', monospace";
     const C = { bg: "#14120E", card: "#1F1C16", line: "#3A342A", gold: "#C9A465", text: "#EDECE7", muted: "#BDB4A2", ok: "#5FCB8B", medals: ["#C9A465", "#C3C7CE", "#B97C4B"] };
     const pw = (W - pad * 2 - 24) / 2;
@@ -1668,15 +1685,16 @@ ${IMG_HELPER}`;
       x.beginPath(); x.arc(cx, cy, 38, 0, Math.PI * 2); x.fillStyle = r.st.pcs > 0 && i < 3 ? C.medals[i] : C.line; x.fill();
       x.fillStyle = r.st.pcs > 0 && i < 3 ? C.bg : C.text; x.font = `800 38px ${F}`; x.textAlign = "center"; x.fillText(String(i + 1), cx, cy + 13); x.textAlign = "left";
       const nx = pad + 140, right = W - pad - 34;
-      const badge = r.a.paid ? `✓ PAID${r.a.paidAt ? " " + new Date(r.a.paidAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }).toUpperCase() : ""}` : "";
+      const pst = agentPaid(r.a, r.st.commission), partial = !pst.full && pst.paid > 0;
+      const badge = pst.full && r.st.commission > 0 ? `✓ PAID${pst.last ? " " + new Date(pst.last).toLocaleDateString(undefined, { day: "numeric", month: "short" }).toUpperCase() : ""}` : partial ? `PAID ${money(pst.paid)} / ${money(r.st.commission)}` : "";
       x.font = `700 22px ${M}`; const bw = badge ? x.measureText(badge).width + 28 : 0;
       x.fillStyle = C.text; x.font = `700 40px ${F}`;
       let name = r.a.name || r.a.code || "Agent"; while (x.measureText(name).width > right - nx - 170 - (bw ? bw + 16 : 0) && name.length > 4) name = name.slice(0, -2) + "…";
       x.fillText(name, nx, y + 64);
       if (badge) {
         const bx = nx + x.measureText(name).width + 16;
-        x.fillStyle = "rgba(95,203,139,.16)"; rr(x, bx, y + 34, bw, 38, 19); x.fill();
-        x.fillStyle = C.ok; x.font = `700 22px ${M}`; x.fillText(badge, bx + 14, y + 61);
+        x.fillStyle = partial ? "rgba(201,164,101,.18)" : "rgba(95,203,139,.16)"; rr(x, bx, y + 34, bw, 38, 19); x.fill();
+        x.fillStyle = partial ? C.gold : C.ok; x.font = `700 22px ${M}`; x.fillText(badge, bx + 14, y + 61);
       }
       const maxX = right - 170;
       let lx = nx; const seg = (t, col, font) => { x.font = font; if (lx + x.measureText(t).width > maxX) return; x.fillStyle = col; x.fillText(t, lx, y + 112); lx += x.measureText(t).width; };
@@ -1692,7 +1710,7 @@ ${IMG_HELPER}`;
       proofRows.forEach(pr => {
         pr.pair.forEach((pp, k) => {
           const px = pad + k * (pw + 24), ih = Math.min(640, pw * pp.img.height / pp.img.width), iw = ih * pp.img.width / pp.img.height;
-          x.fillStyle = C.muted; x.font = `600 26px ${F}`; x.fillText(`${pp.r.a.name || pp.r.a.code} · ${money(pp.r.st.commission)}`, px, y + 26);
+          x.fillStyle = C.muted; x.font = `600 26px ${F}`; x.fillText([pp.r.a.name || pp.r.a.code, num(pp.po.amount) ? money(num(pp.po.amount)) : "", pp.po.at ? new Date(pp.po.at).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""].filter(Boolean).join(" · "), px, y + 26);
           x.save(); rr(x, px, y + 44, iw, ih, 14); x.clip(); x.drawImage(pp.img, px, y + 44, iw, ih); x.restore();
         });
         y += pr.h + 70;
@@ -1704,7 +1722,7 @@ ${IMG_HELPER}`;
     return c;
   }
   function openLeaderboard(p) {
-    const opts = { commission: true, sales: false, proofs: agentsOf(p).some(a => a.paid && a.proof) };
+    const opts = { commission: true, sales: false, proofs: agentsOf(p).some(a => payoutsOf(a).some(po => po.photo)) };
     const wrap = document.createElement("div"); wrap.className = "scrim"; wrap.style.zIndex = "60";
     wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lb-title">
       <div class="sheet-head"><div><div class="code">${esc(p.code || "")}</div><h2 id="lb-title">Agent leaderboard</h2></div><button type="button" class="x" data-lb="close" aria-label="Close">×</button></div>
@@ -1993,11 +2011,22 @@ ${IMG_HELPER}`;
       const basis = a.type === "fixed" ? "fixed" : a.type === "percent" ? `${num(a.rate)}% of ${esc(money(hasB ? st.sales : c.sale))}` : `${hasB ? st.pcs : c.q} pcs × ${esc(money(num(a.rate)))}`;
       return `${hasB ? `<b>${st.n}</b> buyer${st.n === 1 ? "" : "s"} · <b>${st.pcs}</b> ${st.pcs === 1 ? "pc" : "pcs"} · ${esc(money(st.sales))} · ` : ""}Commission <b>${esc(money(st.commission))}</b> <span>(${basis})</span>`;
     }
-    function drawAgentStats() { document.querySelectorAll("#m-agents [data-aid]").forEach(el => { const a = draft.agents.find(x => x.id === el.dataset.aid); if (a) el.querySelector(".astats").innerHTML = agentStatsHTML(a); }); drawAgentTotal(); }
+    function drawAgentStats() {
+      const c = baseCalc(draft);
+      document.querySelectorAll("#m-agents [data-aid]").forEach(el => {
+        const a = draft.agents.find(x => x.id === el.dataset.aid); if (!a) return;
+        el.querySelector(".astats").innerHTML = agentStatsHTML(a);
+        const ps = el.querySelector("[data-postat]"); if (!ps) return;
+        const com = agentStats(draft, a, c.q, c.sale).commission, st = agentPaid(a, com);
+        ps.className = "postat " + (st.full && com > 0 ? "full" : st.paid > 0 ? "part" : "");
+        ps.textContent = com <= 0 ? "" : st.full ? `✓ All paid (${money(st.paid)})` : st.paid > 0 ? `Paid ${money(st.paid)} of ${money(com)} · ${money(st.owed)} to pay` : `${money(com)} to pay`;
+      });
+      drawAgentTotal();
+    }
     function drawAgentTotal() {
       const el = $("#a-total"); if (!el) return;
       const c = baseCalc(draft); let tot = 0, unpaid = 0;
-      draft.agents.forEach(a => { const v = agentStats(draft, a, c.q, c.sale).commission; tot += v; if (!a.paid) unpaid += v; });
+      draft.agents.forEach(a => { const v = agentStats(draft, a, c.q, c.sale).commission; tot += v; unpaid += agentPaid(a, v).owed; });
       el.innerHTML = `<span class="chip">${draft.agents.length} agent${draft.agents.length === 1 ? "" : "s"}</span><span class="chip">Commission ${esc(money(tot))}</span>${unpaid > 0 ? `<span class="chip warn">${esc(money(unpaid))} not paid out</span>` : tot ? `<span class="chip ok">All paid out</span>` : ""}`;
     }
     function drawAgents() {
@@ -2015,7 +2044,10 @@ ${IMG_HELPER}`;
             <div class="field"><label>${a.type === "percent" ? "Percent (%)" : `Amount (${esc(state.currency)})`}</label><input data-af="rate" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(a.rate)}"></div>
           </div>
           ${isDrop(draft) ? `<div class="alink">${a.formUrl ? `<span>Order form:</span><a href="${esc(a.formUrl)}" target="_blank" rel="noopener">Open</a><button type="button" class="linkbtn" data-aact="copyform">Copy link</button>${draft.gs && draft.gs.sheetUrl ? `<a href="${esc(draft.gs.sheetUrl)}" target="_blank" rel="noopener">Their tab: ${esc(a.code)}</a>` : ""}` : `<span style="color:var(--muted)">No order form yet</span>`}</div>` : ""}
-          <div class="alink"><span>Payout proof:</span>${a.proof ? `<button type="button" class="vph" data-aact="viewproof" aria-label="View payout receipt"><img data-ph="${esc(a.proof.id)}" alt=""></button>` : ""}<label class="linkbtn" for="proof-${esc(a.id)}" style="cursor:pointer">${a.proof ? "Change receipt" : "Upload payout receipt"}</label><input id="proof-${esc(a.id)}" type="file" accept="image/*" hidden data-proof="1">${a.proof ? `<button type="button" class="linkbtn danger" data-aact="rmproof">Remove receipt</button>` : ""}${a.paid && a.paidAt ? `<span style="color:var(--ok)">Paid ${esc(fmtStamp(a.paidAt))}</span>` : ""}</div>
+          <div class="payouts"><div class="sub-label" style="margin:0">Commission payouts</div>
+            ${payoutsOf(a).map((po, k) => `<div class="po" data-po="${k}">${po.photo ? `<button type="button" class="vph" data-aact="viewpo" aria-label="View payout receipt ${k + 1}"><img data-ph="${esc(po.photo.id)}" alt=""></button>` : `<span></span>`}<input class="inp" data-poamt="1" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(po.amount)}" placeholder="${esc(state.currency)} amount" aria-label="Amount paid"><span>${esc(po.at ? fmtStamp(po.at) : "")}</span><button type="button" class="x2" data-aact="rmpo" aria-label="Remove this payout" style="border:0;background:transparent;font-size:18px;color:var(--muted)">×</button></div>`).join("")}
+            <div class="alink"><label class="linkbtn" for="proof-${esc(a.id)}" style="cursor:pointer">+ Add payout receipts</label><input id="proof-${esc(a.id)}" type="file" accept="image/*" multiple hidden data-proof="1"><span class="postat" data-postat></span></div>
+          </div>
           <div class="agent-foot"><span class="astats"></span>
             <button type="button" class="toggle" data-aact="paid" aria-pressed="${!!a.paid}">Paid out</button>
             ${buyersOf(draft).length ? `<button type="button" class="linkbtn" data-aact="copy">Copy their buyers</button>` : ""}
@@ -2027,8 +2059,14 @@ ${IMG_HELPER}`;
     }
     drawAgents();
     const findA = el => draft.agents.find(a => a.id === (el.closest("[data-aid]") || {}).dataset?.aid);
+    function refreshPaid(a) {
+      const c = baseCalc(draft), st = agentPaid(a, agentStats(draft, a, c.q, c.sale).commission);
+      if (payoutsOf(a).length && st.paid > 0) { a.paid = st.full; a.paidAt = st.full ? st.last || new Date().toISOString() : ""; }
+    }
     $("#m-agents").addEventListener("input", e => {
-      const t = e.target, a = findA(t); if (!a || !t.dataset.af) return;
+      const t = e.target, a = findA(t);
+      if (a && t.dataset.poamt) { const k = +t.closest("[data-po]").dataset.po; a.payouts = payoutsOf(a).slice(); delete a.proof; a.payouts[k] = { ...a.payouts[k], amount: t.value }; refreshPaid(a); drawAgentStats(); const tg = t.closest("[data-aid]").querySelector('[data-aact="paid"]'); if (tg) tg.setAttribute("aria-pressed", String(!!a.paid)); return; }
+      if (!a || !t.dataset.af) return;
       if (t.dataset.af === "code") {
         const v = t.value.trim().toUpperCase().replace(/\s+/g, "");
         draft.buyers.forEach(b => { if (sameCode(b.agent, a.code)) b.agent = v; });
@@ -2040,17 +2078,25 @@ ${IMG_HELPER}`;
     $("#m-agents").addEventListener("change", async e => {
       const t = e.target, a = findA(t); if (!a) return;
       if (t.dataset.proof) {
-        const f = t.files && t.files[0]; t.value = ""; if (!f) return;
-        try {
-          const { data, w, h } = await shrinkImage(f);
-          const id = "pay" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-          await photoDB.set(id, data); photoMem.set(id, data);
-          a.proof = { id, w, h, at: new Date().toISOString() };
-          a.paid = true; a.paidAt = new Date().toISOString();
-          drawAgents(); toast(`Receipt added. ${a.name || a.code} is marked paid. Tap Save to keep it.`);
-        } catch (_) { toast("That file couldn't be opened as a picture."); }
+        const files = [...(t.files || [])]; t.value = ""; if (!files.length) return;
+        a.payouts = payoutsOf(a).slice(); delete a.proof;
+        const c = baseCalc(draft), owed = agentPaid(a, agentStats(draft, a, c.q, c.sale).commission).owed;
+        let added = 0;
+        for (const f of files) {
+          try {
+            const { data, w, h } = await shrinkImage(f);
+            const id = "pay" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            await photoDB.set(id, data); photoMem.set(id, data);
+            const at = new Date(f.lastModified || Date.now()).toISOString();
+            a.payouts.push({ id: "po" + Math.random().toString(36).slice(2, 9), photo: { id, w, h, at }, amount: files.length === 1 && owed > 0 ? String(Math.round(owed * 100) / 100) : "", at });
+            added++;
+          } catch (_) { toast("One file couldn't be opened as a picture."); }
+        }
+        refreshPaid(a); drawAgents();
+        toast(`${added} receipt${added === 1 ? "" : "s"} added. ${files.length > 1 ? "Type the amount for each, then " : ""}Tap Save to keep them.`);
         return;
       }
+      if (t.dataset.poamt) { refreshPaid(a); drawAgentStats(); return; }
       if (t.dataset.af === "name" && !a.code && a.name.trim()) { a.code = genCode(a.name); const ci = t.closest("[data-aid]").querySelector('[data-af="code"]'); ci.value = a.code; drawAgentStats(); }
       if (t.dataset.af === "code") { t.value = a.code; drawBuyers(); }
     });
@@ -2073,8 +2119,15 @@ ${IMG_HELPER}`;
       if (act === "formupdate") { openAgentScript(draft, url => { draft.form = { ...(draft.form || {}), editUrl: url }; }); return; }
       if (!a) return;
       if (act === "paid") { a.paid = !a.paid; a.paidAt = a.paid ? (a.paidAt || new Date().toISOString()) : ""; t.setAttribute("aria-pressed", String(a.paid)); drawAgentTotal(); return; }
-      if (act === "viewproof" && a.proof) { openViewer([a.proof], 0); return; }
-      if (act === "rmproof") { photoDB.del(a.proof.id); delete a.proof; drawAgents(); return; }
+      if (act === "viewpo") { const list = payoutsOf(a).filter(x => x.photo).map(x => x.photo); const k = +t.closest("[data-po]").dataset.po; openViewer(list, Math.max(0, list.indexOf(payoutsOf(a)[k].photo))); return; }
+      if (act === "rmpo") {
+        if (!t.classList.contains("armed")) { t.classList.add("armed"); t.style.color = "var(--bad)"; t.textContent = "Remove?"; t.style.fontSize = "12px"; return; }
+        a.payouts = payoutsOf(a).slice(); delete a.proof;
+        const [gone] = a.payouts.splice(+t.closest("[data-po]").dataset.po, 1);
+        if (gone && gone.photo) photoDB.del(gone.photo.id);
+        refreshPaid(a); if (!a.payouts.length) { a.paid = false; a.paidAt = ""; }
+        drawAgents(); return;
+      }
       if (act === "copy") {
         const c = baseCalc(draft), st = agentStats(draft, a, c.q, c.sale);
         const txt = [`${draft.code} ${draft.name} · ${a.name || a.code} (${a.code})`, `${st.n} buyers · ${st.pcs} pcs · ${money(st.sales)}`, "", ...st.buyers.map(b => `${b.collected ? "✓" : "☐"} ${b.name} · ${itemsText(b)}${b.pickup ? " · " + b.pickup : ""}${b.paid ? "" : " · UNPAID"}${b.phone ? " · " + b.phone : ""}`)].join("\n");
@@ -2397,12 +2450,14 @@ ${IMG_HELPER}`;
     }
     for (const p of state.projects) {
       for (const a of p.agents || []) {
-        const pr = a.proof; if (!pr || pr.gist) continue;
-        const data = await photoDB.get(pr.id); if (!data) continue;
-        const name = `kemas-photo-${pr.id}.txt`;
-        const g = await gh("/gists", { method: "POST", body: JSON.stringify({ description: `KEMAS APPAREL payout receipt · ${p.code || ""} ${a.name || a.code || ""}`.trim(), public: false, files: { [name]: { content: data } } }) });
-        pr.gist = g.id; pr.raw = g.files && g.files[name] ? g.files[name].raw_url : "";
-        p.updatedAt = new Date().toISOString(); changed = true;
+        for (const po of payoutsOf(a)) {
+          const pr = po.photo; if (!pr || pr.gist) continue;
+          const data = await photoDB.get(pr.id); if (!data) continue;
+          const name = `kemas-photo-${pr.id}.txt`;
+          const g = await gh("/gists", { method: "POST", body: JSON.stringify({ description: `KEMAS APPAREL payout receipt · ${p.code || ""} ${a.name || a.code || ""}`.trim(), public: false, files: { [name]: { content: data } } }) });
+          pr.gist = g.id; pr.raw = g.files && g.files[name] ? g.files[name].raw_url : "";
+          p.updatedAt = new Date().toISOString(); changed = true;
+        }
       }
     }
     const pq = state.priceList && state.priceList.payment && state.priceList.payment.qr;
