@@ -953,7 +953,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     if (map.grid) {
       const buyers = body.filter(r => cell(r, "name")).map(r => {
         const items = [];
-        map.grid.forEach(g => { const n = num(r[g.i]); if (n > 0) items.push({ color: colorOf(g.variant) || (sleeveOf(g.variant) ? "" : g.variant), sleeve: sleeveOf(g.variant), size: g.size, qty: n, _v: g.variant }); });
+        map.grid.forEach(g => { const n = num(r[g.i]); if (n > 0) items.push({ type: g.variant, color: colorOf(g.variant), sleeve: sleeveOf(g.variant), size: g.size, qty: n, _v: g.variant }); });
         const amount = items.reduce((a, it) => a + it.qty * priceOf(it._v), 0);
         items.forEach(it => delete it._v);
         const receipt = cell(r, "receipt"), flags = [];
@@ -988,7 +988,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     return { buyers, mode: "text", hasReceipt: true };
   }
   const buyerKey = b => String(b.ts || "").trim() ? `${String(b.ts).trim()}|${String(b.name || "").trim().toLowerCase()}` : `${String(b.name || "").trim().toLowerCase()}|${String(b.phone || "").replace(/\D/g, "")}`;
-  const variantName = it => [it.color, it.sleeve ? it.sleeve + " sleeve" : ""].filter(Boolean).join(" ") || "Shirt";
+  const variantName = it => (it.type && String(it.type).trim()) || [it.color, it.sleeve ? it.sleeve + " sleeve" : ""].filter(Boolean).join(" ") || "Shirt";
   const itemsText = b => (b.items || []).map(it => `${variantName(it)} ${it.size}${num(it.qty) > 1 ? " ×" + num(it.qty) : ""}`).join(", ");
   function sizeTotals(buyers) {
     const t = {}, sizes = new Set();
@@ -1013,7 +1013,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
       const ex = d.lines.find(l => (l.label || "").toLowerCase() === c.toLowerCase());
       let l = ex;
       if (!l) {
-        l = { ...clone(tmpl), id: newLine(d.pl).id, label: c };
+        l = { ...clone(tmpl), id: newLine(d.pl).id, label: c, collar: ((d.pl.collars || [])[0] || {}).id || tmpl.collar };
         const ls = (d.pl.addons || []).find(a => /long/i.test(a.name));
         if (ls) { l.addons = (l.addons || []).filter(x => x !== ls.id); if (/long sleeve/i.test(c)) l.addons.push(ls.id); }
         // a type named after a collar ("Retro collar", "Polo") gets that collar's cost
@@ -1304,34 +1304,43 @@ function codes_(ss) {
 
 function columnLetter_(n) { var s = ""; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
 
-function rebuildAll_(ss) {
-  var direct = ss.getSheetByName("DIRECT"), n = direct.getLastColumn(), col = columnLetter_(n);
-  var header = ["Agent"].concat(direct.getRange(1, 1, 1, n).getDisplayValues()[0]);
-  var parts = codes_(ss).map(function (c) { var q = "'" + c + "'"; return "HSTACK(IF(LEN(" + q + "!A2:A),\\"" + c + "\\",)," + q + "!A2:" + col + ")"; });
+// Every tab can have its columns in a different order (Google adds a question you add later at the end),
+// so rows are matched by column NAME, never by position.
+function merged_(ss) {
+  var agents = ss.getSheetByName("Agents").getDataRange().getDisplayValues().slice(1);
+  var header = [], tables = [];
+  agents.forEach(function (r) {
+    var t = ss.getSheetByName(r[0]);
+    if (!t || t.getLastColumn() < 1) return;
+    var v = t.getRange(1, 1, Math.max(t.getLastRow(), 1), t.getLastColumn()).getDisplayValues();
+    tables.push({ code: r[0], header: v[0], rows: v.slice(1).filter(function (x) { return x[0]; }) });
+    v[0].forEach(function (h) { if (h && header.indexOf(h) < 0) header.push(h); });
+  });
+  var rows = [];
+  tables.forEach(function (tb) {
+    var at = header.map(function (h) { return tb.header.indexOf(h); });
+    tb.rows.forEach(function (x) { rows.push([tb.code].concat(at.map(function (i) { return i >= 0 ? x[i] : ""; }))); });
+  });
+  return { header: ["Agent"].concat(header), rows: rows, agents: agents };
+}
+
+function rebuildAll_(ss, m) {
+  m = m || merged_(ss);
   var all = ss.getSheetByName("ALL");
   all.clear();
-  all.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight("bold");
-  all.getRange("A2").setFormula("=IFERROR(QUERY(VSTACK(" + parts.join(",") + "),\\"select * where Col2 is not null\\",0),\\"\\")");
+  all.getRange(1, 1, 1, m.header.length).setValues([m.header]).setFontWeight("bold");
+  if (m.rows.length) all.getRange(2, 1, m.rows.length, m.header.length).setValues(m.rows);
   all.setFrozenRows(1);
 }
 
+// Run this to refresh the ALL tab by hand. The app also refreshes it every time it syncs.
+function refreshAll() { rebuildAll_(sheet_()); Logger.log("ALL tab refreshed."); }
+
 function snapshot_() {
-  var ss = sheet_(), direct = ss.getSheetByName("DIRECT"), n = direct.getLastColumn();
-  var header = ["Agent"].concat(direct.getRange(1, 1, 1, n).getDisplayValues()[0]);
-  var agents = ss.getSheetByName("Agents").getDataRange().getDisplayValues().slice(1);
-  var rows = [];
-  agents.forEach(function (r) {
-    var t = ss.getSheetByName(r[0]);
-    if (!t || t.getLastRow() < 2) return;
-    var w = Math.min(n, t.getLastColumn());
-    t.getRange(2, 1, t.getLastRow() - 1, w).getDisplayValues().forEach(function (v) {
-      if (!v[0]) return;
-      while (v.length < n) v.push("");
-      rows.push([r[0]].concat(v));
-    });
-  });
-  return { ok: true, sheetUrl: ss.getUrl(), header: header, rows: rows,
-    agents: agents.map(function (r) { return { code: r[0], name: r[1], formUrl: r[2], editUrl: r[3], orders: Number(r[4]) || 0 }; }) };
+  var ss = sheet_(), m = merged_(ss);
+  try { rebuildAll_(ss, m); } catch (e) {}
+  return { ok: true, sheetUrl: ss.getUrl(), header: m.header, rows: m.rows,
+    agents: m.agents.map(function (r) { return { code: r[0], name: r[1], formUrl: r[2], editUrl: r[3], orders: Number(r[4]) || 0 }; }) };
 }
 
 function doGet(e) {
@@ -1382,9 +1391,23 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
     const res = parseOrdersRaw([snap.header || [], ...(snap.rows || [])], d.form);
     resolveAgents(res.buyers, d.agents);
     d.buyers = d.buyers || [];
-    const keys = new Set(d.buyers.map(buyerKey));
-    const fresh = res.buyers.filter(b => !keys.has(buyerKey(b)));
+    const byKey = new Map(d.buyers.map(b => [buyerKey(b), b]));
+    const fresh = [];
+    let fixed = 0;
+    res.buyers.forEach(nb => {
+      const old = byKey.get(buyerKey(nb));
+      if (!old) { fresh.push(nb); return; }
+      if (old.edited) return;
+      const before = JSON.stringify([old.items, old.amount, old.receipt, old.paid, old.agent, old.pickup, old.place]);
+      old.items = nb.items; old.amount = nb.amount; old.agent = nb.agent; old.flags = nb.flags;
+      if (nb.receipt) old.receipt = nb.receipt;
+      old.paid = !!(old.paid || nb.paid);
+      if (nb.pickup) old.pickup = nb.pickup;
+      if (nb.place) old.place = nb.place;
+      if (JSON.stringify([old.items, old.amount, old.receipt, old.paid, old.agent, old.pickup, old.place]) !== before) fixed++;
+    });
     d.buyers.push(...fresh);
+    d.gs.fixed = fixed;
     ensureLines(d); syncLinesFromBuyers(d);
     return fresh.length;
   }
@@ -1393,7 +1416,8 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
     const n = applySnapshot(d, await gsFetch(d));
     const { id, ...data } = d;
     await saveProject(id, data);
-    if (!quiet || n) toast(n ? `${p.name}: ${n} new order${n === 1 ? "" : "s"}` : `${p.name} is up to date`);
+    const fx = (d.gs && d.gs.fixed) || 0;
+    if (!quiet || n || fx) toast(n || fx ? `${p.name}: ${[n ? `${n} new order${n === 1 ? "" : "s"}` : "", fx ? `${fx} corrected from the sheet` : ""].filter(Boolean).join(", ")}` : `${p.name} is up to date`);
     return n;
   }
   let dropSyncing = false;
@@ -1904,7 +1928,7 @@ ${IMG_HELPER}`;
       }
     });
     let openB = null, bFilter = "all", bQuery = "", bAgent = "";
-    const knownColors = () => [...new Set([...draft.buyers.flatMap(b => (b.items || []).map(it => it.color)), "Maroon", "Navy", "Black", "White"].filter(Boolean))];
+    const knownColors = () => [...new Set([...draft.buyers.flatMap(b => (b.items || []).map(it => it.type || it.color)), ...((draft.form && draft.form.variants) || []).map(v => v.name), "Maroon", "Navy", "Black", "White"].filter(Boolean))];
     function buyerRow(b) {
       const fl = (b.flags || []).length;
       const head = `<button type="button" class="brow" data-bopen="${esc(b.id)}" aria-expanded="${openB === b.id}"><span class="bn">${esc(b.name)}</span><span class="ba">${esc(money(num(b.amount)))}</span><span class="bi">${esc(itemsText(b) || "No items")}${b.place ? " · " + esc(b.place) : ""}</span><span class="bc">${b.agent ? `<span class="chip">${esc(b.agent)}</span>` : ""}${fl ? `<span class="chip warn">Check</span>` : ""}${b.paid ? "" : `<span class="chip bad">Unpaid</span>`}${b.collected ? `<span class="chip ok">Collected</span>` : ""}</span></button>`;
@@ -1914,7 +1938,7 @@ ${IMG_HELPER}`;
         ${fl ? `<div class="banner" data-tone="warn" style="margin:0">${esc(b.flags.join(" · "))} <button type="button" class="linkbtn" data-bact="ok">Mark as checked</button></div>` : ""}
         ${b.src ? `<div><div class="sub-label">What they wrote</div><div class="raw">${esc(b.src)}</div>${b.note ? `<div class="raw" style="margin-top:4px">Note: ${esc(b.note)}</div>` : ""}</div>` : ""}
         <div><div class="sub-label">Shirts</div>
-          ${(b.items || []).map((it, i) => `<div class="it" data-it="${i}"><input class="inp" data-itf="color" list="b-colors" value="${esc(it.color)}" placeholder="Colour" aria-label="Colour"><select class="inp" data-itf="sleeve" aria-label="Sleeve"><option value="" ${!it.sleeve ? "selected" : ""}>Sleeve</option><option ${it.sleeve === "Short" ? "selected" : ""}>Short</option><option ${it.sleeve === "Long" ? "selected" : ""}>Long</option></select><select class="inp" data-itf="size" aria-label="Size">${SIZES.map(k => `<option ${k === it.size ? "selected" : ""}>${k}</option>`).join("")}</select><input class="inp" data-itf="qty" type="number" min="1" inputmode="numeric" value="${esc(it.qty || 1)}" aria-label="Quantity"><button type="button" class="x2" data-bact="rmit" aria-label="Remove shirt" style="border:0;background:transparent;font-size:18px;color:var(--muted)">×</button></div>`).join("")}
+          ${(b.items || []).map((it, i) => `<div class="it" data-it="${i}">${it.type ? `<input class="inp" data-itf="type" list="b-colors" value="${esc(it.type)}" placeholder="Shirt type" aria-label="Shirt type">` : `<input class="inp" data-itf="color" list="b-colors" value="${esc(it.color)}" placeholder="Colour" aria-label="Colour">`}<select class="inp" data-itf="sleeve" aria-label="Sleeve"><option value="" ${!it.sleeve ? "selected" : ""}>Sleeve</option><option ${it.sleeve === "Short" ? "selected" : ""}>Short</option><option ${it.sleeve === "Long" ? "selected" : ""}>Long</option></select><select class="inp" data-itf="size" aria-label="Size">${SIZES.map(k => `<option ${k === it.size ? "selected" : ""}>${k}</option>`).join("")}</select><input class="inp" data-itf="qty" type="number" min="1" inputmode="numeric" value="${esc(it.qty || 1)}" aria-label="Quantity"><button type="button" class="x2" data-bact="rmit" aria-label="Remove shirt" style="border:0;background:transparent;font-size:18px;color:var(--muted)">×</button></div>`).join("")}
           <button type="button" class="linkbtn" data-bact="addit">+ Add shirt</button></div>
         <div class="grid2">
           <div class="field"><label>Name</label><input data-bf="name" value="${esc(b.name)}"></div>
@@ -1970,14 +1994,14 @@ ${IMG_HELPER}`;
       if (t.id === "b-agent") { bAgent = t.value; drawBuyerList(); return; }
       const ed = t.closest("[data-bid]"); if (!ed) return;
       const b = findB(ed.dataset.bid); if (!b) return;
-      if (t.dataset.bf) { b[t.dataset.bf] = t.dataset.bf === "amount" ? num(t.value) : t.value; drawBuyerTop(); updCalc(); drawAgentStats(); return; }
+      if (t.dataset.bf) { if (t.dataset.bf !== "agent") b.edited = true; b[t.dataset.bf] = t.dataset.bf === "amount" ? num(t.value) : t.value; drawBuyerTop(); updCalc(); drawAgentStats(); return; }
       const row = t.closest("[data-it]");
-      if (row && t.dataset.itf) { const it = b.items[+row.dataset.it]; it[t.dataset.itf] = t.dataset.itf === "qty" ? Math.max(1, num(t.value) || 1) : t.value.trim(); buyersChanged(false); }
+      if (row && t.dataset.itf) { b.edited = true; const it = b.items[+row.dataset.it]; it[t.dataset.itf] = t.dataset.itf === "qty" ? Math.max(1, num(t.value) || 1) : t.value.trim(); buyersChanged(false); }
     });
     $("#m-buyers").addEventListener("change", e => {
-      const t = e.target; if (!["size", "color", "sleeve"].includes(t.dataset.itf)) return;
+      const t = e.target; if (!["size", "color", "sleeve", "type"].includes(t.dataset.itf)) return;
       const ed = t.closest("[data-bid]"), row = t.closest("[data-it]"); const b = ed && findB(ed.dataset.bid);
-      if (b && row) { b.items[+row.dataset.it][t.dataset.itf] = t.value.trim(); buyersChanged(false); }
+      if (b && row) { b.edited = true; b.items[+row.dataset.it][t.dataset.itf] = t.value.trim(); buyersChanged(false); }
     });
     $("#m-buyers").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); });
     $("#m-buyers").addEventListener("click", e => {
