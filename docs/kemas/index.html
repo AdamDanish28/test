@@ -452,6 +452,8 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     return num(p.base) + num(pick(pl.fabrics, p.fabric).price) + num(pick(pl.collars, line.collar).price) + (pl.sleeves && line.sleeve ? num(pick(pl.sleeves, line.sleeve).price) : 0)
       + (line.addons || []).reduce((a, id) => a + num(((pl.addons || []).find(x => x.id === id) || {}).price), 0);
   }
+  function bigSellOf(p) { return p.bigSell != null && String(p.bigSell).trim() !== "" ? num(p.bigSell) : num((p.pl || state.priceList || {}).big); }
+  const priceSetup = d => ({ ...(d.form || {}), bigSell: bigSellOf(d), bigFrom: (d.pl || state.priceList || {}).bigFrom || "3XL" });
   function lineCalc(p, line) {
     const pl = p.pl || state.priceList, bi = bigIdx(pl), unit = unitOf(p, line);
     const sizes = line.sizes || {};
@@ -460,7 +462,8 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     const bySize = pcs > 0;
     if (!bySize) pcs = num(line.pieces);
     const sell = num(line.sell);
-    return { unit, bigUnit: unit + num(pl.big), pcs, bigPcs, bySize, cost: pcs * unit + bigPcs * num(pl.big), sell, sale: pcs * sell };
+    const bs = bigSellOf(p);
+    return { unit, bigUnit: unit + num(pl.big), pcs, bigPcs, bySize, cost: pcs * unit + bigPcs * num(pl.big), sell, bigSell: sell ? sell + bs : 0, sale: pcs * sell + (sell ? bigPcs * bs : 0) };
   }
   // v2: "base" and the cost list are what a shirt costs Kemas; each shirt type has its own selling price
   function migrateProject(p) {
@@ -983,7 +986,8 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
       const buyers = body.filter(r => cell(r, "name")).map(r => {
         const items = [];
         map.grid.forEach(g => { const n = num(r[g.i]); if (n > 0) items.push({ type: g.variant, color: colorOf(g.variant), sleeve: sleeveOf(g.variant), size: g.size, qty: n, _v: g.variant }); });
-        const amount = items.reduce((a, it) => a + it.qty * priceOf(it._v), 0);
+        const bigAt = SIZES.indexOf((setup && setup.bigFrom) || "3XL"), extra = num(setup && setup.bigSell);
+        const amount = items.reduce((a, it) => a + it.qty * (priceOf(it._v) + (extra && bigAt >= 0 && SIZES.indexOf(it.size) >= bigAt && priceOf(it._v) ? extra : 0)), 0);
         items.forEach(it => delete it._v);
         const receipt = cell(r, "receipt"), flags = [];
         if (!items.length) flags.push("Nothing ordered");
@@ -1191,9 +1195,10 @@ function addImage_(form, title, url) {
   function dropScript(setup, key, imgs) {
     imgs = imgs || { types: [], payment: null };
     const sizes = setup.sizes.length ? setup.sizes : SIZES.slice(0, 7);
-    const lines = setup.variants.map(v => `- ${v.name}: ${money(num(v.price))}`);
+    const big = setup.big && setup.big.amount ? setup.big : null;
+    const lines = setup.variants.map(v => `- ${v.name}: ${money(num(v.price))}`).concat(big ? [`- ${big.from} and above: +${money(big.amount)} per shirt`] : []);
     const description = [setup.info.trim(), lines.length ? "Price per shirt:\n" + lines.join("\n") : "", "Tick how many shirts you want in each size. Leave the other sizes empty."].filter(Boolean).join("\n\n");
-    const cfg = { key, title: setup.title, description, pickups: setup.pickups, sizes, types: setup.variants.map((v, i) => ({ name: v.name, help: `${money(num(v.price))} each`, image: imgs.types[i] || "" })), payment: imgs.payment };
+    const cfg = { key, title: setup.title, description, pickups: setup.pickups, sizes, types: setup.variants.map((v, i) => ({ name: v.name, help: `${money(num(v.price))} each${big ? ` (${big.from} and above ${money(num(v.price) + big.amount)})` : ""}`, image: imgs.types[i] || "" })), payment: imgs.payment };
     return `// KEMAS APPAREL order system for one self shirt project.
 // 1. Press Run with "setup" selected. It makes the main order form and the orders spreadsheet.
 // 2. Deploy > New deployment > type: Web app. Execute as: Me. Who has access: Anyone. Deploy.
@@ -1417,7 +1422,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
       if (!a) { a = { id: "a" + Math.random().toString(36).slice(2, 9), name: sa.name, code: sa.code, phone: "", task: "Promote", type: "shirt", rate: "", paid: false }; d.agents.push(a); }
       a.formUrl = sa.formUrl; a.editUrl = sa.editUrl;
     });
-    const res = parseOrdersRaw([snap.header || [], ...(snap.rows || [])], d.form);
+    const res = parseOrdersRaw([snap.header || [], ...(snap.rows || [])], priceSetup(d));
     resolveAgents(res.buyers, d.agents);
     d.buyers = d.buyers || [];
     const byKey = new Map(d.buyers.map(b => [buyerKey(b), b]));
@@ -1493,7 +1498,8 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
   function formScript(setup, imgs) {
     imgs = imgs || { types: [], payment: null };
     const sizes = setup.sizes.length ? setup.sizes : SIZES.slice(0, 7);
-    const lines = setup.variants.map(v => `- ${v.name}: ${money(num(v.price))}`);
+    const big = setup.big && setup.big.amount ? setup.big : null;
+    const lines = setup.variants.map(v => `- ${v.name}: ${money(num(v.price))}`).concat(big ? [`- ${big.from} and above: +${money(big.amount)} per shirt`] : []);
     const desc = [setup.info.trim(), lines.length ? "Price per shirt:\n" + lines.join("\n") : "", "Tick how many shirts you want in each size. Leave the other sizes empty."].filter(Boolean).join("\n\n");
     const J = v => JSON.stringify(v);
     return `// KEMAS APPAREL order form. Paste this at script.google.com and press Run.
@@ -1506,7 +1512,7 @@ function createKemasOrderForm() {
   ${(setup.agents || []).length ? `form.addListItem().setTitle("Agent code").setHelpText(${J(AGENT_HELP)}).setChoiceValues(${J(agentChoices(setup.agents))});` : ""}
   ${setup.pickups.length ? `form.addListItem().setTitle("Pickup point").setChoiceValues(${J(setup.pickups)}).setRequired(true);` : `form.addTextItem().setTitle("College / address").setRequired(true);`}
   var sizes = ${J(sizes)};
-  var types = ${J(setup.variants.map((v, i) => ({ name: v.name, help: `${money(num(v.price))} each`, image: imgs.types[i] || "" })))};
+  var types = ${J(setup.variants.map((v, i) => ({ name: v.name, help: `${money(num(v.price))} each${big ? ` (${big.from} and above ${money(num(v.price) + big.amount)})` : ""}`, image: imgs.types[i] || "" })))};
   types.forEach(function (t) {
     if (t.image) addImage_(form, t.name, t.image); else Logger.log("No picture chosen in the app for " + t.name);
     form.addGridItem().setTitle(t.name + " — how many per size?").setHelpText(t.help).setRows(sizes).setColumns(["1", "2", "3", "4", "5"]);
@@ -1534,6 +1540,7 @@ ${IMG_HELPER}`;
       editUrl: base.editUrl || "",
       agents: agentsOf(d).filter(a => a.code).map(a => ({ code: a.code, name: a.name })),
     };
+    Object.defineProperty(setup, "big", { value: { amount: bigSellOf(d), from: (d.pl || state.priceList || {}).bigFrom || "3XL" }, enumerable: false });
     if (!setup.variants.length) setup.variants = [{ name: "Short sleeve", price: "" }, { name: "Long sleeve", price: "" }];
     const wrap = document.createElement("div"); wrap.className = "scrim"; wrap.style.zIndex = "60";
     wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fm-title">
@@ -1792,7 +1799,7 @@ ${IMG_HELPER}`;
         out.push("");
         out.push(`${i + 1}. ${l.label ? l.label + ": " : ""}${opts.join(", ")}`);
         out.push(`   ${lc.bySize ? sizesText(l) + " = " : ""}${lc.pcs} ${lc.pcs === 1 ? "pc" : "pcs"}`);
-        if (withPrices && !buyersOf(p).length && lc.sell) out.push(`   ${money(lc.sell)}/pc → ${money(lc.sale)}`);
+        if (withPrices && !buyersOf(p).length && lc.sell) out.push(`   ${money(lc.sell)}/pc${lc.bigPcs && lc.bigSell > lc.sell ? ` · ${(pl.bigFrom || "3XL")}+ ${money(lc.bigSell)}/pc` : ""} → ${money(lc.sale)}`);
       });
       out.push("");
     } else if (p.shirt) out.push(`Shirt: ${p.shirt}`);
@@ -1851,6 +1858,7 @@ ${IMG_HELPER}`;
           <div class="grid2">
             <div class="field"><label for="f-base">Base cost per shirt (${esc(state.currency)})</label><input id="f-base" name="base" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.base)}"><span class="help">What you pay for round neck + free fabric. Usually ${esc(money(num(state.priceList.base)))}</span></div>
             <div class="field"><label for="f-fabric">Fabric</label><select id="f-fabric" name="fabric">${opt(draft.pl.fabrics, draft.fabric, x => `${fabricLabel(x)} (${plus(x.price)})`)}</select><span class="help">Same fabric for the whole order</span></div>
+            <div class="field"><label for="f-bigsell">Customer pays extra for ${esc(draft.pl.bigFrom || "3XL")} and above (${esc(state.currency)})</label><input id="f-bigsell" name="bigSell" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.bigSell != null && draft.bigSell !== "" ? draft.bigSell : bigSellOf(draft))}"><span class="help">Added to the selling price of each big shirt. 0 = no extra charge</span></div>
           </div>
           <div class="lines" id="m-lines" style="margin-top:12px"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
@@ -1925,7 +1933,7 @@ ${IMG_HELPER}`;
     function drawLines() { $("#m-lines").innerHTML = linesHTML(); updCalc(); }
     function readTop() {
       const f = form.elements;
-      ["name", "client", "contact", "due", "printer", "shirt", "base", "fabric", "adjust", "extra", "paid", "notes"].forEach(k => (draft[k] = f[k].value));
+      ["name", "client", "contact", "due", "printer", "shirt", "base", "fabric", "bigSell", "adjust", "extra", "paid", "notes"].forEach(k => (draft[k] = f[k].value));
       draft.name = draft.name.trim();
     }
     function updCalc() {
@@ -1934,7 +1942,7 @@ ${IMG_HELPER}`;
         const l = draft.lines[+box.dataset.line], lc = lineCalc(draft, l);
         const pcsTxt = `<span><b>${lc.pcs}</b> ${lc.pcs === 1 ? "pc" : "pcs"}</span>`, costTxt = `<span>Cost <b>${esc(money(lc.unit))}</b>/pc${lc.bigPcs ? ` · ${esc(draft.pl.bigFrom)}+ <b>${esc(money(lc.bigUnit))}</b>` : ""}</span><span>Total cost <b>${esc(money(lc.cost))}</b></span>`;
         if (buyersOf(draft).length) { box.querySelector("[data-sum]").innerHTML = l.auto ? `${pcsTxt}${costTxt}<span>Sizes add up from the buyer orders</span>` : `${pcsTxt}<span>Not counted: this project uses buyer orders</span>`; return; }
-        box.querySelector("[data-sum]").innerHTML = `${pcsTxt}${costTxt}<span>Sales <b>${esc(money(lc.sale))}</b></span><span>Profit <b class="${lc.sale - lc.cost >= 0 ? "pos" : "neg"}">${esc(money(lc.sale - lc.cost))}</b></span>`;
+        box.querySelector("[data-sum]").innerHTML = `${pcsTxt}${costTxt}${lc.bigPcs && lc.bigSell > lc.sell ? `<span>${esc(draft.pl.bigFrom || "3XL")}+ sells <b>${esc(money(lc.bigSell))}</b></span>` : ""}<span>Sales <b>${esc(money(lc.sale))}</b></span><span>Profit <b class="${lc.sale - lc.cost >= 0 ? "pos" : "neg"}">${esc(money(lc.sale - lc.cost))}</b></span>`;
         const pcsIn = box.querySelector('[data-k="pieces"]'); pcsIn.disabled = lc.bySize; pcsIn.placeholder = lc.bySize ? "Using sizes" : "";
       });
       const c = calc(draft);
@@ -2236,7 +2244,7 @@ ${IMG_HELPER}`;
       const ed = t.closest("[data-bid]"), b = ed && findB(ed.dataset.bid);
       if (t.dataset.btog && b) { b[t.dataset.btog] = !b[t.dataset.btog]; t.setAttribute("aria-pressed", String(!!b[t.dataset.btog])); drawBuyerTop(); updCalc(); return; }
       const act = t.dataset.bact; if (!act) return;
-      if (act === "import") { openImport(draft.buyers, fresh => { draft.buyers.push(...fresh); buyersChanged(true); updCalc(); drawAgents(); toast(`${fresh.length} order${fresh.length === 1 ? "" : "s"} added. Tap Save to keep them.`); }, draft.form, agentsOf(draft)); return; }
+      if (act === "import") { openImport(draft.buyers, fresh => { draft.buyers.push(...fresh); buyersChanged(true); updCalc(); drawAgents(); toast(`${fresh.length} order${fresh.length === 1 ? "" : "s"} added. Tap Save to keep them.`); }, priceSetup(draft), agentsOf(draft)); return; }
       if (act === "formmaker") { readTop(); openFormMaker(draft, setup => { draft.form = setup; }, () => { drawGs(); drawAgents(); drawBuyers(); drawLines(); }); return; }
       if (act === "addb") { const nb = { id: "b" + Math.random().toString(36).slice(2, 10), ts: new Date().toLocaleString(), name: "", phone: "", place: "", items: [{ color: knownColors()[0] || "", size: "M", qty: 1 }], amount: 0, paid: false, receipt: "", note: "", flags: [], collected: false, src: "" }; draft.buyers.unshift(nb); openB = nb.id; bFilter = "all"; buyersChanged(true); updCalc(); const inp = document.querySelector(`[data-bid="${nb.id}"] [data-bf="name"]`); if (inp) inp.focus(); return; }
       if (act === "pickup") {
