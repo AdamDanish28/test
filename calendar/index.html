@@ -253,6 +253,15 @@ body.ol .left{animation:drin .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes glow{0%,35%{box-shadow:0 0 0 2px var(--c),0 0 22px var(--c)}100%{box-shadow:0 0 0 0 transparent}}
 .mg button:hover{transform:scale(1.1)}
 }
+.hov{position:fixed;z-index:8;width:280px;max-height:60vh;overflow:hidden;background:#101010;border:1px solid #2a2a2a;border-radius:14px;padding:12px 14px;box-shadow:0 18px 50px rgba(0,0,0,.7);pointer-events:none;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .16s ease,transform .16s ease;visibility:hidden}
+.hov.on{opacity:1;transform:none;visibility:visible}
+.hov h4{margin:0 0 8px;font-size:13px;font-weight:600}
+.hov .hr{display:flex;gap:8px;padding:5px 0;border-top:1px solid #1c1c1c;font-size:13px;line-height:1.35}
+.hov .hr:first-of-type{border-top:0}
+.hov .dot{margin-top:5px}
+.hov .ht{width:78px;flex:none;color:var(--mute);font-size:12px;padding-top:1px}
+.hov .hl{display:block;color:var(--mute);font-size:12px}
+.hov .hn{color:var(--mute);font-size:13px}
 pre.ics{max-height:200px;overflow:auto;font-size:11px;background:#000;border:1px solid var(--line);padding:10px;border-radius:10px;white-space:pre;margin:0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 16px;border-radius:999px;z-index:9;max-width:90vw;display:none;font-weight:500}
 </style>
@@ -328,6 +337,7 @@ pre.ics{max-height:200px;overflow:auto;font-size:11px;background:#000;border:1px
   <div class="dbtns"><button class="btn" id="xClose">Close</button><div><button class="btn" id="xCopy">Copy</button><button class="btn pri" id="xSave">Download .ics</button></div></div>
 </div></dialog>
 
+<div class="hov" id="hov" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -870,6 +880,21 @@ $('#mini').addEventListener('wheel',e=>wheelNav(e,n=>{miniCur=new Date(miniCur.g
 let tx=null;
 $('#view').addEventListener('touchstart',e=>{const t=e.touches[0];tx=[t.clientX,t.clientY]},{passive:true});
 $('#view').addEventListener('touchend',e=>{if(!tx||view==='list')return;const t=e.changedTouches[0],dx=t.clientX-tx[0],dy=t.clientY-tx[1];tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy))step(dx<0?1:-1)},{passive:true});
+/* hover preview of a day */
+const canHover=matchMedia('(hover:hover) and (pointer:fine)');let hovCell=null,hovT=null;
+function hideHov(){clearTimeout(hovT);hovCell=null;$('#hov').classList.remove('on')}
+function showHov(cell){const k=cell.dataset.day,d=pd(k),L=occ(d,d),h=$('#hov');
+ h.innerHTML=`<h4>${DOWL[d.getDay()]}, ${d.getDate()} ${MONL[d.getMonth()]}</h4>`+(L.length?L.map(o=>`<div class="hr"><span class="dot" style="--c:${color(o.ev.cat)}"></span><span class="ht">${esc(timeLabel(o))}</span><span>${esc(o.ev.title)}${o.ev.loc?`<span class="hl">${esc(o.ev.loc)}</span>`:''}</span></div>`).join(''):'<div class="hn">Nothing on this day</div>');
+ const r=cell.getBoundingClientRect(),w=280,hh=Math.min(h.scrollHeight,innerHeight*.6);
+ let x=r.right+8;if(x+w>innerWidth-8)x=r.left-w-8;if(x<8)x=Math.max(8,Math.min(innerWidth-w-8,r.left));
+ let y=Math.max(8,Math.min(r.top,innerHeight-hh-8));
+ h.style.left=x+'px';h.style.top=y+'px';h.classList.add('on')}
+$('#view').addEventListener('mouseover',e=>{if(!canHover.matches)return;const c=e.target.closest('.cell,.wh');
+ if(c===hovCell)return;clearTimeout(hovT);hovCell=c;if(!c){$('#hov').classList.remove('on');return}
+ const on=$('#hov').classList.contains('on');hovT=setTimeout(()=>{if(hovCell===c)showHov(c)},on?60:280)});
+$('#view').addEventListener('mouseleave',hideHov);
+$('#view').addEventListener('wheel',hideHov,{passive:true});
+document.addEventListener('mousedown',hideHov,true);
 setInterval(renderNext,60000);
 renderChat();renderAtt();initStore();
 }
