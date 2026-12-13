@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Everything calendar</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
 <meta name="claude:search" content="A personal all-in-one calendar where you paste announcements, emails, timetables, screenshots, PDFs or .ics files into a chat box and Claude turns them into events. It tracks exams, assignments, labs, vivas, classes, projects, socials and meetings in month, week and list views. Black and white with neon accents, laid out like a familiar web calendar with a mini month on the side.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -262,6 +263,20 @@ body.ol .left{animation:drin .24s cubic-bezier(.2,.8,.2,1)}
 .hov .ht{width:78px;flex:none;color:var(--mute);font-size:12px;padding-top:1px}
 .hov .hl{display:block;color:var(--mute);font-size:12px}
 .hov .hn{color:var(--mute);font-size:13px}
+.rem{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.rem>span:first-child{font-size:13px;color:var(--mute);width:70px}
+.rem>select{flex:1;min-width:150px}.remc{display:flex;gap:6px;align-items:center;width:100%;padding-left:78px}.remc select{flex:1;min-width:0}.remc[hidden]{display:none}.remc input{width:80px}.remc span{color:var(--mute);font-size:13px}
+.dr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px;font-size:14px}
+.dr select{min-height:34px;border:1px solid var(--line);border-radius:8px;background:#000;padding:0 8px;font-size:14px}
+.dn{padding:6px 6px 0}.nb{color:var(--neon)}
+.rems{position:fixed;right:16px;bottom:16px;z-index:9;display:grid;gap:10px;width:min(340px,calc(100vw - 32px))}
+.rc{background:#0d1222;border:1px solid #1d3a8a;border-left:4px solid var(--c);border-radius:14px;padding:12px 14px;box-shadow:0 18px 40px rgba(0,0,0,.6);display:grid;gap:4px}
+.rc small{color:var(--neon);font-weight:600;font-size:12px}
+.rc b{font-size:15px;font-weight:600}
+.rc span{color:var(--mute);font-size:13px}
+.rc div{display:flex;gap:8px;margin-top:6px}
+.rc button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #33416b;font-size:13px;font-weight:500}
+.rc button.pri{background:var(--neon);border-color:var(--neon);color:#fff}
+@media(prefers-reduced-motion:no-preference){.rc{animation:up .35s cubic-bezier(.2,.8,.2,1)}}
 pre.ics{max-height:200px;overflow:auto;font-size:11px;background:#000;border:1px solid var(--line);padding:10px;border-radius:10px;white-space:pre;margin:0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 16px;border-radius:999px;z-index:9;max-width:90vw;display:none;font-weight:500}
 </style>
@@ -286,6 +301,10 @@ pre.ics{max-height:200px;overflow:auto;font-size:11px;background:#000;border:1px
     <div id="next"></div>
     <div class="lh">My calendars</div>
     <div id="filters"></div>
+    <div class="lh">Reminders</div>
+    <label class="dr">Default<select id="defRem" aria-label="Default reminder"></select></label>
+    <p class="hint dn" id="notifNote">Reminders pop up while this page is open.</p>
+    <button class="lbtn nb" id="notifBtn" hidden></button>
     <div class="lh">Tools</div>
     <button class="lbtn" id="expBtn">Export .ics</button>
     <p class="store" id="store">Loading your calendar…</p>
@@ -315,6 +334,7 @@ pre.ics{max-height:200px;overflow:auto;font-size:11px;background:#000;border:1px
   <input type="hidden" id="fCat"><div class="cats" id="fCats" role="radiogroup" aria-label="Type"></div>
   <div class="when"><input type="date" id="fDate" required aria-label="Date"><input type="time" id="fStart" aria-label="Start time"><span>–</span><input type="time" id="fEnd" aria-label="End time"></div>
   <input id="fLoc" placeholder="Location" aria-label="Location">
+  <div class="rem"><span>Reminder</span><select id="fRem" aria-label="Reminder"></select><span class="remc" id="fRemC" hidden><input type="number" id="fRemN" min="1" max="999" value="45" aria-label="Amount"><select id="fRemU" aria-label="Unit"><option value="1">min</option><option value="60">hours</option><option value="1440">days</option></select><span>before</span></span></div>
   <textarea id="fNotes" placeholder="Notes" aria-label="Notes" rows="2"></textarea>
   <details><summary>More options</summary><div class="more-o">
     <label>Repeats<select id="fRep"><option value="">Doesn’t repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option></select></label>
@@ -338,6 +358,7 @@ pre.ics{max-height:200px;overflow:auto;font-size:11px;background:#000;border:1px
 </div></dialog>
 
 <div class="hov" id="hov" aria-hidden="true"></div>
+<div class="rems" id="rems" aria-live="assertive"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -382,7 +403,7 @@ function guessCat(t){t=(t||'').toLowerCase();
  return'other'}
 
 /* ---------- occurrences ---------- */
-function occ(a,b){ // a,b: Date (day starts), inclusive
+function occ(a,b,all){ // a,b: Date (day starts), inclusive
  const out=[];
  for(const ev of events.values()){
   if(!ev.start||!DRE.test(ev.start))continue;
@@ -405,7 +426,7 @@ function occ(a,b){ // a,b: Date (day starts), inclusive
    for(let d=new Date(Math.max(a,sd));d<=ed&&d<=b;d=addD(d,1))out.push({ev,day:ds(d),cont:ds(d)!==ds(sd)});
   }
  }
- const vis=out.filter(o=>!hidden.has(o.ev.cat)&&(!q||(o.ev.title+' '+(o.ev.course||'')+' '+(o.ev.loc||'')).toLowerCase().includes(q)));
+ const vis=all?out:out.filter(o=>!hidden.has(o.ev.cat)&&(!q||(o.ev.title+' '+(o.ev.course||'')+' '+(o.ev.loc||'')).toLowerCase().includes(q)));
  vis.sort((x,y)=>x.day.localeCompare(y.day)||(tm(x.ev.start)||'00:00').localeCompare(tm(y.ev.start)||'00:00')||(tm(x.ev.start)?1:-1)*0);
  return vis}
 const color=c=>(CATS[c]||CATS.other)[1];
@@ -447,6 +468,10 @@ function renderMini(){
 }
 let miniCur=new Date();
 function weekStart(d){return addD(new Date(d.getFullYear(),d.getMonth(),d.getDate()),-d.getDay())}
+let defRemind=ls.get('ec.defRem',30);
+const remindsOf=e=>Array.isArray(e.remind)?e.remind:(defRemind>=0?[defRemind]:[]);
+const fmtRem=m=>m===0?'At start time':m%1440===0?`${m/1440} day${m>1440?'s':''} before`:m%60===0?`${m/60} hour${m>60?'s':''} before`:`${m} min before`;
+const shortRem=m=>m===0?'at start':m%1440===0?m/1440+'d':m%60===0?m/60+'h':m+'m';
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const fresh=new Map();const isNew=id=>Date.now()-(fresh.get(id)||0)<1800;const markNew=id=>fresh.set(id,Date.now());
 function renderWeek(v){
@@ -481,7 +506,7 @@ function renderWeekList(v,s,e){
  v.innerHTML=`<div class="week">${[...Array(7)].map((_,i)=>{const d=addD(s,i),k=ds(d),L=byDay[k]||[];
   return`<div class="wd${k===t?' today':''}"><h3 data-day="${k}">${DOW[d.getDay()].toUpperCase()}<b>${d.getDate()}</b></h3>${L.map(o=>`<button class="wcard${o.ev.done?' done':''}${isNew(o.ev.id)?' new':''}" data-id="${esc(o.ev.id)}" style="--c:${color(o.ev.cat)}"><span class="k">${esc(timeLabel(o))}</span><span class="tt">${esc(o.ev.title)}</span>${o.ev.loc?`<span class="k">${esc(o.ev.loc)}</span>`:''}</button>`).join('')||'<span class="hint">—</span>'}</div>`}).join('')}</div>`;
 }
-function rowHTML(o){const e=o.ev;const meta=[CATS[e.cat]?.[0],e.course,e.loc].filter(Boolean).map(esc).join(' · ');
+function rowHTML(o){const e=o.ev;const rm=remindsOf(e);const meta=[CATS[e.cat]?.[0],e.course,e.loc,rm.length?'alert '+rm.map(shortRem).join(', '):''].filter(Boolean).map(esc).join(' · ');
  return`<button class="row${e.done?' done':''}" data-id="${esc(e.id)}"><span class="dot" style="--c:${color(e.cat)}"></span><span class="tm">${esc(timeLabel(o))}</span><span><span class="tt">${esc(e.title)}</span><span class="meta">${meta}${o.rep?' · repeats':''}</span></span></button>`}
 function renderList(v){
  const t=new Date();const s=new Date(t.getFullYear(),t.getMonth(),t.getDate());const base=view==='list'&&listDay?pd(listDay):s;
@@ -591,6 +616,7 @@ function normEvent(e,base){
  for(const k of ['loc','notes','course'])if(o[k]==null||o[k]==='')delete o[k];else o[k]=String(o[k]).slice(0,2000);
  if(!o.end)delete o.end;if(!o.repeat)delete o.repeat;
  o.done=!!o.done;
+ if(o.remind!=null){o.remind=(Array.isArray(o.remind)?o.remind:[o.remind]).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=40320).slice(0,3)}else delete o.remind;
  return o}
 async function applyOps(ops,src){
  const inverse=[],summary=[];let dup=0,bad=0;
@@ -665,6 +691,7 @@ function buildICS(){
   if(e.repeat?.freq){let r='RRULE:FREQ='+(e.repeat.freq==='biweekly'?'WEEKLY;INTERVAL=2':e.repeat.freq.toUpperCase());
    if(e.repeat.days?.length&&e.repeat.freq.includes('weekly'))r+=';BYDAY='+e.repeat.days.map(d=>BD[d]).join(',');
    if(e.repeat.until)r+=';UNTIL='+e.repeat.until.replace(/-/g,'')+'T235959';L.push(r)}
+  for(const m of remindsOf(e)){const off=e.start.length>10?-m:480-m;L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.title),'TRIGGER:'+(off<0?'-':'')+'PT'+Math.abs(off)+'M','END:VALARM')}
   L.push('END:VEVENT')}
  L.push('END:VCALENDAR');return L.join('\r\n')}
 
@@ -704,7 +731,7 @@ Reply with ONLY a JSON object, no markdown fences:
 {"reply":"1-3 short friendly sentences: what you did, anything ambiguous you assumed, clashes you noticed","ops":[ ... ]}
 
 Op shapes:
-{"op":"add","event":{"title":"","cat":"","start":"","end":"","allDay":false,"loc":"","course":"","notes":"","repeat":null}}
+{"op":"add","event":{"title":"","cat":"","start":"","end":"","allDay":false,"loc":"","course":"","notes":"","repeat":null,"remind":null}}
 {"op":"update","id":"<existing id>","set":{ only the fields that change }}
 {"op":"delete","id":"<existing id>"}
 
@@ -719,6 +746,7 @@ Rules:
 - Never duplicate an existing event: if it is already there, update it instead (or skip it and say so).
 - "Done", "submitted", "finished" → update with {"done":true}. Moves/reschedules → update start/end. Cancellations → delete.
 - Put useful details in notes: what to bring, syllabus/topics, weightage, links, contact, dress code. Put room/venue/link in loc. Put course code in course and keep titles short (e.g. "CS201 Midterm").
+- remind: minutes before the start as an array, ONLY when the user asks for a specific reminder ("remind me a day before" → [1440], "2 hours before" → [120], "no reminder" → []). Otherwise leave it null and the default applies.
 - If nothing can be scheduled, return "ops":[] and ask one short question in reply.
 
 User's dump:
@@ -799,7 +827,7 @@ function openEditor(ev,day){
  $('#fDate').value=ev?ev.start.slice(0,10):(day||ds(new Date()));
  $('#fStart').value=ev?tm(ev.start):'';$('#fEnd').value=ev?tm(ev.end):'';
  $('#fEndDate').value=ev?.end&&ev.end.slice(0,10)!==ev.start.slice(0,10)?ev.end.slice(0,10):'';
- $('#fLoc').value=ev?.loc||'';$('#fNotes').value=ev?.notes||'';$('#fDone').checked=!!ev?.done;
+ setRemUI(ev);$('#fLoc').value=ev?.loc||'';$('#fNotes').value=ev?.notes||'';$('#fDone').checked=!!ev?.done;
  $('#fRep').value=ev?.repeat?.freq||'';$('#fUntil').value=ev?.repeat?.until||'';
  $('#fDel').style.visibility=ev?'visible':'hidden';$('#ef').querySelector('details').open=!!(ev&&(ev.repeat?.freq||ev.course||ev.done||(ev.end&&ev.end.slice(0,10)!==ev.start.slice(0,10))));
  showPanel('edit');if(!ev)$('#fTitle').focus();
@@ -812,6 +840,7 @@ $('#ef').addEventListener('submit',async e=>{
  const ev={...(prev||{}),title:$('#fTitle').value.trim(),cat:$('#fCat').value,course:$('#fCourse').value.trim(),loc:$('#fLoc').value.trim(),notes:$('#fNotes').value.trim(),done:$('#fDone').checked,
   start:st?`${d}T${st}`:d,end:en?`${ed}T${en}`:(ed!==d?ed:null)};
  const rf=$('#fRep').value;
+ ev.remind=readRemUI();
  ev.repeat=rf?{freq:rf,until:$('#fUntil').value||null,days:prev?.repeat?.freq&&prev.start.slice(0,10)===d?prev.repeat.days:undefined}:null;
  const n=normEvent(ev);n.id=prev?prev.id:uid();markNew(n.id);if(!prev){n.src='manual';n.added=Date.now()}
  await putEvent(n);render();afterEdit();toast(prev?'Saved':'Added');
@@ -895,6 +924,54 @@ $('#view').addEventListener('mouseover',e=>{if(!canHover.matches)return;const c=
 $('#view').addEventListener('mouseleave',hideHov);
 $('#view').addEventListener('wheel',hideHov,{passive:true});
 document.addEventListener('mousedown',hideHov,true);
+/* ---------- reminders ---------- */
+const PRE=[0,5,10,15,30,60,120,1440,2880,10080];
+function remOptions(sel,withDef){sel.innerHTML=(withDef?`<option value="def">Default · ${defRemind<0?'none':fmtRem(defRemind).toLowerCase()}</option>`:'')+`<option value="none">No reminder</option>`+PRE.map(m=>`<option value="${m}">${fmtRem(m)}</option>`).join('')+(withDef?'<option value="custom">Custom…</option>':'')}
+function setRemUI(ev){const sel=$('#fRem');remOptions(sel,true);const r=ev?.remind;let v='def';
+ if(Array.isArray(r))v=!r.length?'none':PRE.includes(r[0])?String(r[0]):'custom';
+ sel.value=v;$('#fRemC').hidden=v!=='custom';
+ if(v==='custom'){const m=r[0];const u=m%1440===0?1440:m%60===0?60:1;$('#fRemU').value=u;$('#fRemN').value=m/u}}
+function readRemUI(){const v=$('#fRem').value;if(v==='def')return undefined;if(v==='none')return[];if(v==='custom')return[Math.max(0,Math.round(+$('#fRemN').value||0))*(+$('#fRemU').value)];return[+v]}
+$('#fRem').addEventListener('change',e=>{$('#fRemC').hidden=e.target.value!=='custom';if(!$('#fRemC').hidden)$('#fRemN').focus()});
+remOptions($('#defRem'),false);$('#defRem').value=defRemind<0?'none':String(defRemind);
+$('#defRem').addEventListener('change',e=>{defRemind=e.target.value==='none'?-1:+e.target.value;ls.set('ec.defRem',defRemind);toast('Default reminder: '+(defRemind<0?'none':fmtRem(defRemind).toLowerCase()));render()});
+
+let fired=new Set(ls.get('ec.fired',[])),desk=null,actx=null;
+function chime(){if(RM.matches&&false)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
+ [[880,0],[1318.5,.18]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.15,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.6);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.65)})}catch{}}
+document.addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}},{once:true});
+function fire(o,m,at){const e=o.ev;const when=m===0?'Starting now':`In ${fmtRem(m).replace(' before','')}`;
+ const d=pd(o.day);const line=`${tm(e.start)||'All day'} · ${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}${e.loc?' · '+e.loc:''}`;
+ const c=document.createElement('div');c.className='rc';c.style.setProperty('--c',color(e.cat));
+ c.innerHTML=`<small></small><b></b><span></span><div><button class="pri" data-a="open">Open</button><button data-a="snooze">Snooze 5 min</button><button data-a="x">Dismiss</button></div>`;
+ c.querySelector('small').textContent=when;c.querySelector('b').textContent=e.title;c.querySelector('span').textContent=line;
+ c.onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;c.remove();if(a==='open'){openEditor(e)}if(a==='snooze')setTimeout(()=>fire(o,0,at),5*6e4)};
+ $('#rems').appendChild(c);while($('#rems').children.length>4)$('#rems').firstChild.remove();
+ chime();
+ const body=`${when}: ${e.title} — ${line}`.slice(0,300);
+ if(desk?.notification)desk.notification.show({body}).catch(()=>{});
+ else try{if(window.Notification&&Notification.permission==='granted')new Notification(e.title,{body:`${when} · ${line}`})}catch{}
+}
+function checkReminders(){const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ for(const o of occ(addD(d0,-1),addD(d0,8),true)){if(o.cont||o.ev.done)continue;const at=pdt(o.day+'T'+(tm(o.ev.start)||'08:00'));
+  for(const m of remindsOf(o.ev)){const f=at-m*6e4,key=o.ev.id+'|'+o.day+'|'+m;
+   if(now>=f&&now-f<15*6e4&&!fired.has(key)){fired.add(key);fire(o,m,at)}}}
+ ls.set('ec.fired',[...fired].slice(-400))}
+setInterval(checkReminders,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders()});
+setTimeout(checkReminders,3000);
+async function notifUI(){const b=$('#notifBtn'),n=$('#notifNote');
+ try{desk=await claude.use('desktop')}catch{desk=null}
+ if(desk?.notification){const st=await desk.permissions.state('notifications').catch(()=>'unavailable');
+  if(st==='granted'){n.textContent='Desktop notifications are on.';b.hidden=true}
+  else if(st==='denied'){n.textContent='Desktop notifications are off.';b.hidden=false;b.textContent='Notification settings';b.onclick=()=>desk.permissions.manage().then(notifUI)}
+  else{n.textContent='Turn on notifications so reminders reach you even when this window is in the background.';b.hidden=false;b.textContent='Turn on notifications';b.onclick=()=>desk.permissions.request(['notifications']).then(notifUI,()=>toast('Couldn’t turn on notifications'))}
+  return}
+ const st=await desk?.install?.state().catch(()=>'unavailable');
+ if(st==='available'){n.textContent='Reminders pop up while this page is open. Install it as a desktop app to get real notifications.';b.hidden=false;b.textContent='Install as desktop app';b.onclick=()=>desk.install.request().then(notifUI,()=>{})}
+ else if(st==='installed'&&desk.install.open){n.textContent='Open the desktop app to get real notifications.';b.hidden=false;b.textContent='Open desktop app';b.onclick=()=>desk.install.open().catch(()=>{})}
+ else{n.textContent='Reminders pop up while this page is open. For phone alerts, use Export .ics — reminders are included.';b.hidden=true}}
+notifUI();
+
 setInterval(renderNext,60000);
 renderChat();renderAtt();initStore();
 }
