@@ -338,6 +338,7 @@ textarea,input,select{background-color:var(--raise)}
 .send,.btn.pri{background:color-mix(in srgb,var(--neon) 88%,#000)}
 .lk{border-color:color-mix(in srgb,var(--c,var(--neon)) 45%,#2a2d33);background:color-mix(in srgb,var(--c,var(--neon)) 18%,var(--bg))}
 .shr{margin:8px 0 0;--claude-color:var(--ink);--claude-background:var(--raise);--claude-radius:10px;--claude-font-family:Inter,system-ui,sans-serif}
+.fsb{display:grid;place-items:center;color:var(--mute)}.fsb svg{width:17px;height:17px}.fsb:hover{color:var(--ink)}body.fs .fsb svg path{d:path("M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4")}
 </style>
 </head>
 <body>
@@ -351,6 +352,7 @@ textarea,input,select{background-color:var(--raise)}
   <h2 id="label"></h2>
   <div class="sp"></div>
   <input id="search" type="search" placeholder="Search" aria-label="Search events">
+  <button class="ib fsb" id="fsBtn" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
   <div class="seg" role="group" aria-label="View"><button data-v="month">Month</button><button data-v="week">Week</button><button data-v="list">List</button></div>
 </div>
 
@@ -455,6 +457,8 @@ let chat=ls.get('ec.chat',[]);
 let pending=[];
 let busy=false;
 
+$('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch{toast('Full screen isn’t allowed here. Try the desktop app.')}};
+document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;document.body.classList.toggle('fs',on);$('#fsBtn').title=$('#fsBtn').ariaLabel=on?'Exit full screen':'Full screen'});
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
 
 function guessCat(t){t=(t||'').toLowerCase();
