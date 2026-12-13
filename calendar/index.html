@@ -337,6 +337,7 @@ body{font-size:13.5px}
 textarea,input,select{background-color:var(--raise)}
 .send,.btn.pri{background:color-mix(in srgb,var(--neon) 88%,#000)}
 .lk{border-color:color-mix(in srgb,var(--c,var(--neon)) 45%,#2a2d33);background:color-mix(in srgb,var(--c,var(--neon)) 18%,var(--bg))}
+.shr{margin:8px 0 0;--claude-color:var(--ink);--claude-background:var(--raise);--claude-radius:10px;--claude-font-family:Inter,system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -367,6 +368,7 @@ textarea,input,select{background-color:var(--raise)}
     <button class="lbtn nb" id="gBtn">Sync to Google Calendar</button>
     <label class="ck dr" id="gAutoL" hidden><span>Sync automatically after changes</span><input type="checkbox" id="gAuto"></label>
     <button class="lbtn" id="expBtn">Export .ics</button>
+    <div class="shr"><claude-share></claude-share></div>
     <p class="store" id="store">Loading your calendar…</p>
   </nav>
 
