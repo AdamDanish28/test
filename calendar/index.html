@@ -159,10 +159,10 @@ body.cx .cal{display:none}
 .row .tt{font-weight:500}
 .row .meta{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .row{cursor:pointer}.lks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.lk{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c,var(--neon)) 55%,#333);background:color-mix(in srgb,var(--c,var(--neon)) 14%,#0b0b0b);color:var(--ink);font-size:12px;font-weight:500;text-decoration:none;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:background-color .18s,transform .18s}
+.lk{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;cursor:pointer;border-radius:999px;border:1px solid color-mix(in srgb,var(--c,var(--neon)) 55%,#333);background:color-mix(in srgb,var(--c,var(--neon)) 14%,#0b0b0b);color:var(--ink);font-size:12px;font-weight:500;text-decoration:none;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:background-color .18s,transform .18s}
 .lk:hover{background:color-mix(in srgb,var(--c,var(--neon)) 30%,#0b0b0b);transform:translateY(-1px)}.lk:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
 .lk svg{width:11px;height:11px;flex:none}
-.flk{display:grid;gap:6px}.flr{display:flex;gap:6px;align-items:center}.flr input{min-width:0}.flr .lbl{flex:0 0 34%}.flr .u{flex:1}.flr button{width:32px;height:32px;border-radius:8px;color:var(--mute);flex:none}.flr button:hover{background:var(--raise);color:var(--ink)}
+.flk{display:grid;gap:6px}.flr{display:flex;gap:6px;align-items:center}.flr input{min-width:0}.flr .lbl{flex:0 0 34%}.flr .u{flex:1}.flr .lo{width:32px;height:32px;padding:0;justify-content:center;flex:none}.flr button{width:32px;height:32px;border-radius:8px;color:var(--mute);flex:none}.flr button:hover{background:var(--raise);color:var(--ink)}
 .row.done .tt{text-decoration:line-through;opacity:.5}
 .blank{padding:30px;color:var(--mute);text-align:center}
 .tb{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #444;margin:10px 0}
@@ -336,7 +336,7 @@ body{font-size:13.5px}
 .msg.me{background:#13203f;border-color:#1c2c54}.msg.bot{background:var(--raise);border-color:#1d2025}
 textarea,input,select{background-color:var(--raise)}
 .send,.btn.pri{background:color-mix(in srgb,var(--neon) 88%,#000)}
-.lk{border-color:color-mix(in srgb,var(--c,var(--neon)) 35%,#2a2d33);background:color-mix(in srgb,var(--c,var(--neon)) 10%,var(--bg))}
+.lk{border-color:color-mix(in srgb,var(--c,var(--neon)) 45%,#2a2d33);background:color-mix(in srgb,var(--c,var(--neon)) 18%,var(--bg))}
 </style>
 </head>
 <body>
@@ -686,7 +686,7 @@ function cleanLinks(o){const out=[],seen=new Set();
  for(const f of ['loc','notes'])for(const m of String(o[f]||'').match(URLRE)||[])add(m);
  if(o.loc&&/^https?:\/\/\S+$/i.test(o.loc.trim()))delete o.loc;
  if(out.length)o.links=out;else delete o.links}
-function linksHTML(e,ctx){return e.links?.length?`<span class="lks">${e.links.map(l=>`<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="${esc(l.url)}" style="--c:${color(e.cat)}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg>${esc(l.label)}</a>`).join('')}</span>`:''}
+function linksHTML(e,ctx){return e.links?.length?`<span class="lks">${e.links.map(l=>`<a class="lk" href="${esc(l.url)}" rel="noopener noreferrer" title="${esc(l.url)}" style="--c:${color(e.cat)}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg>${esc(l.label)}</a>`).join('')}</span>`:''}
 function normEvent(e,base){
  const o={...(base||{}),...e};
  o.title=String(o.title||'Untitled').slice(0,200);
@@ -907,7 +907,7 @@ $('#ddX').onclick=closePanel;
 $('#ddBack').onclick=()=>openDay(dayOpen);
 $('#ddAdd').onclick=()=>openEditor(null,dayOpen);
 function afterEdit(){if(dayOpen)openDay(dayOpen);else closePanel()}
-function linkRow(l){return`<div class="flr"><input class="lbl" placeholder="Label" value="${esc(l?.label||'')}" aria-label="Link label"><input class="u" inputmode="url" placeholder="Paste a link (attendance, website…)" value="${esc(l?.url||'')}" aria-label="Link URL"><button type="button" class="lx" aria-label="Remove link">×</button></div>`}
+function linkRow(l){return`<div class="flr"><input class="lbl" placeholder="Label" value="${esc(l?.label||'')}" aria-label="Link label"><input class="u" inputmode="url" placeholder="Paste a link (attendance, website…)" value="${esc(l?.url||'')}" aria-label="Link URL">${l?.url?`<a class="lk lo" href="${esc(l.url)}" rel="noopener noreferrer" title="Open ${esc(l.url)}" aria-label="Open link">↗</a>`:''}<button type="button" class="lx" aria-label="Remove link">×</button></div>`}
 function setLinksUI(L){$('#fLinks').innerHTML=(L||[]).map(linkRow).join('')+linkRow(null)}
 function readLinksUI(){return[...$('#fLinks').querySelectorAll('.flr')].map(r=>{let u=r.querySelector('.u').value.trim();if(u&&!/^https?:/i.test(u)&&/\./.test(u))u='https://'+u;return{url:u,label:r.querySelector('.lbl').value.trim()}}).filter(x=>x.url)}
 $('#fLinks').addEventListener('click',e=>{const x=e.target.closest('.lx');if(!x)return;const r=x.closest('.flr');if($('#fLinks').children.length>1)r.remove();else r.querySelectorAll('input').forEach(i=>i.value='')});
