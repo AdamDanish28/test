@@ -339,6 +339,7 @@ textarea,input,select{background-color:var(--raise)}
 .lk{border-color:color-mix(in srgb,var(--c,var(--neon)) 45%,#2a2d33);background:color-mix(in srgb,var(--c,var(--neon)) 18%,var(--bg))}
 .shr{margin:8px 0 0;--claude-color:var(--ink);--claude-background:var(--raise);--claude-radius:10px;--claude-font-family:Inter,system-ui,sans-serif}
 .fsb{display:grid;place-items:center;color:var(--mute)}.fsb svg{width:17px;height:17px}.fsb:hover{color:var(--ink)}body.fs .fsb svg path{d:path("M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4")}
+.inst{min-height:36px;padding:0 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -352,6 +353,7 @@ textarea,input,select{background-color:var(--raise)}
   <h2 id="label"></h2>
   <div class="sp"></div>
   <input id="search" type="search" placeholder="Search" aria-label="Search events">
+  <button class="pb inst" id="instBtn" type="button" hidden>Install app</button>
   <button class="ib fsb" id="fsBtn" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
   <div class="seg" role="group" aria-label="View"><button data-v="month">Month</button><button data-v="week">Week</button><button data-v="list">List</button></div>
 </div>
@@ -1070,9 +1072,10 @@ async function notifUI(){const b=$('#notifBtn'),n=$('#notifNote');
   else{n.textContent='Turn on notifications so reminders reach you even when this window is in the background.';b.hidden=false;b.textContent='Turn on notifications';b.onclick=()=>desk.permissions.request(['notifications']).then(notifUI,()=>toast('Couldn’t turn on notifications'))}
   return}
  const st=await desk?.install?.state().catch(()=>'unavailable');
+ const ib=$('#instBtn');ib.hidden=st!=='available';ib.onclick=()=>desk.install.request().then(notifUI,()=>toast('Install was cancelled'));
  if(st==='available'){n.textContent='Reminders pop up while this page is open. Install it as a desktop app to get real notifications.';b.hidden=false;b.textContent='Install as desktop app';b.onclick=()=>desk.install.request().then(notifUI,()=>{})}
  else if(st==='installed'&&desk.install.open){n.textContent='Open the desktop app to get real notifications.';b.hidden=false;b.textContent='Open desktop app';b.onclick=()=>desk.install.open().catch(()=>{})}
- else{n.textContent='Reminders pop up while this page is open. For phone alerts, use Export .ics — reminders are included.';b.hidden=true}}
+ else{n.textContent=`Reminders pop up while this page is open. Desktop install isn’t offered in this view (${desk?'install: '+(st||'unavailable'):'no desktop support here'}). For phone alerts, use Export .ics.`;b.hidden=true}}
 notifUI();
 
 /* ---------- Google Calendar sync (this app is the source of truth) ---------- */
