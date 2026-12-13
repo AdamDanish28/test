@@ -40,7 +40,20 @@ button{cursor:pointer;background:none;border:0}
 
 /* app grid */
 .app{display:grid;grid-template-columns:330px minmax(0,1fr);height:calc(100vh - 64px);transition:grid-template-columns .3s cubic-bezier(.2,.8,.2,1)}
-body.cx .app{grid-template-columns:min(620px,48vw) minmax(0,1fr)}body.cx.dp .app{grid-template-columns:min(520px,40vw) minmax(0,1fr) 340px}body.cx .mini{display:none}body.cx .msg{max-width:88%}
+body.cx .app{grid-template-columns:330px minmax(0,1fr)}body.cx .mini{display:none}
+body.cx::after{content:"";position:fixed;inset:64px 0 0;background:rgba(0,0,0,.55);z-index:6}
+body.cx .right{position:fixed;top:76px;left:20px;right:20px;bottom:20px;z-index:7;border:1px solid #262626;border-radius:20px;background:#070707;box-shadow:0 30px 80px #000}
+body.cx .right .ah,body.cx .msgs,body.cx .comp{width:100%;max-width:860px;margin:0 auto}
+body.cx .msgs{padding:10px 20px}body.cx .comp{border-top:0;padding-bottom:18px}
+body.cx .main{position:fixed;top:92px;right:36px;width:min(340px,34vw);height:min(330px,46vh);z-index:8;background:var(--bg);border:1px solid #2a2a2a;border-radius:16px;box-shadow:0 20px 50px #000;padding:6px;overflow:auto}
+body.cx.cxh .main{display:none}
+body.cx:not(.cxh) .right{padding-right:min(380px,36vw)}@media(max-width:800px){body.cx:not(.cxh) .right{padding-right:0}}
+body.cx .mgrid{min-height:0;border-radius:12px}body.cx .cell{padding:2px}body.cx .hd{font-size:9px}body.cx .n{width:22px;height:22px;font-size:11px;margin:0 auto 1px}
+body.cx .cell .chip span:not(.dot),body.cx .cell .chip i{display:none}body.cx .cell .chip{padding:0;width:auto;display:inline-flex}body.cx .cell .chip.ad{width:7px;height:7px;border-radius:50%}body.cx .cell .evs{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}body.cx .cell .more{display:none}
+body.cx .dayp{position:fixed;top:76px;right:20px;bottom:20px;width:360px;z-index:9;border:1px solid #2a2a2a;border-radius:18px;box-shadow:0 30px 80px #000}
+.calt{display:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #333;font-size:13px;color:var(--mute);margin-left:auto}
+body.cx .calt{display:inline-flex;align-items:center}.calt:hover{color:var(--ink);border-color:#555}
+@media(max-width:800px){body.cx .right{inset:64px 0 0;border-radius:0}body.cx .main{top:auto;bottom:150px;right:10px;width:min(320px,calc(100vw - 20px));height:300px}body.cx .dayp{inset:auto 0 0;width:auto;max-height:75vh}}
 .left{display:none;padding:14px 12px;overflow-y:auto;border-right:1px solid var(--line);position:fixed;z-index:5;top:64px;left:0;bottom:0;width:270px;background:var(--panel);box-shadow:10px 0 40px #000}
 body.ol .left{display:block}
 .main{padding:10px;overflow:auto;display:flex;flex-direction:column}
@@ -147,22 +160,22 @@ body.dp .app{grid-template-columns:330px minmax(0,1fr) 360px}body.dp .dayp{displ
 .tb{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #444;margin:10px 0}
 
 /* right: mini + dump */
-.mini{padding:8px 18px 6px;border-bottom:1px solid var(--line)}
-.mh{display:flex;align-items:center;justify-content:space-between;font-weight:500;font-size:12.5px;margin-bottom:0}
+.mini{padding:6px 14px 4px;border-bottom:1px solid var(--line)}
+.mh{display:flex;align-items:center;justify-content:space-between;font-weight:500;font-size:11px;margin-bottom:0}
 .mh div{display:flex}
-.mh button{width:26px;height:26px;border-radius:50%;font-size:14px}
+.mh button{width:20px;height:20px;border-radius:50%;font-size:12px}
 .mh button:hover{background:var(--raise)}
-.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:10.5px;max-width:250px;margin:0 auto}
-.mg span{color:var(--mute);font-weight:500;padding:2px 0;font-size:10px}
-.mg button{height:22px;width:22px;margin:0 auto;border-radius:50%;font-size:10.5px;position:relative;line-height:1}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:9.5px;max-width:190px;margin:0 auto}
+.mg span{color:var(--mute);font-weight:500;padding:1px 0;font-size:8.5px}
+.mg button{height:17px;width:17px;margin:0 auto;border-radius:50%;font-size:9.5px;position:relative;line-height:1}
 .mg button:hover{background:var(--raise)}
 .mg button.o{color:#555}
 .mg button.s{outline:1px solid #555}
 .mg button.t{background:var(--neon);color:#fff;font-weight:600;box-shadow:0 0 10px var(--neon)}
-.mg button.e::after{content:"";position:absolute;bottom:0;left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--neon)}
+.mg button.e::after{content:"";position:absolute;bottom:-1px;left:50%;width:2.5px;height:2.5px;margin-left:-1.25px;border-radius:50%;background:var(--neon)}
 .mg button.t.e::after{background:#fff}
 
-.ah{padding:10px 12px 4px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ah{padding:10px 12px 4px 16px;display:flex;align-items:center;gap:8px;justify-content:space-between;gap:8px}
 .ah h2{margin:0;font-size:15px;font-weight:600}
 .ah small{color:var(--mute);font-size:12px}
 .cxb{width:34px;height:34px;font-size:17px;color:var(--mute)}.cxb:hover{color:var(--ink);background:var(--raise)}
@@ -242,6 +255,8 @@ button,.cell,.chip,.row,.nx,.pill,.blk,.wcard,.cats button,.msg{transition:backg
 button:active,.blk:active,.chip:active,.row:active{transform:scale(.97)}
 .cell.sel,.col.sel{transition:background-color .25s ease,box-shadow .25s ease}
 .dayp{animation:slin .26s cubic-bezier(.2,.8,.2,1)}
+body.cx .right{animation:pop .28s cubic-bezier(.2,.8,.2,1)}body.cx .main{animation:pop .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}}
 @keyframes slin{from{opacity:0;transform:translateX(28px)}}
 body.ol .left{animation:drin .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes drin{from{opacity:0;transform:translateX(-24px)}}
@@ -306,6 +321,10 @@ pre.ics{max-height:200px;overflow:auto;font-size:11px;background:#000;border:1px
     <p class="hint dn" id="notifNote">Reminders pop up while this page is open.</p>
     <button class="lbtn nb" id="notifBtn" hidden></button>
     <div class="lh">Tools</div>
+    <div class="lh">Google Calendar</div>
+    <p class="hint dn" id="gNote">Copies your events into Google Calendar, so your phone reminds you too.</p>
+    <button class="lbtn nb" id="gBtn">Sync to Google Calendar</button>
+    <label class="ck dr" id="gAutoL" hidden><span>Sync automatically after changes</span><input type="checkbox" id="gAuto"></label>
     <button class="lbtn" id="expBtn">Export .ics</button>
     <p class="store" id="store">Loading your calendar…</p>
   </nav>
@@ -314,7 +333,7 @@ pre.ics{max-height:200px;overflow:auto;font-size:11px;background:#000;border:1px
 
   <aside class="right" id="aside">
     <div class="mini" id="mini"></div>
-    <div class="ah"><h2>Dump anything</h2><button class="ib cxb" id="cx" aria-label="Expand chat" title="Expand chat" type="button">⤢</button></div>
+    <div class="ah"><h2>Dump anything</h2><button class="calt" id="calT" type="button">Hide calendar</button><button class="ib cxb" id="cx" aria-label="Expand chat" title="Expand chat" type="button">⤢</button></div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <form class="comp" id="comp">
             <div class="att" id="att"></div>
@@ -452,7 +471,7 @@ function renderMonth(v){
  const byDay={};for(const o of occ(start,end))(byDay[o.day]||=[]).push(o);
  for(const k in byDay)byDay[k].sort((x,y)=>(tm(x.ev.start)&&!x.cont?1:0)-(tm(y.ev.start)&&!y.cont?1:0));
  const t=ds(new Date());
- const ch=(v.clientHeight||700)-22;const fit=innerWidth<=640?99:Math.max(1,Math.floor((ch/6-38)/22));
+ const ch=(v.clientHeight||700)-22;const fit=innerWidth<=640||document.body.classList.contains('cx')?99:Math.max(1,Math.floor((ch/6-38)/22));
  let h='';
  for(let i=0;i<42;i++){const d=addD(start,i),k=ds(d),L=byDay[k]||[];const show=L.length>fit?fit-1:fit;
   const lab=d.getDate()===1?`${MON[d.getMonth()]} 1`:d.getDate();
@@ -477,7 +496,7 @@ const fresh=new Map();const isNew=id=>Date.now()-(fresh.get(id)||0)<1800;const m
 function renderWeek(v){
  const s=weekStart(cursor),e=addD(s,6);
  $('#label').textContent=s.getMonth()===e.getMonth()?`${s.getDate()}–${e.getDate()} ${MON[s.getMonth()]} ${s.getFullYear()}`:`${s.getDate()} ${MON[s.getMonth()]} – ${e.getDate()} ${MON[e.getMonth()]}`;
- if(innerWidth<=760){renderWeekList(v,s,e);return}
+ if(innerWidth<=760||document.body.classList.contains('cx')){renderWeekList(v,s,e);return}
  const byDay={};for(const o of occ(s,e))(byDay[o.day]||=[]).push(o);
  const t=ds(new Date()),mins=x=>{const[h,m]=x.split(':').map(Number);return h*60+m};
  let lo=8*60,hi=20*60;const days=[],timed={},allday={};
@@ -554,15 +573,18 @@ function renderAtt(){$('#att').innerHTML=pending.map((f,i)=>`<span>${esc(f.name)
 /* ---------- storage ---------- */
 function clean(o){return JSON.parse(JSON.stringify(o))}
 function cacheLocal(){ls.set(mode==='db'?'ec.cache':'ec.local',[...events.values()])}
-async function putEvent(ev){
+async function putEvent(ev,internal){
  ev=clean(ev);events.set(ev.id,ev);
+ if(!internal&&ev.g?.id){const t=gTomb.filter(x=>x!==ev.g.id);if(t.length!==gTomb.length){gTomb=t;ls.set('ec.gtomb',gTomb)}}
  if(mode==='db'){try{await db.doc(`data/users/${userId}/${ev.id}`).set(ev)}catch(e){toast('Couldn’t save to the cloud: '+(e.message||e.code||'error'))}}
  cacheLocal();
+ if(!internal)gSchedule();
 }
 async function delEvent(id){
+ const old=events.get(id);if(old?.g?.own&&old.g.id){gTomb.push(old.g.id);ls.set('ec.gtomb',gTomb)}
  events.delete(id);
  if(mode==='db'){try{await db.doc(`data/users/${userId}/${id}`).delete()}catch(e){toast('Couldn’t delete in the cloud')}}
- cacheLocal();
+ cacheLocal();gSchedule();
 }
 function setStore(t){$('#store').textContent=t}
 
@@ -891,8 +913,10 @@ $('#xCopy').onclick=async()=>{try{await navigator.clipboard.writeText(buildICS()
 $('#xSave').onclick=async()=>{try{const d=await claude.use('downloads');if(!d){toast('Download isn’t available here — use Copy');return}await d.save({filename:'everything-calendar.ics',data:buildICS()});toast('Saved')}catch(e){toast('Download was cancelled')}};
 
 /* expand chat */
+$('#calT').onclick=()=>{const h=document.body.classList.toggle('cxh');$('#calT').textContent=h?'Show calendar':'Hide calendar';if(!h)render()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('cx')&&!document.body.classList.contains('dp'))setCx(false)});
 function setCx(on){document.body.classList.toggle('cx',on);$('#cx').textContent=on?'⤡':'⤢';$('#cx').setAttribute('aria-label',on?'Shrink chat':'Expand chat');$('#cx').title=on?'Shrink chat':'Expand chat';ls.set('ec.cx',on);
- const m=$('#msgs');m.scrollTop=m.scrollHeight;clearTimeout(setCx.t);setCx.t=setTimeout(()=>{if(view!=='list')render()},320)}
+ const m=$('#msgs');m.scrollTop=m.scrollHeight;render();clearTimeout(setCx.t);setCx.t=setTimeout(()=>{if(view!=='list')render()},320)}
 $('#cx').onclick=()=>setCx(!document.body.classList.contains('cx'));
 if(ls.get('ec.cx',false))setCx(true);
 /* scroll / swipe to change month or week */
@@ -971,6 +995,68 @@ async function notifUI(){const b=$('#notifBtn'),n=$('#notifNote');
  else if(st==='installed'&&desk.install.open){n.textContent='Open the desktop app to get real notifications.';b.hidden=false;b.textContent='Open desktop app';b.onclick=()=>desk.install.open().catch(()=>{})}
  else{n.textContent='Reminders pop up while this page is open. For phone alerts, use Export .ics — reminders are included.';b.hidden=true}}
 notifUI();
+
+/* ---------- Google Calendar sync (this app is the source of truth) ---------- */
+const GS='Google Calendar';
+let gTomb=ls.get('ec.gtomb',[]),gBusy=false,gT=null,gOn=ls.get('ec.gon',false),gAuto=ls.get('ec.gauto',true);
+const GCOL={academics:'9',dakwah:'10',family:'4',event:'6',social:'5',meeting:'3',other:'8'};
+const TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
+function gNote(t){$('#gNote').textContent=t}
+function gSig(e){return JSON.stringify([e.title,e.start,e.end||'',e.loc||'',e.notes||'',e.cat,e.repeat||null,remindsOf(e)])}
+function gSchedule(){if(!gOn||!gAuto)return;clearTimeout(gT);gT=setTimeout(()=>gSync(false),2500)}
+function gTimes(e){
+ if(e.start.length>10){const end=e.end&&e.end.length>10?e.end:e.start.slice(0,11)+addMin(tm(e.start),isDue(e)?30:60);
+  return{startTime:e.start+':00',endTime:(end<=e.start?e.start.slice(0,11)+addMin(tm(e.start),30):end)+':00',timeZone:TZ}}
+ return{allDay:true,startTime:e.start.slice(0,10)+'T00:00:00',endTime:ds(addD(pd(e.end||e.start),1))+'T00:00:00'}}
+function gRrule(e){const r=e.repeat;if(!r?.freq)return null;const BD=['SU','MO','TU','WE','TH','FR','SA'];
+ let x='RRULE:FREQ='+(r.freq==='biweekly'?'WEEKLY;INTERVAL=2':r.freq.toUpperCase());
+ if(r.days?.length&&r.freq.includes('weekly'))x+=';BYDAY='+r.days.map(d=>BD[d]).join(',');
+ x+=';UNTIL='+(r.until||ds(addD(pd(e.start),7*16))).replace(/-/g,'')+'T235959Z';return[x]}
+function gRem(e){const m=remindsOf(e);if(e.start.length<=10)return{useDefaultReminders:true};
+ return m.length?{useDefaultReminders:false,overrideReminders:m.map(n=>({method:'popup',minutes:n}))}:{useDefaultReminders:false}}
+function gBody(e){return{summary:e.title,...gTimes(e),location:e.loc||'',description:[e.notes||'',`${CATS[e.cat]?.[0]||''} · synced from Everything calendar`].filter(Boolean).join('\n\n'),colorId:GCOL[e.cat]||'8',...gRem(e),notificationLevel:'NONE',...(gRrule(e)?{recurrenceData:gRrule(e)}:{})}}
+const words=t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=4);
+function sameTitle(a,b){const A=words(a),B=new Set(words(b));return A.some(w=>B.has(w))||String(a).toLowerCase().slice(0,8)===String(b).toLowerCase().slice(0,8)}
+function evList(p){if(Array.isArray(p))return p;return p?.events||p?.items||[]}
+async function gCall(tool,input){const m=await claude.use('mcp');if(!m)throw{code:'not_granted'};return (await m.callTool(GS,tool,input)).payload}
+async function gSync(manual){
+ if(gBusy){if(manual)toast('Already syncing…');return}
+ const m=await claude.use('mcp').catch(()=>null);
+ if(!m){gNote('Google sync isn’t available in this view.');return}
+ gBusy=true;$('#gBtn').disabled=true;let made=0,linked=0,upd=0,del=0,fail=0;const dayCache={};
+ try{
+  for(const gid of [...gTomb]){try{await gCall('delete_event',{eventId:gid,notificationLevel:'NONE'});del++}catch(e){if(!['tool_error'].includes(e?.code))throw e}
+   gTomb=gTomb.filter(x=>x!==gid);ls.set('ec.gtomb',gTomb);
+   for(const ev of events.values())if(ev.g?.id===gid){const c={...ev};delete c.g;await putEvent(c,true)}}
+  const list=[...events.values()].filter(e=>e.start&&DRE.test(e.start));let i=0;
+  for(const ev of list){i++;gNote(`Syncing ${i} of ${list.length}…`);const sig=gSig(ev);
+   if(ev.g?.sig===sig&&ev.g.id)continue;
+   try{
+    if(!ev.g?.id){
+     const day=ev.start.slice(0,10);
+     if(!dayCache[day])dayCache[day]=evList(await gCall('list_events',{startTime:day+'T00:00:00',endTime:ds(addD(pd(day),1))+'T00:00:00',pageSize:100}));
+     const want=ev.start.length>10?pdt(ev.start).getTime():null;
+     const hit=dayCache[day].find(g=>{const st=g.start?.dateTime?new Date(g.start.dateTime).getTime():null;const sd=g.start?.date||null;
+      return (want?st===want:sd===day)&&sameTitle(ev.title,g.summary)});
+     if(hit){await putEvent({...ev,g:{id:hit.recurringEventId||hit.id,own:false,sig}},true);linked++;continue}
+     const p=await gCall('create_event',gBody(ev));const id=p?.id||p?.event?.id;
+     await putEvent({...ev,g:{id:id||null,own:true,sig}},true);made++;continue}
+    if(ev.g.own){try{await gCall('delete_event',{eventId:ev.g.id,notificationLevel:'NONE'})}catch(e){if(e?.code!=='tool_error')throw e}
+     const p=await gCall('create_event',gBody(ev));await putEvent({...ev,g:{id:p?.id||p?.event?.id||null,own:true,sig}},true);upd++}
+    else{const b=gBody(ev);await gCall('update_event',{eventId:ev.g.id,summary:b.summary,location:b.location,...gRem(ev),notificationLevel:'NONE'});await putEvent({...ev,g:{...ev.g,sig}},true);upd++}
+   }catch(e){if(e?.code&&e.code!=='tool_error')throw e;fail++}
+  }
+  const t=new Date();gNote(`Synced ${pad(t.getHours())}:${pad(t.getMinutes())} · ${made} added, ${linked} linked to existing, ${upd} updated, ${del} removed${fail?`, ${fail} failed`:''}.`);
+  if(!gOn){gOn=true;ls.set('ec.gon',true)}
+  if(manual||made||upd||del)toast(`Google Calendar: ${made} added, ${linked} linked, ${upd} updated${del?`, ${del} removed`:''}`);
+ }catch(e){const c=e?.code;
+  gNote(c==='needs_reauth'?'Google Calendar needs reconnecting: claude.ai Settings → Connectors.':c==='server_not_connected'?'Google Calendar isn’t connected — check claude.ai Settings → Connectors.':c==='approval_required'||c==='not_in_manifest'?'Google sync needs your OK — press “Sync to Google Calendar” and allow it.':c==='server_unavailable'?'Google Calendar didn’t answer. Try again in a minute.':'Sync stopped: '+(e?.message||c||'error'))}
+ finally{gBusy=false;$('#gBtn').disabled=false;gUI()}}
+function gUI(){$('#gBtn').textContent=gOn?'Sync now':'Sync to Google Calendar';$('#gAutoL').hidden=!gOn;$('#gAuto').checked=gAuto}
+$('#gBtn').onclick=()=>gSync(true);
+$('#gAuto').onchange=e=>{gAuto=e.target.checked;ls.set('ec.gauto',gAuto);if(gAuto)gSchedule()};
+gUI();
+if(gOn)setTimeout(()=>gSync(false),8000);
 
 setInterval(renderNext,60000);
 renderChat();renderAtt();initStore();
