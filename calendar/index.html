@@ -26,6 +26,7 @@ button{cursor:pointer;background:none;border:0}
 .logo b{width:36px;height:36px;border-radius:9px;border:2px solid var(--neon);color:var(--neon);display:grid;place-items:center;font-size:16px;box-shadow:0 0 10px rgba(61,123,255,.5)}
 .pb{min-height:40px;padding:0 20px;border-radius:999px;border:1px solid #444;font-weight:500}
 .pb:hover{border-color:var(--ink)}
+.create-t{background:var(--neon);border-color:var(--neon);color:#fff;font-weight:600}
 .ib{width:40px;height:40px;border-radius:50%;font-size:20px}
 #label{font-size:22px;font-weight:400;margin:0 0 0 8px;white-space:nowrap}
 .sp{flex:1}
@@ -37,14 +38,13 @@ button{cursor:pointer;background:none;border:0}
 @media(max-width:700px){.top{flex-wrap:wrap;height:auto;padding:8px 10px;gap:6px}#label{font-size:18px;order:5;flex-basis:100%;margin:0}.logo{margin-right:4px}.sp{display:none}}
 
 /* app grid */
-.app{display:grid;grid-template-columns:230px minmax(0,1fr) 330px;height:calc(100vh - 64px)}
-.left{padding:14px 12px;overflow-y:auto;border-right:1px solid var(--line)}
+.app{display:grid;grid-template-columns:330px minmax(0,1fr);height:calc(100vh - 64px)}
+.left{display:none;padding:14px 12px;overflow-y:auto;border-right:1px solid var(--line);position:fixed;z-index:5;top:64px;left:0;bottom:0;width:270px;background:var(--panel);box-shadow:10px 0 40px #000}
+body.ol .left{display:block}
 .main{padding:10px;overflow:auto;display:flex;flex-direction:column}
-.right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
-body.nol .app{grid-template-columns:0 minmax(0,1fr) 330px}body.nol .left{display:none}
-@media(max-width:1100px){.app{grid-template-columns:minmax(0,1fr) 320px}.left{display:none}
- body.ol .left{display:block;position:fixed;z-index:5;top:64px;left:0;bottom:0;width:260px;background:var(--panel)}}
-@media(max-width:800px){.mini{display:none}.app{grid-template-columns:minmax(0,1fr);height:auto}.main{height:auto;overflow:visible}.right{border-left:0;border-top:1px solid var(--line)}}
+.right{order:-1;border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:1100px){.app{grid-template-columns:290px minmax(0,1fr)}}
+@media(max-width:800px){.mini{display:none}.app{grid-template-columns:minmax(0,1fr);height:auto}.main{height:auto;overflow:visible}.right{order:0;border-right:0;border-top:1px solid var(--line)}}
 
 .create{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 22px 0 16px;border-radius:16px;background:var(--raise);font-weight:500;font-size:15px;margin-bottom:20px;border:1px solid var(--line)}
 .create b{font-size:24px;color:var(--neon);font-weight:400;line-height:1}
@@ -212,6 +212,7 @@ pre.ics{max-height:200px;overflow:auto;font-size:11px;background:#000;border:1px
 <div class="top">
   <button class="ham" id="menu" aria-label="Toggle sidebar">☰</button>
   <div class="logo"><b id="logoN">13</b><span>Calendar</span></div>
+  <button class="pb create-t" id="newBtn">+ Create</button>
   <button class="pb" id="todayBtn">Today</button>
   <button class="ib" id="prev" aria-label="Previous">‹</button>
   <button class="ib" id="nxt" aria-label="Next">›</button>
@@ -223,8 +224,7 @@ pre.ics{max-height:200px;overflow:auto;font-size:11px;background:#000;border:1px
 
 <div class="app">
   <nav class="left" id="left">
-    <button class="create" id="newBtn"><b>+</b> Create</button>
-    <div class="lh">Coming up</div>
+    <div class="lh" style="margin-top:4px">Coming up</div>
     <div id="next"></div>
     <div class="lh">My calendars</div>
     <div id="filters"></div>
@@ -477,10 +477,19 @@ async function initStore(){
    const m=new Map();for(const x of snap.docs){const v=x.data();m.set(x.id,fixCat({...v,id:x.id}))}
    for(const e of local)if(!m.has(e.id))m.set(e.id,fixCat(e));
    events=m;mode='db';cacheLocal();render();
+   if(!fromCache)importInbox(u);
    setStore(`Synced to your Claude account · ${events.size} event${events.size===1?'':'s'} · private to you`);
   },err=>{clearTimeout(timer);setStore('Cloud sync failed — saving in this browser only.');mode='local'});
  }catch(e){clearTimeout(timer);setStore('Saved in this browser only.')}
 }
+
+let inboxDone=false;
+async function importInbox(u){if(inboxDone)return;inboxDone=true;
+ try{if(!(await u.isOwner()))return;const snap=await db.collection('inbox').get();
+  for(const x of snap.docs){const v=x.data();const r=await applyOps((v.events||[]).map(e=>({op:'add',event:e})),'inbox');
+   try{await db.doc('inbox/'+x.id).delete()}catch{}
+   if(r.summary.length){chat.push({who:'bot',text:String(v.note||'Added from Claude.')+(r.dup?` Skipped ${r.dup} already on your calendar.`:''),summary:r.summary,inverse:r.inverse});saveChat();renderChat()}}
+ }catch(e){}}
 
 /* ---------- apply ops ---------- */
 function normEvent(e,base){
@@ -735,7 +744,8 @@ document.addEventListener('click',e=>{
  if(t.id==='allUp'){listDay=null;render()}
 });
 $('#search').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();if(q&&view!=='list'){view='list';listDay=null}render()});
-$('#menu').onclick=()=>{if(innerWidth>1100)document.body.classList.toggle('nol');else document.body.classList.toggle('ol')};
+$('#menu').onclick=e=>{e.stopPropagation();document.body.classList.toggle('ol')};
+document.addEventListener('click',e=>{if(document.body.classList.contains('ol')&&!e.target.closest('.left,#menu,dialog'))document.body.classList.remove('ol')},true);
 addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(()=>{if(view==='month')render()},150)});
 $('#prev').onclick=()=>{step(-1)};$('#nxt').onclick=()=>{step(1)};
 $('#todayBtn').onclick=()=>{cursor=new Date();miniCur=new Date();listDay=null;render()};
