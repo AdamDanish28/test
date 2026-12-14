@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Amiri:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Amiri:wght@700&family=Dancing+Script:wght@600&display=swap">
 <style>
 /* Layout: a print-shop job board. Sticky header, money strip, then Board / Jobs / Money views. Job cards read like order tickets. */
 :root {
@@ -1778,6 +1778,216 @@ ${IMG_HELPER}`;
     });
   }
 
+  /* ---------- invoices (Bahasa Melayu, A4 PDF) ---------- */
+  const BIZ_DEFAULT = {
+    name: "KEMAS APPAREL", ssm: "", phone: "01140112426", phoneNote: "WhatsApp sahaja", ig: "kemas.apparel",
+    signer: "Adam Danish", signerTitle: "Pengasas", prefix: "KA-INV-", next: 1,
+    payNote: "Baki bayaran dijelaskan semasa penghantaran.",
+    terms: "Kami menjamin ketepatan warna sehingga ~95% berbanding reka bentuk asal. Perbezaan kecil mungkin kelihatan kerana tetapan skrin dan proses cetakan.",
+  };
+  const bizOf = () => ({ ...BIZ_DEFAULT, ...((state.priceList && state.priceList.biz) || {}) });
+  function saveBiz(patch) { state.priceList = { ...state.priceList, biz: { ...bizOf(), ...patch } }; state.priceListAt = new Date().toISOString(); persist(); }
+  const BM_MONTHS = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+  const bmDate = iso => { const d = parseDay(iso) || new Date(); return `${d.getDate()} ${BM_MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+  const rm = n => (n < 0 ? "−" : "") + "RM " + Math.abs(n).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  function invoiceRows(p) {
+    const pl = p.pl || state.priceList, from = pl.bigFrom || "3XL", bi = bigIdx(pl), rows = [];
+    (p.lines || []).forEach(l => {
+      const lc = lineCalc(p, l); if (!lc.pcs) return;
+      const opts = [pick(pl.collars, l.collar).name, ...(l.addons || []).map(id => ((pl.addons || []).find(x => x.id === id) || {}).name).filter(Boolean)].join(", ");
+      const name = l.label || pick(pl.collars, l.collar).name || "Baju";
+      const sz = (lo, hi) => SIZES.filter((k, i) => i >= lo && i < hi && num((l.sizes || {})[k])).map(k => `${k} ×${num(l.sizes[k])}`).join(", ");
+      const split = lc.bySize && lc.bigPcs && lc.bigSell > lc.sell;
+      if (split) {
+        rows.push({ item: name, desc: [opts, sz(0, bi)].filter(Boolean).join(" · "), qty: lc.pcs - lc.bigPcs, unit: lc.sell });
+        rows.push({ item: `${name} (${from} ke atas)`, desc: sz(bi, SIZES.length), qty: lc.bigPcs, unit: lc.bigSell });
+      } else rows.push({ item: name, desc: [opts, lc.bySize ? sz(0, SIZES.length) : ""].filter(Boolean).join(" · "), qty: lc.pcs, unit: lc.sell });
+    });
+    rows.forEach(r => (r.total = r.qty * r.unit));
+    return rows;
+  }
+  function wrapText(x, text, maxW) {
+    const words = String(text || "").split(/\s+/).filter(Boolean), out = []; let line = "";
+    words.forEach(w => { const t = line ? line + " " + w : w; if (x.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+    if (line) out.push(line); return out;
+  }
+  async function drawInvoice(p, info) {
+    try { await Promise.all(["700 40px Archivo", "400 24px Archivo", "600 64px 'Dancing Script'"].map(f => document.fonts.load(f))); } catch (_) {}
+    const biz = bizOf(), pl = p.pl || state.priceList, rows = invoiceRows(p), c0 = calc(p);
+    const W = 1240, M = 96, F = "Archivo, Arial, sans-serif", INK = "#111111", MUTED = "#5f5f5f", LINE = "#d9d9d9";
+    const logo = await loadImg("logo-black.png");
+    const pay = (state.priceList && state.priceList.payment) || {};
+    const qr = pay.qr ? await loadImg(await photoURL(pay.qr)) : null;
+    // measure rows first so a long order makes a longer page
+    const meas = document.createElement("canvas").getContext("2d");
+    const colItem = 560;
+    meas.font = `400 21px ${F}`;
+    const rowLines = rows.map(r => wrapText(meas, r.desc, colItem - 10));
+    const tableH = 70 + rows.reduce((a, r, i) => a + 46 + rowLines[i].length * 28 + 18, 0);
+    const adj = num(p.adjust), paid = num(p.paid);
+    const totalsH = 60 + 52 + (adj ? 46 : 0) + 96 + (paid ? 92 : 0);
+    const bottomH = Math.max(qr ? 420 : 260, 320);
+    const H = Math.max(1754, 520 + tableH + totalsH + bottomH + 200);
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+    x.textBaseline = "alphabetic";
+    // header
+    if (logo) x.drawImage(logo, M, 92, 300, 300 * logo.height / logo.width);
+    x.textAlign = "right"; x.fillStyle = INK; x.font = `800 84px ${F}`; x.fillText("INVOIS", W - M, 160);
+    x.font = `400 24px ${F}`; x.fillStyle = MUTED;
+    x.fillText(`No. Invois: ${info.no}`, W - M, 210); x.fillText(`Tarikh: ${bmDate(info.date)}`, W - M, 244);
+    if (p.code) x.fillText(`Rujukan: ${p.code}`, W - M, 278);
+    x.textAlign = "left";
+    // billed to
+    let y = 330;
+    x.fillStyle = INK; x.font = `700 24px ${F}`; x.fillText("Dibilkan kepada:", M, y);
+    x.font = `400 24px ${F}`; x.fillStyle = INK;
+    [info.toName, info.toPhone, info.toOrg].filter(Boolean).forEach((t, i) => x.fillText(t, M, y + 38 + i * 34));
+    x.textAlign = "right"; x.font = `700 24px ${F}`; x.fillText("Fabrik:", W - M, y);
+    x.font = `400 24px ${F}`; x.fillText(fabricLabel(pick(pl.fabrics, p.fabric)), W - M, y + 38); x.textAlign = "left";
+    // table
+    y = 500;
+    const cQty = M + colItem + 70, cUnit = cQty + 170, cTot = W - M;
+    x.font = `700 23px ${F}`; x.fillStyle = INK;
+    x.fillText("Item", M, y); x.textAlign = "center"; x.fillText("Kuantiti", cQty, y); x.textAlign = "right"; x.fillText("Harga Seunit", cUnit + 90, y); x.fillText("Jumlah", cTot, y); x.textAlign = "left";
+    y += 22; x.fillStyle = INK; x.fillRect(M, y, W - 2 * M, 2); y += 18;
+    rows.forEach((r, i) => {
+      y += 34;
+      x.font = `600 25px ${F}`; x.fillStyle = INK; x.fillText(r.item, M, y);
+      x.textAlign = "center"; x.font = `400 24px ${F}`; x.fillText(String(r.qty), cQty, y);
+      x.textAlign = "right"; x.fillText(rm(r.unit), cUnit + 90, y); x.fillText(rm(r.total), cTot, y); x.textAlign = "left";
+      x.font = `400 21px ${F}`; x.fillStyle = MUTED;
+      rowLines[i].forEach((ln, k) => x.fillText(ln, M, y + 30 + k * 28));
+      y += 12 + rowLines[i].length * 28 + 18;
+      x.fillStyle = LINE; x.fillRect(M, y, W - 2 * M, 1);
+    });
+    // totals
+    const sub = rows.reduce((a, r) => a + r.total, 0);
+    const lx = W - M - 420;
+    const tline = (label, val, bold) => { y += 46; x.font = `${bold ? 700 : 400} 24px ${F}`; x.fillStyle = INK; x.fillText(label, lx, y); x.textAlign = "right"; x.fillText(val, W - M, y); x.textAlign = "left"; };
+    y += 20;
+    tline("Jumlah kecil", rm(sub), true);
+    if (adj) tline(adj < 0 ? "Diskaun" : "Caj tambahan", rm(adj));
+    y += 30; x.fillStyle = INK; x.fillRect(lx - 30, y, W - M - lx + 30 + M, 80);
+    x.fillStyle = "#ffffff"; x.font = `800 32px ${F}`; x.fillText("JUMLAH", lx, y + 52); x.textAlign = "right"; x.fillText(rm(c0.sale), W - M - 10, y + 52); x.textAlign = "left";
+    y += 80;
+    if (paid) { tline("Telah dibayar", rm(paid)); tline("Baki perlu dibayar", rm(Math.max(0, c0.sale - paid)), true); }
+    // thank you + payment + signature
+    y = Math.max(y + 90, H - bottomH - 170);
+    x.fillStyle = INK; x.font = `600 76px 'Dancing Script', 'Brush Script MT', cursive`; x.fillText("Terima kasih!", M, y);
+    y += 70;
+    x.font = `700 24px ${F}`; x.fillText("Maklumat Pembayaran", M, y);
+    x.font = `400 22px ${F}`; x.fillStyle = INK;
+    let py = y + 36;
+    wrapText(x, biz.payNote, 560).forEach(l => { x.fillText(l, M, py); py += 30; });
+    if (qr) { const s = 230; x.font = `400 20px ${F}`; x.fillStyle = MUTED; x.fillText(pay.title || "Imbas untuk bayar", M, py + 14); x.drawImage(qr, M, py + 28, s, s * qr.height / qr.width); }
+    x.textAlign = "right"; x.fillStyle = INK;
+    x.font = `400 44px 'Dancing Script', 'Brush Script MT', cursive`; x.fillText(biz.signer || "", W - M, y + 20);
+    x.fillStyle = LINE; x.fillRect(W - M - 300, y + 40, 300, 2);
+    x.fillStyle = INK; x.font = `700 22px ${F}`; x.fillText(biz.signer || "", W - M, y + 74);
+    x.font = `400 21px ${F}`; x.fillStyle = MUTED; x.fillText([biz.signerTitle, biz.name].filter(Boolean).join(", "), W - M, y + 104);
+    x.textAlign = "left";
+    // notes + footer
+    const fy = H - 150;
+    x.fillStyle = INK; x.font = `700 20px ${F}`; x.fillText("Nota", M, fy - 46);
+    x.font = `400 19px ${F}`; x.fillStyle = MUTED;
+    wrapText(x, biz.terms, W - 2 * M).slice(0, 2).forEach((l, i) => x.fillText(l, M, fy - 18 + i * 26));
+    x.fillStyle = LINE; x.fillRect(M, H - 86, W - 2 * M, 1);
+    x.font = `400 20px ${F}`; x.fillStyle = MUTED;
+    const foot = [biz.name, biz.ssm ? `SSM: ${biz.ssm}` : "", biz.phone ? `${biz.phone}${biz.phoneNote ? ` (${biz.phoneNote})` : ""}` : "", biz.ig ? `IG @${String(biz.ig).replace(/^@/, "")}` : ""].filter(Boolean).join("   ·   ");
+    x.textAlign = "center"; x.fillText(foot, W / 2, H - 46); x.textAlign = "left";
+    return c;
+  }
+  let jspdfLoading = null;
+  function loadJsPDF() {
+    if (window.jspdf) return Promise.resolve(window.jspdf);
+    return jspdfLoading || (jspdfLoading = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; sc.onload = () => res(window.jspdf); sc.onerror = () => { jspdfLoading = null; rej(new Error("no pdf")); }; document.head.appendChild(sc); }));
+  }
+  async function invoicePdf(canvas) {
+    const { jsPDF } = await loadJsPDF();
+    const w = 595.28, h = w * canvas.height / canvas.width;
+    const doc = new jsPDF({ unit: "pt", format: [w, h], compress: true });
+    doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, w, h);
+    return doc.output("blob");
+  }
+  function openInvoice(d) {
+    const biz = bizOf();
+    const info = {
+      no: (d.invoice && d.invoice.no) || `${biz.prefix}${String(biz.next).padStart(4, "0")}`,
+      date: (d.invoice && d.invoice.date) || todayISO(),
+      toName: (d.invoiceTo && d.invoiceTo.name) || d.client || "",
+      toPhone: (d.invoiceTo && d.invoiceTo.phone) || d.contact || "",
+      toOrg: (d.invoiceTo && d.invoiceTo.org) || d.name || "",
+    };
+    const wrap = document.createElement("div"); wrap.className = "scrim"; wrap.style.zIndex = "60";
+    const f = (id, label, val, extra) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" value="${esc(val)}" ${extra || ""}></div>`;
+    wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iv-title">
+      <div class="sheet-head"><div><div class="code">${esc(d.code || "")}</div><h2 id="iv-title">Invoice</h2></div><button type="button" class="x" data-iv="close" aria-label="Close">×</button></div>
+      <div class="sheet-body">
+        <div class="grid2">
+          ${f("iv-name", "Billed to", info.toName)}${f("iv-phone", "Phone", info.toPhone, 'inputmode="tel"')}
+          ${f("iv-org", "Organisation / project", info.toOrg)}${f("iv-date", "Invoice date", info.date, 'type="date"')}
+        </div>
+        <p class="note" id="iv-no">${d.invoice && d.invoice.no ? `Invoice no. <b>${esc(info.no)}</b>` : `This will be invoice <b>${esc(info.no)}</b>. The number is kept once you download or share it.`}</p>
+        <img class="lb-preview" id="iv-img" alt="Invoice preview" style="background:#fff">
+        <details><summary style="cursor:pointer;font-weight:600;font-size:14px">Business details on every invoice</summary>
+          <div class="grid2" style="margin-top:10px">
+            ${f("bz-name", "Business name", biz.name)}${f("bz-ssm", "SSM no. (leave empty for now)", biz.ssm)}
+            ${f("bz-phone", "Phone", biz.phone, 'inputmode="tel"')}${f("bz-phoneNote", "Phone note", biz.phoneNote)}
+            ${f("bz-ig", "Instagram", biz.ig)}${f("bz-prefix", "Invoice number prefix", biz.prefix)}
+            ${f("bz-signer", "Signed by", biz.signer)}${f("bz-signerTitle", "Title", biz.signerTitle)}
+          </div>
+          <div class="field" style="margin-top:10px"><label for="bz-payNote">Payment note</label><input id="bz-payNote" value="${esc(biz.payNote)}"></div>
+          <div class="field" style="margin-top:10px"><label for="bz-terms">Note at the bottom</label><textarea id="bz-terms">${esc(biz.terms)}</textarea></div>
+          <p class="note" style="margin-top:6px">${(state.priceList.payment || {}).qr ? "Your payment QR is added under Maklumat Pembayaran." : "Upload a payment QR in any project's Form setup (Payment) and it appears on invoices too."}</p>
+        </details>
+      </div>
+      <div class="sheet-foot"><span class="spacer"></span><button type="button" class="btn" data-iv="download">Download PDF</button><button type="button" class="btn primary" data-iv="share">Share PDF</button></div>
+    </div>`;
+    document.body.appendChild(wrap);
+    let canvas = null, tmr = 0;
+    const draw = async () => { canvas = await drawInvoice(d, info); wrap.querySelector("#iv-img").src = canvas.toDataURL("image/png"); };
+    draw();
+    wrap.addEventListener("input", e => {
+      const t = e.target, map = { "iv-name": "toName", "iv-phone": "toPhone", "iv-org": "toOrg", "iv-date": "date" };
+      if (map[t.id]) info[map[t.id]] = t.value;
+      else if (t.id.startsWith("bz-")) { const k = t.id.slice(3); clearTimeout(wrap._bz); const v = t.value; wrap._bz = setTimeout(() => saveBiz({ [k]: v }), 500); }
+      clearTimeout(tmr); tmr = setTimeout(draw, 350);
+    });
+    async function commit() {
+      d.invoiceTo = { name: info.toName, phone: info.toPhone, org: info.toOrg };
+      if (!(d.invoice && d.invoice.no)) {
+        const b = bizOf();
+        info.no = `${b.prefix}${String(b.next).padStart(4, "0")}`;
+        saveBiz({ next: num(b.next) + 1 });
+      }
+      d.invoice = { no: info.no, date: info.date };
+      const orig = state.projects.find(x => x.id === d.id);
+      if (orig) { const { id, ...data } = orig; await saveProject(id, { ...data, invoice: d.invoice, invoiceTo: d.invoiceTo }); }
+      wrap.querySelector("#iv-no").innerHTML = `Invoice no. <b>${esc(info.no)}</b>`;
+      await draw();
+    }
+    const fileName = () => `${info.no} ${d.name || ""}`.trim().replace(/[^\w\- ]+/g, "").replace(/\s+/g, "-") + ".pdf";
+    const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey, true); };
+    const onKey = e => { if (e.key === "Escape") { e.stopImmediatePropagation(); close(); } };
+    document.addEventListener("keydown", onKey, true);
+    wrap.addEventListener("click", async e => {
+      const b = e.target.closest("[data-iv]"); if (!b) return;
+      if (b.dataset.iv === "close") { close(); return; }
+      b.disabled = true; const label = b.textContent; b.textContent = "Making PDF…";
+      try {
+        await commit();
+        const blob = await invoicePdf(canvas);
+        const file = new File([blob], fileName(), { type: "application/pdf" });
+        if (b.dataset.iv === "share" && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: info.no }); } catch (_) {} }
+        else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(`${info.no} saved`); }
+      } catch (err) { toast(err && err.message === "no pdf" ? "Couldn't load the PDF maker. Check your internet and try again." : "Couldn't make the PDF. Try again."); }
+      finally { b.disabled = false; b.textContent = label; }
+    });
+  }
+
   /* ---------- modal ---------- */
   function copyText(text) {
     const fallback = () => { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (_) {} t.remove(); };
@@ -1882,6 +2092,7 @@ ${IMG_HELPER}`;
         <fieldset data-pane="order"><legend>Send</legend><div class="share-row">
           <button type="button" class="btn small" id="m-copy-print">Copy order for printer</button>
           <button type="button" class="btn small" id="m-copy-quote">Copy quote for client</button>
+          <button type="button" class="btn small primary" id="m-invoice">Generate invoice</button>
         </div><p class="note" style="margin-top:6px">Copies the order as text, ready to paste into WhatsApp. The printer copy has no prices.</p></fieldset>
         <fieldset data-pane="details"><legend>Notes</legend><div class="field"><label for="f-notes" style="position:absolute;left:-9999px">Notes</label><textarea id="f-notes" name="notes" placeholder="Design changes, colours, what the client asked for…">${esc(draft.notes)}</textarea></div></fieldset>
         ${(draft.history || []).length ? `<fieldset data-pane="details"><legend>Stage history</legend><ul class="history">${[...draft.history].reverse().map(h => `<li><time>${esc(fmtStamp(h.at))}</time><span class="pill" style="--c:var(${stageOf(h.stage).c})">${esc(stageOf(h.stage).label)}</span></li>`).join("")}</ul></fieldset>` : ""}
@@ -2292,6 +2503,12 @@ ${IMG_HELPER}`;
         draft.pl = pl;
         $("#f-fabric").innerHTML = opt(pl.fabrics, draft.fabric, x => `${fabricLabel(x)} (${plus(x.price)})`);
         drawLines(); toast("Updated to current costs"); return;
+      }
+      if (t.id === "m-invoice") {
+        readTop();
+        if (isNew) { toast("Save the project first, then generate its invoice."); return; }
+        if (buyersOf(draft).length) { toast("Invoices are for client orders. Buyers of your own shirts pay through the form."); return; }
+        openInvoice(draft); return;
       }
       if (t.id === "m-copy-print" || t.id === "m-copy-quote") { readTop(); copyText(orderText(draft, t.id === "m-copy-quote")).then(() => toast("Copied. Paste it in WhatsApp")); }
     });
