@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dakwah Planner</title>
+<meta name="description" content="Plan and track dakwah programmes (talks, hikes, iftars, usrah) and make posters for them.">
+<meta name="theme-color" content="#0e3b2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Anton&display=swap">
+<style>
+:root {
+  --paper: #f5f1e8; --surface: #fffdf8; --sunk: #ece6d9; --ink: #1a2420; --muted: #5f6b64; --line: #ddd5c4;
+  --accent: #0f5a41; --accent-ink: #ffffff; --gold: #a97a1e; --ok: #1d7a4a; --warn: #a3620a; --bad: #b3362b;
+  --shadow: 0 1px 2px rgba(30,30,20,.06), 0 6px 18px rgba(30,30,20,.06);
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #0f1512; --surface: #171f1b; --sunk: #1f2924; --ink: #ebe7dd; --muted: #9aa69f; --line: #2b3631;
+  --accent: #5cc79a; --accent-ink: #0b1410; --gold: #e2b75c; --ok: #5cc79a; --warn: #f0a83a; --bad: #ff7a6b;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3); color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --paper: #0f1512; --surface: #171f1b; --sunk: #1f2924; --ink: #ebe7dd; --muted: #9aa69f; --line: #2b3631;
+    --accent: #5cc79a; --accent-ink: #0b1410; --gold: #e2b75c; --ok: #5cc79a; --warn: #f0a83a; --bad: #ff7a6b;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3); color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-body); padding-bottom: calc(90px + env(safe-area-inset-bottom)); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+.ic { width: 18px; height: 18px; flex-shrink: 0; vertical-align: -4px; }
+[hidden] { display: none !important; }
+
+header.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+.hwrap { max-width: 1040px; margin: 0 auto; padding: 10px 16px 0; }
+.hrow { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; }
+.brand b { white-space: nowrap; font-family: var(--f-display); font-weight: 700; font-size: 21px; letter-spacing: -.01em; line-height: 1; display: block; }
+.brand span { font-size: 12px; color: var(--muted); }
+.spacer { flex: 1; }
+.tabs { display: flex; gap: 4px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { border: 0; background: none; padding: 10px 12px; cursor: pointer; color: var(--muted); font-weight: 600; border-bottom: 2.5px solid transparent; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+@media (max-width: 560px) {
+  .brand b { font-size: 18px; } .brand span { display: none; } .brand img { width: 30px; height: 30px; }
+  #sync-text { white-space: nowrap; font-size: 12px; }
+  .tabs { gap: 0; } .tabs button { flex: 1; justify-content: center; padding: 10px 4px; font-size: 13px; gap: 4px; }
+  .tabs button .ic { width: 16px; height: 16px; }
+  .fab { padding: 12px 16px; }
+}
+@media (max-width: 380px) { .tabs button .ic { display: none; } #sync-text { display: none; } }
+main { max-width: 1040px; margin: 0 auto; padding: 18px 16px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 14px; cursor: pointer; white-space: nowrap; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--ink); }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.danger { color: var(--bad); }
+.btn.danger.armed { background: var(--bad); color: #fff; border-color: var(--bad); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.icon-btn { border: 0; background: transparent; padding: 8px; border-radius: 10px; cursor: pointer; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.icon-btn:hover { background: var(--sunk); color: var(--ink); }
+.sync-btn[data-s="ok"] { color: var(--ok); } .sync-btn[data-s="error"] { color: var(--bad); } .sync-btn[data-s="offline"] { color: var(--warn); }
+
+.fab { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 15; border-radius: 999px; padding: 14px 20px; box-shadow: 0 8px 24px rgba(15,90,65,.35); font-size: 15px; }
+
+h2.sec { font-family: var(--f-display); font-weight: 650; font-size: 20px; margin: 28px 0 12px; display: flex; align-items: baseline; gap: 10px; }
+h2.sec:first-child { margin-top: 4px; }
+h2.sec small { font: 500 13px var(--f-body); color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+.muted { color: var(--muted); }
+.note { color: var(--muted); font-size: 13px; }
+.grid { display: grid; gap: 12px; }
+@media (min-width: 760px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+
+/* hero */
+.hero { position: relative; overflow: hidden; border-radius: 20px; padding: 22px; color: #f6efe0; background: radial-gradient(120% 120% at 100% 0%, #1b6b50 0%, #0e3b2e 55%, #0a2c22 100%); box-shadow: var(--shadow); }
+.hero::after { content: ""; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d9b45a' stroke-opacity='.13' stroke-width='1.2'%3E%3Crect x='20' y='20' width='24' height='24'/%3E%3Crect x='20' y='20' width='24' height='24' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E"); pointer-events: none; }
+.hero > * { position: relative; z-index: 1; }
+.hero .kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #d9b45a; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+.hero h3 { font-family: var(--f-display); font-size: clamp(24px, 5vw, 34px); line-height: 1.1; margin: 8px 0 6px; font-weight: 700; }
+.hero .theme { font-family: var(--f-display); font-style: italic; color: #c9d8cf; margin: 0 0 12px; }
+.hero .facts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: #e9e2d2; }
+.hero .facts span { display: inline-flex; align-items: center; gap: 6px; }
+.hero .count { font-family: var(--f-display); font-size: 15px; background: rgba(217,180,90,.16); border: 1px solid rgba(217,180,90,.5); color: #f0d48d; padding: 4px 10px; border-radius: 999px; }
+.hero .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.hero .btn { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25); color: #fff; }
+.hero .btn.primary { background: #d9b45a; border-color: #d9b45a; color: #1d1405; }
+.bar { height: 6px; background: var(--sunk); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.hero .bar { background: rgba(255,255,255,.15); margin-top: 6px; } .hero .bar > i { background: #d9b45a; }
+
+/* event cards */
+.evlist { display: grid; gap: 10px; }
+.ev { display: grid; grid-template-columns: 58px 1fr auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; text-align: left; width: 100%; box-shadow: var(--shadow); }
+.ev:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.ev.past { opacity: .78; }
+.date-tile { text-align: center; border-radius: 12px; background: var(--sunk); padding: 6px 0; line-height: 1.05; }
+.date-tile b { display: block; font-family: var(--f-display); font-size: 24px; }
+.date-tile span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.date-tile.none b { font-size: 18px; color: var(--muted); }
+.ev h4 { margin: 0 0 3px; font-size: 16px; line-height: 1.25; }
+.ev .meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.ev .meta span { display: inline-flex; gap: 4px; align-items: center; }
+.ev .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--sunk); color: var(--ink); white-space: nowrap; }
+.chip .ic { width: 14px; height: 14px; vertical-align: -2px; }
+.st-idea { background: color-mix(in srgb, #8a8f99 18%, var(--surface)); color: var(--muted); }
+.st-planning { background: color-mix(in srgb, var(--warn) 18%, var(--surface)); color: var(--warn); }
+.st-confirmed { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--accent); }
+.st-done { background: color-mix(in srgb, var(--gold) 18%, var(--surface)); color: var(--gold); }
+.st-cancelled { background: color-mix(in srgb, var(--bad) 14%, var(--surface)); color: var(--bad); text-decoration: line-through; }
+.mini-prog { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.mini-prog .bar { width: 54px; height: 5px; }
+@media (max-width: 520px) { .ev { grid-template-columns: 50px 1fr; } .ev .side { grid-column: 2; flex-direction: row; align-items: center; justify-content: flex-start; } }
+
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tasks li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 4px; border-bottom: 1px dashed var(--line); }
+.tasks li:last-child { border-bottom: 0; }
+.tasks label { display: flex; gap: 10px; flex: 1; cursor: pointer; align-items: flex-start; }
+.tasks input[type=checkbox] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+.tasks .done { text-decoration: line-through; color: var(--muted); }
+.tasks small { display: block; color: var(--muted); font-size: 12px; }
+
+.quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.empty { text-align: center; padding: 36px 16px; }
+.empty h3 { font-family: var(--f-display); font-size: 24px; margin: 0 0 6px; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.toolbar input[type=search], .toolbar select { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 12px; min-width: 0; }
+.toolbar input[type=search] { flex: 1 1 200px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.chips button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 11px; cursor: pointer; font-size: 13px; font-weight: 600; display: inline-flex; gap: 5px; align-items: center; color: var(--muted); }
+.chips button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.chips .ic { width: 15px; height: 15px; }
+
+/* sheet */
+.scrim { position: fixed; inset: 0; z-index: 50; background: rgba(10,16,13,.5); display: flex; align-items: flex-end; justify-content: center; }
+@media (min-width: 720px) { .scrim { align-items: center; padding: 24px; } }
+.sheet { background: var(--surface); width: 100%; max-width: 720px; max-height: 94vh; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+@media (min-width: 720px) { .sheet { border-radius: 20px; max-height: 90vh; } }
+.sheet-head { display: flex; align-items: flex-start; gap: 10px; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { margin: 2px 0 0; font-family: var(--f-display); font-size: 22px; line-height: 1.15; }
+.sheet-head .kick { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.x { margin-left: auto; border: 0; background: var(--sunk); width: 34px; height: 34px; border-radius: 99px; cursor: pointer; font-size: 20px; line-height: 1; flex-shrink: 0; }
+.sheet-body { padding: 16px 18px; overflow-y: auto; }
+.sheet-foot { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+fieldset { border: 0; margin: 0 0 18px; padding: 0; }
+legend { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 800; margin-bottom: 8px; padding: 0; }
+.fgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; grid-column: span 6; min-width: 0; }
+.field.h { grid-column: span 3; } .field.t { grid-column: span 2; }
+@media (max-width: 520px) { .field.h, .field.t { grid-column: span 6; } .field.t.keep { grid-column: span 3; } }
+.field label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field input, .field select, .field textarea { border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 9px 11px; width: 100%; min-width: 0; }
+.field textarea { min-height: 76px; resize: vertical; }
+.field .err { color: var(--bad); font-size: 13px; }
+.typepick { display: flex; flex-wrap: wrap; gap: 6px; }
+.typepick button { border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 7px 10px; cursor: pointer; font-size: 13px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+.typepick button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+.rowedit { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.rowedit input { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 7px 9px; min-width: 0; }
+.rowedit input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+.rowedit .grow { flex: 1; }
+.rowedit .amt { width: 110px; text-align: right; }
+.rowedit .rm { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; padding: 4px 8px; }
+.total { display: flex; justify-content: space-between; font-weight: 700; padding: 6px 2px; border-top: 1px solid var(--line); margin-top: 6px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+.steps { padding-left: 20px; } .steps li { margin-bottom: 6px; }
+
+/* poster studio */
+.studio { display: grid; gap: 18px; }
+@media (min-width: 900px) { .studio { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } .studio .preview { position: sticky; top: 120px; } }
+.preview { background: var(--sunk); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.preview canvas { max-width: 100%; max-height: 72vh; width: auto; height: auto; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.25); background: #ddd; }
+.preview .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opts { display: grid; gap: 16px; }
+.opt h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 800; }
+.tpls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tpls button { border: 2px solid var(--line); border-radius: 12px; padding: 4px; background: var(--surface); cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); }
+.tpls button canvas { width: 100%; aspect-ratio: 4/5; display: block; border-radius: 7px; margin-bottom: 4px; background: var(--sunk); }
+.tpls button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatches button { width: 40px; height: 40px; border-radius: 99px; border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: pointer; position: relative; overflow: hidden; padding: 0; }
+.swatches button i { position: absolute; right: 0; bottom: 0; width: 50%; height: 50%; }
+.swatches button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.caption { white-space: pre-wrap; font-size: 13px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; max-height: 220px; overflow: auto; }
+
+/* report */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); }
+.stat b { display: block; font-family: var(--f-display); font-size: 30px; line-height: 1.1; }
+.stat span { font-size: 13px; color: var(--muted); }
+.hbars { display: grid; gap: 8px; }
+.hbar { display: grid; grid-template-columns: 150px 1fr 40px; gap: 10px; align-items: center; font-size: 14px; }
+.hbar .bar { height: 12px; }
+.hbar b { text-align: right; font-variant-numeric: tabular-nums; }
+.cols { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; height: 140px; padding-top: 10px; }
+.cols div { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; font-size: 11px; color: var(--muted); }
+.cols i { display: block; width: 100%; max-width: 30px; background: var(--accent); border-radius: 5px 5px 2px 2px; min-height: 2px; }
+.cols em { font-style: normal; font-weight: 700; color: var(--ink); font-size: 12px; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th, .tbl td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.tbl td.n, .tbl th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.tblwrap { overflow-x: auto; }
+
+.toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; z-index: 80; font-size: 14px; box-shadow: var(--shadow); max-width: 90vw; }
+.banner { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--sunk); font-size: 14px; }
+.banner[data-tone="warn"] { border-color: var(--warn); }
+.logo-prev { width: 64px; height: 64px; border-radius: 12px; border: 1px solid var(--line); object-fit: contain; background: var(--paper); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="hwrap">
+    <div class="hrow">
+      <div class="brand"><img src="icon.svg" alt=""><div><b>Dakwah Planner</b><span id="org-line">Programmes &amp; posters</span></div></div>
+      <div class="spacer"></div>
+      <button class="icon-btn sync-btn" id="sync-btn" type="button" data-s="off"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg><span id="sync-text">Connect sync</span></button>
+      <button class="icon-btn" id="settings-btn" type="button" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+  </div>
+</header>
+<main>
+  <div id="banner" class="banner" hidden></div>
+  <div id="view"></div>
+</main>
+<button class="btn primary fab" id="fab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New programme</button>
+<div id="modal-root"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const nowIso = () => new Date().toISOString();
+const pad2 = n => String(n).padStart(2, "0");
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const toDate = s => new Date(s + "T00:00:00");
+
+/* ---------- icons (24px stroke paths, shared by the UI and the posters) ---------- */
+const ICONS = {
+  cal: "M7 2.5v3M17 2.5v3M3.5 9h17M5.5 4.5h13a2 2 0 0 1 2 2v12.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z",
+  clock: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7.5V12l3 2",
+  pin: "M12 21.5s-6.5-6.3-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11.5-6.5 11.5zM12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z",
+  mic: "M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6",
+  mountain: "M2.5 20 9 9l4 6.5 2.5-3.5 6 8zM7.2 12.1l1.8 1.4 1.6-1.5",
+  moon: "M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z",
+  book: "M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20",
+  star: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6-4.5-4.2 6.1-.7z",
+  heart: "M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z",
+  ball: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7.5l3.8 2.8-1.5 4.5H9.7l-1.5-4.5zM12 3v4.5M15.8 10.3l4.6-1.5M14.3 14.8l2.8 4M9.7 14.8l-2.8 4M8.2 10.3 3.6 8.8",
+  user: "M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM4.5 20.5a7.5 7.5 0 0 1 15 0",
+  people: "M9 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6",
+  phone: "M5 3.5h3.5l1.8 4.6-2.3 1.5a11 11 0 0 0 6.4 6.4l1.5-2.3 4.6 1.8V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  home: "M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5",
+  list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
+  image: "M4 4.5h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM3 16l5-5 4 4 3-3 6 6M15.5 8a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z",
+  chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  check: "M4 12.5 9 17.5 20 6.5",
+  download: "M12 3.5v12M7 11l5 5 5-5M4 20.5h16",
+  share: "M12 3.5v12M7.5 8 12 3.5 16.5 8M5 12.5v7h14v-7",
+  copy: "M8 8h11v12H8zM5 16V4h11",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
+  ticket: "M4 6.5h16v3.5a2 2 0 0 0 0 4v3.5H4V14a2 2 0 0 0 0-4zM14.5 6.5v11",
+};
+const icon = (name, cls = "ic") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.cal}"/></svg>`;
+
+/* ---------- programme types ---------- */
+const TYPES = {
+  talk:    { label: "Talk / Kuliah", poster: "Public Talk", short: "TALK", icon: "mic", palette: "emerald", speakerLabel: "Speaker",
+             tasks: ["Confirm the speaker and topic", "Book the venue", "Poster ready", "Announce on WhatsApp / IG", "PA system and mic", "Refreshments", "Token / gift for the speaker", "Prepare the emcee script"] },
+  hiking:  { label: "Hiking", poster: "Hiking Trip", short: "HIKE", icon: "mountain", palette: "forest", speakerLabel: "Led by",
+             tasks: ["Choose the trail and check the route", "Check the weather", "Arrange transport", "Collect names and emergency contacts", "First aid kit", "Safety briefing", "Water and snacks", "Tazkirah spot on the trail"] },
+  iftar:   { label: "Iftar", poster: "Iftar Jama'ie", short: "IFTAR", icon: "moon", palette: "night", speakerLabel: "Tazkirah by",
+             tasks: ["Book the venue", "Confirm headcount (pax)", "Order food", "Dates (kurma) and water", "Prayer space for Maghrib", "Tazkirah speaker", "Clean-up team"] },
+  usrah:   { label: "Usrah / Halaqah", poster: "Usrah", short: "USRAH", icon: "book", palette: "sand", speakerLabel: "Naqib / Naqibah",
+             tasks: ["Choose the topic or text", "Remind the members", "Prepare notes", "Light refreshments"] },
+  qiyam:   { label: "Qiyamullail", poster: "Qiyamullail", short: "QIYAM", icon: "star", palette: "night", speakerLabel: "With",
+             tasks: ["Book the masjid / surau", "Imam for the solat", "Tazkirah speaker", "Sahur food", "Wake-up reminder"] },
+  charity: { label: "Charity / Outreach", poster: "Community Outreach", short: "CHARITY", icon: "heart", palette: "maroon", speakerLabel: "With",
+             tasks: ["Set the target and beneficiaries", "Collect donations", "Buy and pack items", "Volunteer list", "Transport", "Photos and report"] },
+  sports:  { label: "Sports / Futsal", poster: "Sports Day", short: "SPORTS", icon: "ball", palette: "sea", speakerLabel: "With",
+             tasks: ["Book the court or field", "Team list", "Drinks", "First aid kit", "Short tazkirah after the game"] },
+  other:   { label: "Other", poster: "Programme", short: "EVENT", icon: "cal", palette: "emerald", speakerLabel: "With",
+             tasks: ["Book the venue", "Poster ready", "Announce the programme"] },
+};
+const TYPE_KEYS = Object.keys(TYPES);
+const STATUS = { idea: "Idea", planning: "Planning", confirmed: "Confirmed", done: "Done", cancelled: "Cancelled" };
+const typeOf = ev => TYPES[ev.type] || TYPES.other;
+const typeLabel = ev => ev.type === "other" && ev.typeLabel ? ev.typeLabel : typeOf(ev).label;
+
+/* ---------- formatting ---------- */
+const fmtTime = t => { if (!t) return ""; const [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; return `${h % 12 || 12}:${pad2(m)} ${ap}`; };
+const timeRange = ev => ev.start && ev.end ? `${fmtTime(ev.start)} – ${fmtTime(ev.end)}` : fmtTime(ev.start);
+const fmtDateLong = s => s ? toDate(s).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
+const fmtDateShort = s => s ? toDate(s).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "No date yet";
+function hijri(s) {
+  if (!s) return "";
+  try {
+    const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).formatToParts(toDate(s));
+    const g = k => (parts.find(p => p.type === k) || {}).value || "";
+    return `${g("day")} ${g("month")} ${g("year").replace(/\D/g, "")}H`;
+  } catch (_) { return ""; }
+}
+function daysUntil(s) { return Math.round((toDate(s) - toDate(todayStr())) / 86400000); }
+function countdown(s) {
+  if (!s) return "";
+  const d = daysUntil(s);
+  if (d === 0) return "Today"; if (d === 1) return "Tomorrow"; if (d === -1) return "Yesterday";
+  if (d > 1) return d < 14 ? `In ${d} days` : d < 60 ? `In ${Math.round(d / 7)} weeks` : `In ${Math.round(d / 30)} months`;
+  return `${-d} days ago`;
+}
+const money = n => `${state.settings.currency || "RM"}${(Math.round(n * 100) / 100).toLocaleString("en-MY", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+const spend = ev => (ev.budget || []).reduce((a, b) => a + (parseFloat(b.amount) || 0), 0);
+const taskProg = ev => { const t = ev.tasks || []; return { done: t.filter(x => x.done).length, all: t.length }; };
+const isPast = ev => ev.date && ev.date < todayStr();
+const shortUrl = u => String(u || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+/* ---------- state ---------- */
+const KEY = "dakwah-data-v1";
+const state = {
+  events: [], deleted: {}, settings: { org: "", logo: "", currency: "RM", theme: "auto" }, settingsAt: "",
+  tab: "home", filter: { q: "", type: "", when: "upcoming" }, posterId: "", reportYear: new Date().getFullYear(),
+};
+function persistLocal() {
+  try { localStorage.setItem(KEY, JSON.stringify({ events: state.events, deleted: state.deleted, settings: state.settings, settingsAt: state.settingsAt })); }
+  catch (_) { banner("Couldn't save on this device. Storage may be full or blocked (Private Browsing).", "warn"); }
+}
+function persist() { persistLocal(); scheduleSync(); }
+function touchSettings() { state.settingsAt = nowIso(); persist(); }
+
+function newEvent(type = "talk") {
+  const T = TYPES[type] || TYPES.other;
+  return { id: uid(), type, typeLabel: "", title: "", theme: "", status: "planning", date: "", start: "", end: "", timeNote: "",
+    venue: "", address: "", mapUrl: "", speaker: "", pic: "", audience: "", fee: "", capacity: "", regUrl: "", contact: "",
+    notes: "", tasks: T.tasks.map(text => ({ id: uid(), text, done: false })), budget: [], attendance: "", reflection: "",
+    poster: null, createdAt: nowIso(), updatedAt: nowIso() };
+}
+function migrate(ev) {
+  const base = newEvent(ev.type || "other");
+  return { ...base, ...ev, tasks: Array.isArray(ev.tasks) ? ev.tasks : [], budget: Array.isArray(ev.budget) ? ev.budget : [] };
+}
+function sorted(list, dir = 1) {
+  return [...list].sort((a, b) => {
+    if (!a.date && !b.date) return String(b.updatedAt).localeCompare(String(a.updatedAt));
+    if (!a.date) return 1; if (!b.date) return -1;
+    return dir * ((a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
+  });
+}
+const upcoming = () => sorted(state.events.filter(e => e.date && e.date >= todayStr() && e.status !== "cancelled"));
+const undated = () => state.events.filter(e => !e.date && e.status !== "cancelled");
+
+/* ---------- ui helpers ---------- */
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 2400); }
+function banner(text, tone) { const b = $("#banner"); if (!text) { b.hidden = true; return; } b.dataset.tone = tone || ""; b.textContent = text; b.hidden = false; }
+async function copyText(text, msg = "Copied") {
+  try { await navigator.clipboard.writeText(text); toast(msg); }
+  catch (_) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast(msg); } catch (e) { toast("Couldn't copy"); } ta.remove(); }
+}
+function applyTheme() { document.documentElement.dataset.theme = state.settings.theme || "auto"; }
+
+/* ---------- render ---------- */
+const TABS = [["home", "home", "Overview"], ["events", "list", "Programmes"], ["poster", "image", "Posters"], ["report", "chart", "Report"]];
+function render() {
+  applyTheme();
+  $("#org-line").textContent = state.settings.org || "Programmes & posters";
+  $("#tabs").innerHTML = TABS.map(([k, ic, l]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${state.tab === k}">${icon(ic)}${l}</button>`).join("");
+  $("#fab").hidden = state.tab === "poster";
+  const v = $("#view");
+  if (state.tab === "home") v.innerHTML = viewHome();
+  else if (state.tab === "events") v.innerHTML = viewEvents();
+  else if (state.tab === "poster") { v.innerHTML = viewPoster(); mountStudio(); }
+  else v.innerHTML = viewReport();
+}
+function setTab(t) { state.tab = t; try { localStorage.setItem("dakwah-tab", t); } catch (_) {} render(); window.scrollTo(0, 0); }
+
+function evCard(ev) {
+  const T = typeOf(ev), p = taskProg(ev), d = ev.date ? toDate(ev.date) : null;
+  const tile = d ? `<div class="date-tile"><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-GB", { month: "short" })} ${String(d.getFullYear()).slice(2)}</span></div>` : `<div class="date-tile none"><b>?</b><span>no date</span></div>`;
+  return `<button type="button" class="ev ${isPast(ev) ? "past" : ""}" data-open="${esc(ev.id)}">
+    ${tile}
+    <div style="min-width:0"><h4>${esc(ev.title || "Untitled programme")}</h4>
+      <div class="meta"><span>${icon(T.icon)}${esc(typeLabel(ev))}</span>${ev.start ? `<span>${icon("clock")}${esc(timeRange(ev))}</span>` : ""}${ev.venue ? `<span>${icon("pin")}${esc(ev.venue)}</span>` : ""}${ev.speaker ? `<span>${icon("user")}${esc(ev.speaker)}</span>` : ""}</div></div>
+    <div class="side"><span class="chip st-${esc(ev.status)}">${esc(STATUS[ev.status] || ev.status)}</span>
+      ${p.all ? `<span class="mini-prog"><span class="bar"><i style="width:${Math.round(p.done / p.all * 100)}%"></i></span>${p.done}/${p.all}</span>` : ""}
+      ${ev.date && !isPast(ev) ? `<span class="note">${esc(countdown(ev.date))}</span>` : ""}</div>
+  </button>`;
+}
+
+function viewHome() {
+  const up = upcoming(), next = up[0];
+  if (!state.events.length) {
+    return `<div class="card empty"><h3>Assalamualaikum!</h3><p class="muted">Plan your first programme. Each type comes with a ready checklist and its own poster style.</p>
+      <div class="quick" style="justify-content:center;margin-top:16px">${TYPE_KEYS.map(k => `<button class="btn" type="button" data-new="${k}">${icon(TYPES[k].icon)}${esc(TYPES[k].label)}</button>`).join("")}</div></div>`;
+  }
+  let h = "";
+  if (next) {
+    const T = typeOf(next), p = taskProg(next);
+    h += `<section class="hero">
+      <div class="kicker">${icon(T.icon)}Next up · ${esc(typeLabel(next))}</div>
+      <h3>${esc(next.title || "Untitled programme")}</h3>${next.theme ? `<p class="theme">${esc(next.theme)}</p>` : ""}
+      <div class="facts"><span class="count">${esc(countdown(next.date))}</span><span>${icon("cal")}${esc(fmtDateShort(next.date))}</span>${next.start ? `<span>${icon("clock")}${esc(timeRange(next))}</span>` : ""}${next.venue ? `<span>${icon("pin")}${esc(next.venue)}</span>` : ""}${next.speaker ? `<span>${icon("user")}${esc(next.speaker)}</span>` : ""}</div>
+      ${p.all ? `<div style="margin-top:14px;font-size:13px;color:#e9e2d2">Checklist ${p.done} of ${p.all}<div class="bar"><i style="width:${Math.round(p.done / p.all * 100)}%"></i></div></div>` : ""}
+      <div class="acts"><button class="btn primary" type="button" data-poster="${esc(next.id)}">${icon("image")}Make poster</button><button class="btn" type="button" data-open="${esc(next.id)}">${icon("edit")}Open</button><button class="btn" type="button" data-caption="${esc(next.id)}">${icon("copy")}Copy announcement</button></div>
+    </section>`;
+  }
+  // to-dos from programmes in the next 45 days
+  const todo = [];
+  up.filter(e => daysUntil(e.date) <= 45).forEach(e => (e.tasks || []).forEach(t => { if (!t.done) todo.push({ e, t }); }));
+  const left = h ? "" : "";
+  h += `<div class="grid two" style="margin-top:6px">`;
+  h += `<div><h2 class="sec">To do <small>${todo.length ? todo.length + " open" : "all clear"}</small></h2><div class="card">${todo.length ? `<ul class="tasks">${todo.slice(0, 10).map(({ e, t }) => `<li><label><input type="checkbox" data-tick="${esc(e.id)}|${esc(t.id)}"><span>${esc(t.text)}<small>${esc(e.title || "Untitled")} · ${esc(countdown(e.date))}</small></span></label></li>`).join("")}</ul>${todo.length > 10 ? `<p class="note">and ${todo.length - 10} more in the programmes below.</p>` : ""}` : `<p class="muted" style="margin:0">Nothing left on the checklists for the coming weeks. Alhamdulillah.</p>`}</div></div>`;
+  const recent = sorted(state.events.filter(e => isPast(e) && daysUntil(e.date) >= -30 && e.status !== "cancelled" && e.status !== "done"), -1);
+  h += `<div><h2 class="sec">How did it go? <small>record attendance</small></h2>${recent.length ? `<div class="evlist">${recent.slice(0, 4).map(e => `<div class="card" style="display:flex;gap:10px;align-items:center;padding:12px 14px"><div style="flex:1;min-width:0"><b>${esc(e.title || "Untitled")}</b><div class="note">${esc(fmtDateShort(e.date))} · ${esc(countdown(e.date))}</div></div><button class="btn small primary" type="button" data-open="${esc(e.id)}" data-focus="after">Record</button></div>`).join("")}</div>` : `<div class="card"><p class="muted" style="margin:0">Programmes from the last 30 days that aren't marked Done show up here, so you can note attendance and lessons learnt.</p></div>`}</div>`;
+  h += `</div>`;
+  const rest = up.slice(next ? 1 : 0);
+  h += `<h2 class="sec">Coming up <small>${up.length} programme${up.length === 1 ? "" : "s"}</small></h2>`;
+  h += rest.length ? `<div class="evlist">${rest.map(evCard).join("")}</div>` : `<p class="muted">Nothing else scheduled yet.</p>`;
+  const und = undated();
+  if (und.length) h += `<h2 class="sec">Ideas <small>no date yet</small></h2><div class="evlist">${und.map(evCard).join("")}</div>`;
+  h += `<h2 class="sec">Quick start</h2><div class="quick">${TYPE_KEYS.map(k => `<button class="btn small" type="button" data-new="${k}">${icon(TYPES[k].icon)}${esc(TYPES[k].label)}</button>`).join("")}</div>`;
+  return h;
+}
+
+function viewEvents() {
+  const f = state.filter, q = f.q.trim().toLowerCase(), t = todayStr();
+  let list = state.events.filter(e => {
+    if (f.type && e.type !== f.type) return false;
+    if (f.when === "upcoming" && !(!e.date || e.date >= t)) return false;
+    if (f.when === "past" && !(e.date && e.date < t)) return false;
+    if (q && ![e.title, e.theme, e.venue, e.speaker, e.notes, typeLabel(e)].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  list = sorted(list, f.when === "past" ? -1 : 1);
+  const counts = {}; state.events.forEach(e => counts[e.type] = (counts[e.type] || 0) + 1);
+  return `<div class="toolbar"><input type="search" id="q" placeholder="Search title, speaker, venue…" value="${esc(f.q)}" aria-label="Search">
+    <div class="seg" role="group" aria-label="When">${[["upcoming", "Upcoming"], ["past", "Past"], ["all", "All"]].map(([k, l]) => `<button type="button" data-when="${k}" aria-pressed="${f.when === k}">${l}</button>`).join("")}</div></div>
+    <div class="chips"><button type="button" data-ftype="" aria-pressed="${!f.type}">All types</button>${TYPE_KEYS.filter(k => counts[k]).map(k => `<button type="button" data-ftype="${k}" aria-pressed="${f.type === k}">${icon(TYPES[k].icon)}${esc(TYPES[k].label)} <span class="muted">${counts[k]}</span></button>`).join("")}</div>
+    ${list.length ? `<div class="evlist">${list.map(evCard).join("")}</div>` : `<div class="card empty"><p class="muted" style="margin:0">No programmes match.</p></div>`}`;
+}
+
+/* ---------- report ---------- */
+function viewReport() {
+  const years = [...new Set(state.events.filter(e => e.date).map(e => +e.date.slice(0, 4)))].sort((a, b) => b - a);
+  if (!years.includes(state.reportYear)) years.unshift(state.reportYear);
+  const y = String(state.reportYear), t = todayStr();
+  const inYear = state.events.filter(e => e.date && e.date.startsWith(y) && e.status !== "cancelled");
+  const held = inYear.filter(e => e.date < t || e.status === "done");
+  const planned = inYear.filter(e => !(e.date < t || e.status === "done"));
+  const att = held.reduce((a, e) => a + (parseInt(e.attendance) || 0), 0);
+  const withAtt = held.filter(e => parseInt(e.attendance) > 0).length;
+  const sp = held.reduce((a, e) => a + spend(e), 0);
+  const byType = {}; held.forEach(e => byType[e.type] = (byType[e.type] || 0) + 1);
+  const maxT = Math.max(1, ...Object.values(byType));
+  const months = Array(12).fill(0); held.forEach(e => months[+e.date.slice(5, 7) - 1]++);
+  const maxM = Math.max(1, ...months);
+  const rows = sorted(held, -1);
+  return `<div class="toolbar"><label class="muted" for="ry">Year</label><select id="ry">${years.map(v => `<option ${v === state.reportYear ? "selected" : ""}>${v}</option>`).join("")}</select><div class="spacer"></div><button class="btn small" type="button" id="csv">${icon("download")}Export CSV</button></div>
+  <div class="stats">
+    <div class="stat"><b>${held.length}</b><span>programmes held</span></div>
+    <div class="stat"><b>${planned.length}</b><span>still planned this year</span></div>
+    <div class="stat"><b>${att.toLocaleString()}</b><span>people reached${withAtt ? ` · avg ${Math.round(att / withAtt)}` : ""}</span></div>
+    <div class="stat"><b>${money(sp)}</b><span>spent (from budgets)</span></div>
+  </div>
+  <div class="grid two" style="margin-top:12px">
+    <div class="card"><h2 class="sec" style="margin-top:0">By type</h2>${held.length ? `<div class="hbars">${TYPE_KEYS.filter(k => byType[k]).sort((a, b) => byType[b] - byType[a]).map(k => `<div class="hbar"><span>${esc(TYPES[k].label)}</span><span class="bar"><i style="width:${byType[k] / maxT * 100}%"></i></span><b>${byType[k]}</b></div>`).join("")}</div>` : `<p class="muted">No programmes held in ${y} yet.</p>`}</div>
+    <div class="card"><h2 class="sec" style="margin-top:0">By month</h2><div class="cols">${months.map((n, i) => `<div>${n ? `<em>${n}</em>` : ""}<i style="height:${n / maxM * 100}%"></i>${"JFMAMJJASOND"[i]}</div>`).join("")}</div></div>
+  </div>
+  <h2 class="sec">Programmes held in ${y}</h2>
+  ${rows.length ? `<div class="card tblwrap"><table class="tbl"><thead><tr><th>Date</th><th>Programme</th><th>Type</th><th class="n">People</th><th class="n">Spent</th></tr></thead><tbody>${rows.map(e => `<tr data-open="${esc(e.id)}" style="cursor:pointer"><td>${esc(fmtDateShort(e.date))}</td><td><b>${esc(e.title || "Untitled")}</b>${e.reflection ? `<div class="note">${esc(e.reflection.slice(0, 120))}${e.reflection.length > 120 ? "…" : ""}</div>` : ""}</td><td>${esc(typeLabel(e))}</td><td class="n">${esc(e.attendance || "—")}</td><td class="n">${spend(e) ? esc(money(spend(e))) : "—"}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Nothing yet.</p>`}`;
+}
+function exportCSV() {
+  const cols = ["date", "start", "end", "type", "title", "theme", "status", "venue", "speaker", "pic", "audience", "fee", "attendance", "spent", "reflection"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [cols.join(",")].concat(sorted(state.events).map(e => cols.map(c => q(c === "type" ? typeLabel(e) : c === "spent" ? spend(e) : e[c])).join(",")));
+  download(new Blob([lines.join("\n")], { type: "text/csv" }), `dakwah-programmes-${todayStr()}.csv`);
+}
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+
+/* ---------- announcement text / calendar ---------- */
+function caption(ev) {
+  const T = typeOf(ev), L = [];
+  const emo = { talk: "🎤", hiking: "⛰️", iftar: "🌙", usrah: "📖", qiyam: "✨", charity: "🤝", sports: "⚽", other: "📌" }[ev.type] || "📌";
+  L.push(`${emo} *${(ev.title || "Untitled programme").toUpperCase()}*`);
+  if (ev.theme) L.push(`_${ev.theme}_`);
+  L.push("");
+  if (ev.speaker) L.push(`🎙️ ${T.speakerLabel}: ${ev.speaker}`);
+  if (ev.date) L.push(`📅 ${fmtDateLong(ev.date)}${ev.type === "iftar" || ev.type === "qiyam" ? ` (${hijri(ev.date)})` : ""}`);
+  if (ev.start) L.push(`🕖 ${timeRange(ev)}${ev.timeNote ? ` (${ev.timeNote})` : ""}`); else if (ev.timeNote) L.push(`🕖 ${ev.timeNote}`);
+  if (ev.venue) L.push(`📍 ${ev.venue}${ev.address ? `, ${ev.address}` : ""}`);
+  if (ev.mapUrl) L.push(`🗺️ ${ev.mapUrl}`);
+  if (ev.audience) L.push(`👥 Open to: ${ev.audience}`);
+  L.push(`🎟️ ${ev.fee ? ev.fee : "Free entry"}`);
+  if (ev.regUrl) L.push(`📝 Register: ${ev.regUrl}`);
+  if (ev.contact) L.push(`📞 ${ev.contact}`);
+  L.push("", "Jom datang and bring a friend! 🤲");
+  if (state.settings.org) L.push(`— ${state.settings.org}`);
+  return L.join("\n");
+}
+const icsDate = (d, t) => d.replace(/-/g, "") + (t ? "T" + t.replace(":", "") + "00" : "");
+function addHours(d, t, h) { const x = new Date(`${d}T${t}:00`); x.setHours(x.getHours() + h); return { d: `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`, t: `${pad2(x.getHours())}:${pad2(x.getMinutes())}` }; }
+function calRange(ev) {
+  if (!ev.start) { const n = new Date(toDate(ev.date)); n.setDate(n.getDate() + 1); return [icsDate(ev.date), icsDate(`${n.getFullYear()}-${pad2(n.getMonth() + 1)}-${pad2(n.getDate())}`)]; }
+  const end = ev.end ? { d: ev.end < ev.start ? addHours(ev.date, ev.end, 24).d : ev.date, t: ev.end } : addHours(ev.date, ev.start, 2);
+  return [icsDate(ev.date, ev.start), icsDate(end.d, end.t)];
+}
+function googleCal(ev) {
+  const [a, b] = calRange(ev);
+  const u = new URL("https://calendar.google.com/calendar/render");
+  u.searchParams.set("action", "TEMPLATE"); u.searchParams.set("text", ev.title || "Programme"); u.searchParams.set("dates", `${a}/${b}`);
+  u.searchParams.set("details", caption(ev).replace(/\*/g, "")); u.searchParams.set("location", [ev.venue, ev.address].filter(Boolean).join(", "));
+  return u.toString();
+}
+function icsFile(ev) {
+  const [a, b] = calRange(ev), allDay = !ev.start;
+  const e = s => String(s || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/[,;]/g, m => "\\" + m);
+  const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Dakwah Planner//EN", "BEGIN:VEVENT", `UID:${ev.id}@dakwah-planner`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
+    allDay ? `DTSTART;VALUE=DATE:${a}` : `DTSTART:${a}`, allDay ? `DTEND;VALUE=DATE:${b}` : `DTEND:${b}`, `SUMMARY:${e(ev.title)}`, `LOCATION:${e([ev.venue, ev.address].filter(Boolean).join(", "))}`,
+    `DESCRIPTION:${e(caption(ev).replace(/\*/g, ""))}`, "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Reminder", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  download(new Blob([body], { type: "text/calendar" }), `${slug(ev.title || "programme")}.ics`);
+}
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "programme";
+
+/* ---------- programme editor ---------- */
+let draft = null, draftIsNew = false;
+function openEditor(ev, focus) {
+  draftIsNew = !state.events.some(e => e.id === ev.id);
+  draft = JSON.parse(JSON.stringify(ev));
+  const root = $("#modal-root"), lastFocus = document.activeElement;
+  root.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="e-title">
+    <div class="sheet-head"><div><div class="kick">${draftIsNew ? "New programme" : "Programme"}</div><h2 id="e-title">${esc(draft.title || "Untitled programme")}</h2></div><button class="x" type="button" id="e-close" aria-label="Close">×</button></div>
+    <div class="sheet-body" id="e-body"></div>
+    <div class="sheet-foot"><button class="btn primary" type="button" id="e-save">${icon("check")}Save</button>
+      ${draftIsNew ? "" : `<button class="btn" type="button" id="e-poster">${icon("image")}Poster</button><button class="btn" type="button" id="e-copy">${icon("copy")}Announcement</button><button class="btn" type="button" id="e-dup">Duplicate</button>`}
+      <div class="spacer"></div>${draftIsNew ? "" : `<button class="btn danger" type="button" id="e-del">Delete</button>`}</div>
+  </div></div>`;
+  const close = () => { root.innerHTML = ""; draft = null; document.removeEventListener("keydown", onKey); if (lastFocus && lastFocus.focus) lastFocus.focus(); };
+  const onKey = e => { if (e.key === "Escape") close(); if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save(); };
+  document.addEventListener("keydown", onKey);
+  $("#e-close").onclick = close;
+  $("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") close(); });
+  const save = (after) => {
+    if (!draft.title.trim()) { const el = $("#f-title"); el.focus(); $("#title-err").hidden = false; return false; }
+    draft.updatedAt = nowIso();
+    const i = state.events.findIndex(e => e.id === draft.id);
+    if (i >= 0) state.events[i] = draft; else state.events.push(draft);
+    const saved = draft; persist(); close(); render(); toast(draftIsNew ? "Programme added" : "Saved");
+    if (after) after(saved);
+    return true;
+  };
+  $("#e-save").onclick = () => save();
+  if (!draftIsNew) {
+    $("#e-poster").onclick = () => save(ev => { state.posterId = ev.id; setTab("poster"); });
+    $("#e-copy").onclick = () => copyText(caption(draft), "Announcement copied. Paste it in WhatsApp.");
+    $("#e-dup").onclick = () => { const c = JSON.parse(JSON.stringify(draft)); Object.assign(c, { id: uid(), title: c.title + " (copy)", date: "", status: "planning", attendance: "", reflection: "", createdAt: nowIso(), updatedAt: nowIso() }); c.tasks.forEach(t => { t.id = uid(); t.done = false; }); close(); openEditor(c); };
+    const del = $("#e-del");
+    del.onclick = () => {
+      if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = "Tap again to delete"; return; }
+      state.events = state.events.filter(e => e.id !== draft.id); state.deleted[draft.id] = nowIso();
+      photoDB.del(draft.id); persist(); close(); render(); toast("Deleted");
+    };
+  }
+  fillEditor();
+  setTimeout(() => {
+    if (focus === "after") { const s = $("#sec-after"); s && s.scrollIntoView({ block: "start" }); const a = $("#f-attendance"); a && a.focus({ preventScroll: true }); }
+    else if (draftIsNew) $("#f-title").focus();
+  }, 30);
+}
+function field(f, label, cls = "", type = "text", extra = "") {
+  return `<div class="field ${cls}"><label for="f-${f}">${label}</label><input id="f-${f}" data-f="${f}" type="${type}" value="${esc(draft[f])}" ${extra}></div>`;
+}
+function fillEditor() {
+  const d = draft, T = typeOf(d), body = $("#e-body"), sum = spend(d);
+  body.innerHTML = `
+  <fieldset><legend>What</legend>
+    <div class="typepick" role="group" aria-label="Type">${TYPE_KEYS.map(k => `<button type="button" data-type="${k}" aria-pressed="${d.type === k}">${icon(TYPES[k].icon)}${esc(TYPES[k].label)}</button>`).join("")}</div>
+    <div class="fgrid" style="margin-top:10px">
+      ${d.type === "other" ? field("typeLabel", "What kind of programme?", "", "text", 'placeholder="e.g. Seminar, Camp, Mukhayyam"') : ""}
+      <div class="field"><label for="f-title">Title</label><input id="f-title" data-f="title" value="${esc(d.title)}" placeholder="${esc({ talk: "e.g. Finding Peace in Solat", hiking: "e.g. Bukit Broga Sunrise Hike", iftar: "e.g. Iftar Jama'ie Ramadan 1448", usrah: "e.g. Usrah Mingguan", qiyam: "e.g. Malam Qiyam Ramadan" }[d.type] || "Programme name")}"><span class="err" id="title-err" hidden>Give it a title.</span></div>
+      ${field("theme", "Theme / topic / tagline", "", "text", 'placeholder="Shown under the title on the poster"')}
+      <div class="field h"><label for="f-status">Status</label><select id="f-status" data-f="status">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      ${field("audience", "Who is it for?", "h", "text", 'placeholder="e.g. Students, Muslimah, Open to all"')}
+    </div></fieldset>
+  <fieldset><legend>When</legend><div class="fgrid">
+      ${field("date", "Date", "t keep", "date")}${field("start", "Starts", "t keep", "time")}${field("end", "Ends", "t keep", "time")}
+      ${field("timeNote", "Time note", "", "text", 'placeholder="e.g. After Isyak, Meet at 5:30 AM"')}
+      ${d.date ? `<p class="note" style="grid-column:span 6;margin:0">${esc(fmtDateLong(d.date))} · ${esc(hijri(d.date))} · ${esc(countdown(d.date))}</p>` : ""}
+  </div></fieldset>
+  <fieldset><legend>Where</legend><div class="fgrid">
+      ${field("venue", d.type === "hiking" ? "Trail / meeting point" : "Venue", "h", "text", 'placeholder="e.g. Masjid Al-Hidayah"')}${field("address", "Area / address", "h")}
+      ${field("mapUrl", "Google Maps / Waze link", "", "url", 'placeholder="https://maps.app.goo.gl/…"')}
+  </div></fieldset>
+  <fieldset><legend>People</legend><div class="fgrid">
+      ${field("speaker", T.speakerLabel, "h", "text", 'placeholder="e.g. Ustaz Ahmad"')}${field("pic", "Person in charge", "h", "text", 'placeholder="Who runs it"')}
+  </div></fieldset>
+  <fieldset><legend>Joining</legend><div class="fgrid">
+      ${field("fee", "Fee", "t keep", "text", 'placeholder="Blank = Free"')}${field("capacity", "Seats / pax", "t keep", "number", 'min="0" inputmode="numeric"')}${field("contact", "Contact", "t", "text", 'placeholder="Name 012-345 6789"')}
+      ${field("regUrl", "Registration link", "", "url", 'placeholder="https://forms.gle/…"')}
+  </div></fieldset>
+  <fieldset><legend>Checklist</legend>
+    <div id="task-list">${d.tasks.map((t, i) => `<div class="rowedit"><input type="checkbox" data-tdone="${i}" ${t.done ? "checked" : ""} aria-label="Done"><input class="grow" data-ttext="${i}" value="${esc(t.text)}" aria-label="Task"><button class="rm" type="button" data-trm="${i}" aria-label="Remove task">×</button></div>`).join("")}</div>
+    <div class="rowedit"><input class="grow" id="t-new" placeholder="Add a task and press Enter"><button class="btn small" type="button" id="t-add">Add</button></div>
+    ${d.tasks.length ? "" : `<button class="btn small ghost" type="button" id="t-defaults">Add the usual ${esc(T.label)} checklist</button>`}
+  </fieldset>
+  <fieldset><legend>Budget</legend>
+    <div id="bud-list">${d.budget.map((b, i) => `<div class="rowedit"><input class="grow" data-bitem="${i}" value="${esc(b.item)}" placeholder="Item" aria-label="Item"><input class="amt" data-bamt="${i}" value="${esc(b.amount)}" inputmode="decimal" placeholder="0.00" aria-label="Amount"><button class="rm" type="button" data-brm="${i}" aria-label="Remove item">×</button></div>`).join("")}</div>
+    <button class="btn small" type="button" id="b-add">+ Add cost</button>
+    ${d.budget.length ? `<div class="total"><span>Total</span><span id="b-total">${esc(money(sum))}</span></div>` : ""}
+  </fieldset>
+  <fieldset id="sec-after"><legend>After the programme</legend><div class="fgrid">
+      ${field("attendance", "How many came?", "t keep", "number", 'min="0" inputmode="numeric"')}
+      <div class="field"><label for="f-reflection">Reflection: what went well, what to improve</label><textarea id="f-reflection" data-f="reflection">${esc(d.reflection)}</textarea></div>
+  </div></fieldset>
+  <fieldset><legend>Notes</legend><div class="field"><textarea id="f-notes" data-f="notes" placeholder="Things to bring, contacts, ideas…">${esc(d.notes)}</textarea></div></fieldset>
+  ${d.date && !draftIsNew ? `<div class="quick"><a class="btn small" href="${esc(googleCal(d))}" target="_blank" rel="noopener">${icon("cal")}Add to Google Calendar</a><button class="btn small" type="button" id="e-ics">${icon("download")}Calendar file (.ics)</button>${d.mapUrl ? `<a class="btn small" href="${esc(d.mapUrl)}" target="_blank" rel="noopener">${icon("pin")}Open map</a>` : ""}</div>` : ""}`;
+
+  body.oninput = e => {
+    const t = e.target;
+    if (t.dataset.f) { draft[t.dataset.f] = t.value; if (t.dataset.f === "title") { $("#e-title").textContent = t.value || "Untitled programme"; $("#title-err").hidden = true; } }
+    else if (t.dataset.ttext != null) draft.tasks[+t.dataset.ttext].text = t.value;
+    else if (t.dataset.bitem != null) draft.budget[+t.dataset.bitem].item = t.value;
+    else if (t.dataset.bamt != null) { draft.budget[+t.dataset.bamt].amount = t.value; const bt = $("#b-total"); if (bt) bt.textContent = money(spend(draft)); }
+  };
+  body.onchange = e => {
+    const t = e.target;
+    if (t.dataset.tdone != null) draft.tasks[+t.dataset.tdone].done = t.checked;
+    if (t.dataset.f === "date" || t.dataset.f === "status") { const y = body.scrollTop; fillEditor(); body.scrollTop = y; }
+  };
+  body.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const keep = () => { const y = body.scrollTop; fillEditor(); body.scrollTop = y; };
+    if (b.dataset.type) {
+      const old = draft.type; draft.type = b.dataset.type;
+      // swap in the new type's checklist if the old one was untouched
+      const oldList = typeOf({ type: old }).tasks.join("|");
+      if (draft.tasks.every(t => !t.done) && draft.tasks.map(t => t.text).join("|") === oldList) draft.tasks = typeOf(draft).tasks.map(text => ({ id: uid(), text, done: false }));
+      keep();
+    }
+    else if (b.dataset.trm != null) { draft.tasks.splice(+b.dataset.trm, 1); keep(); }
+    else if (b.dataset.brm != null) { draft.budget.splice(+b.dataset.brm, 1); keep(); }
+    else if (b.id === "t-add") addTask();
+    else if (b.id === "t-defaults") { draft.tasks = typeOf(draft).tasks.map(text => ({ id: uid(), text, done: false })); keep(); }
+    else if (b.id === "b-add") { draft.budget.push({ id: uid(), item: "", amount: "" }); keep(); const last = $$("[data-bitem]").pop(); last && last.focus(); }
+    else if (b.id === "e-ics") icsFile(draft);
+  };
+  const addTask = () => { const i = $("#t-new"), v = i.value.trim(); if (!v) return; draft.tasks.push({ id: uid(), text: v, done: false }); const y = body.scrollTop; fillEditor(); body.scrollTop = y; $("#t-new").focus(); };
+  $("#t-new").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addTask(); } };
+}
+
+/* ---------- photos for posters (kept on this device, IndexedDB) ---------- */
+const photoDB = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("dakwah-photos", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction("p", mode); const r = fn(t.objectStore("p")); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); };
+  return { get: id => tx("readonly", s => s.get(id)).catch(() => null), put: (id, v) => tx("readwrite", s => s.put(v, id)), del: id => tx("readwrite", s => s.delete(id)).catch(() => {}) };
+})();
+function resizeImage(file, max, type = "image/jpeg", q = .86) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const r = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL(type, q)); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("bad image")); };
+    img.src = url;
+  });
+}
+const imgCache = new Map();
+function loadImg(src) {
+  if (!src) return Promise.resolve(null);
+  if (imgCache.has(src)) return imgCache.get(src);
+  const p = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  imgCache.set(src, p); return p;
+}
+
+/* ---------- poster engine ---------- */
+const SIZES = {
+  portrait: { w: 1080, h: 1350, label: "Instagram post 4:5" },
+  square:   { w: 1080, h: 1080, label: "Square 1:1" },
+  story:    { w: 1080, h: 1920, label: "Story / WhatsApp status 9:16" },
+  a4:       { w: 1240, h: 1754, label: "A4 for printing" },
+};
+const PALETTES = {
+  emerald: { name: "Emerald", bg: "#0e3b2e", bg2: "#1b6b50", ink: "#f6efe0", soft: "#c9d8cf", accent: "#d9b45a", paper: "#f5efe2", paperInk: "#123a2d" },
+  night:   { name: "Night",   bg: "#121634", bg2: "#2a3180", ink: "#f4f1ea", soft: "#c3c7e6", accent: "#f0c26a", paper: "#f3efe6", paperInk: "#171b45" },
+  forest:  { name: "Trail",   bg: "#1c3324", bg2: "#3a6145", ink: "#f3f1e7", soft: "#cbd8c7", accent: "#f08c2b", paper: "#eff0e6", paperInk: "#1c3324" },
+  sand:    { name: "Sand",    bg: "#5a3a22", bg2: "#8a5c36", ink: "#fbf4e8", soft: "#ecdcc6", accent: "#f2c879", paper: "#f6eddd", paperInk: "#4a2f1a" },
+  maroon:  { name: "Maroon",  bg: "#4b1222", bg2: "#7d2239", ink: "#fbf1ec", soft: "#ecccd2", accent: "#e7c06b", paper: "#f8eee9", paperInk: "#4b1222" },
+  sea:     { name: "Sea",     bg: "#0b3946", bg2: "#13697f", ink: "#eef8f7", soft: "#c2e2e2", accent: "#8fe0c9", paper: "#eef6f4", paperInk: "#0b3946" },
+  ink:     { name: "Ink",     bg: "#151515", bg2: "#333333", ink: "#f5f5f2", soft: "#cfcfca", accent: "#e9d8a6", paper: "#f5f4ef", paperInk: "#151515" },
+};
+const TEMPLATES = { classic: "Classic", arch: "Arch", photo: "Photo", bold: "Bold" };
+const ARABIC = { none: "", bismillah: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", salam: "السَّلَامُ عَلَيْكُمْ", custom: "" };
+const F = { serif: '"Fraunces", Georgia, serif', sans: '"Plus Jakarta Sans", system-ui, sans-serif', ar: '"Amiri", "Traditional Arabic", serif', bold: '"Anton", Impact, "Arial Narrow", sans-serif' };
+const fnt = (w, size, fam, style = "") => `${style} ${w} ${Math.round(size)}px ${fam}`.trim();
+
+function posterOpts(ev) {
+  const T = typeOf(ev);
+  return { template: "classic", size: "portrait", palette: T.palette, arabic: "bismillah", arabicCustom: "", label: "", speakerLabel: "", tagline: "",
+    hijri: ev.type === "iftar" || ev.type === "qiyam", showFee: true, showOrg: true, ...(ev.poster || {}) };
+}
+function posterData(ev, o) {
+  const T = typeOf(ev);
+  const rows = [];
+  if (ev.date) rows.push({ icon: "cal", main: fmtDateLong(ev.date), sub: o.hijri ? hijri(ev.date) : "" });
+  if (ev.start || ev.timeNote) rows.push({ icon: "clock", main: ev.start ? timeRange(ev) : ev.timeNote, sub: ev.start ? ev.timeNote : "" });
+  if (ev.venue || ev.address) rows.push({ icon: "pin", main: ev.venue || ev.address, sub: ev.venue ? ev.address : "" });
+  const foot = [];
+  if (ev.contact) foot.push(ev.contact);
+  if (ev.regUrl) foot.push("Register: " + shortUrl(ev.regUrl));
+  return {
+    arabic: o.arabic === "custom" ? o.arabicCustom : ARABIC[o.arabic] || "",
+    label: o.label || (ev.type === "other" && ev.typeLabel ? ev.typeLabel : T.poster),
+    short: (o.label || (ev.type === "other" && ev.typeLabel) || T.short).toUpperCase(),
+    title: ev.title || "Programme title", theme: ev.theme, speaker: ev.speaker, speakerLabel: o.speakerLabel || T.speakerLabel,
+    rows, tagline: o.tagline || (ev.audience ? "Open to " + ev.audience.replace(/^open to\s*/i, "") : ""),
+    fee: o.showFee ? (ev.fee || "Free entry") : "", foot, org: o.showOrg ? state.settings.org : "", typeIcon: T.icon,
+  };
+}
+function wrapText(ctx, text, maxW) {
+  const words = String(text || "").split(/\s+/).filter(Boolean), lines = []; let line = "";
+  for (const w of words) { const t = line ? line + " " + w : w; if (line && ctx.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line);
+  return lines;
+}
+function fit(ctx, text, fam, w, maxW, maxLines, big, small, style = "") {
+  for (let size = big; size > small; size -= 2) {
+    ctx.font = fnt(w, size, fam, style);
+    const lines = wrapText(ctx, text, maxW);
+    if (lines.length <= maxLines && lines.every(l => ctx.measureText(l).width <= maxW)) return { size, lines };
+  }
+  ctx.font = fnt(w, small, fam, style);
+  return { size: small, lines: wrapText(ctx, text, maxW).slice(0, maxLines + 1) };
+}
+function drawIcon(ctx, name, x, y, size, color, lw = 1.9) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(size / 24, size / 24);
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.stroke(new Path2D(ICONS[name] || ICONS.cal)); ctx.restore();
+}
+function starPattern(ctx, W, H, step, color, alpha, lw) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = lw;
+  const r = step * 0.32;
+  for (let y = -step, row = 0; y < H + step; y += step, row++) {
+    for (let x = (row % 2 ? step / 2 : 0) - step; x < W + step; x += step) {
+      for (const rot of [0, Math.PI / 4]) {
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) { const a = rot + Math.PI / 4 + i * Math.PI / 2; const px = x + r * Math.SQRT2 * Math.cos(a), py = y + r * Math.SQRT2 * Math.sin(a); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+        ctx.closePath(); ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function spaced(ctx, px) { if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px"; }
+
+/* Builds the stack of text blocks (title, speaker, date rows…). Each block knows its height and draws itself at a given y. */
+function contentBlocks(ctx, d, A, C, s, k, parts = {}) {
+  const z = s * k, B = [], center = A.align === "center", cx = A.x + A.w / 2;
+  const tx = () => { ctx.textAlign = center ? "center" : "left"; return center ? cx : A.x; };
+  if (d.arabic && parts.arabic !== false) {
+    const f = fit(ctx, d.arabic, F.ar, 700, A.w, 1, 58 * z, 30 * z, "");
+    B.push({ h: f.size * 2.05, draw: y => { ctx.font = fnt(700, f.size, F.ar); ctx.fillStyle = C.accentText; ctx.direction = "rtl"; ctx.textBaseline = "middle"; ctx.fillText(d.arabic, tx(), y + f.size * .9); ctx.direction = "ltr"; } });
+  }
+  if (parts.label !== false) {
+    ctx.font = fnt(800, 26 * z, F.sans); spaced(ctx, 5 * z);
+    const lw = ctx.measureText(d.label.toUpperCase()).width + 48 * z; spaced(ctx, 0);
+    const h = 56 * z;
+    B.push({ h: h + 30 * z, draw: y => {
+      const x0 = center ? cx - lw / 2 : A.x;
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5 * z; rrect(ctx, x0, y, lw, h, h / 2); ctx.stroke();
+      ctx.font = fnt(800, 26 * z, F.sans); spaced(ctx, 5 * z); ctx.fillStyle = C.accentText; ctx.textBaseline = "middle"; ctx.textAlign = "center";
+      ctx.fillText(d.label.toUpperCase(), x0 + lw / 2 + 2.5 * z, y + h / 2 + 1 * z); spaced(ctx, 0);
+    } });
+  }
+  const tf = parts.titleFont || { fam: F.serif, w: 700, big: 124, small: 56, lh: 1.06 };
+  const t = fit(ctx, d.title, tf.fam, tf.w, A.w, 4, tf.big * z, tf.small * z);
+  B.push({ h: t.lines.length * t.size * tf.lh + 18 * z, draw: y => {
+    ctx.font = fnt(tf.w, t.size, tf.fam); ctx.fillStyle = C.ink; ctx.textBaseline = "alphabetic";
+    t.lines.forEach((l, i) => ctx.fillText(l, tx(), y + t.size * .92 + i * t.size * tf.lh));
+  } });
+  if (d.theme) {
+    const f = fit(ctx, d.theme, F.serif, 400, A.w, 3, 42 * z, 28 * z, "italic");
+    B.push({ h: f.lines.length * f.size * 1.3 + 10 * z, draw: y => { ctx.font = fnt(400, f.size, F.serif, "italic"); ctx.fillStyle = C.soft; ctx.textBaseline = "alphabetic"; f.lines.forEach((l, i) => ctx.fillText(l, tx(), y + f.size + i * f.size * 1.3)); } });
+  }
+  // ornament
+  B.push({ h: 58 * z, draw: y => {
+    const my = y + 29 * z, x0 = center ? cx : A.x + 70 * z;
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 2 * z;
+    ctx.beginPath(); ctx.moveTo(x0 - 70 * z, my); ctx.lineTo(x0 - 16 * z, my); ctx.moveTo(x0 + 16 * z, my); ctx.lineTo(x0 + 70 * z, my); ctx.stroke();
+    ctx.fillStyle = C.accent; ctx.beginPath(); ctx.moveTo(x0, my - 9 * z); ctx.lineTo(x0 + 9 * z, my); ctx.lineTo(x0, my + 9 * z); ctx.lineTo(x0 - 9 * z, my); ctx.closePath(); ctx.fill();
+  } });
+  if (d.speaker) {
+    const f = fit(ctx, d.speaker, F.sans, 800, A.w, 2, 46 * z, 30 * z);
+    B.push({ h: 38 * z + f.lines.length * f.size * 1.18 + 22 * z, draw: y => {
+      ctx.font = fnt(700, 24 * z, F.sans); spaced(ctx, 4 * z); ctx.fillStyle = C.accentText; ctx.textBaseline = "alphabetic"; ctx.fillText(d.speakerLabel.toUpperCase(), tx(), y + 24 * z); spaced(ctx, 0);
+      ctx.font = fnt(800, f.size, F.sans); ctx.fillStyle = C.ink; f.lines.forEach((l, i) => ctx.fillText(l, tx(), y + 38 * z + f.size * .95 + i * f.size * 1.18));
+    } });
+  }
+  if (d.rows.length) {
+    const ic = 60 * z, gap = 22 * z, maxTW = A.w - ic - gap;
+    const laid = d.rows.map(r => {
+      const m = fit(ctx, r.main, F.sans, 700, maxTW, 2, 34 * z, 24 * z);
+      let sub = null; if (r.sub) sub = fit(ctx, r.sub, F.sans, 500, maxTW, 2, 26 * z, 20 * z);
+      ctx.font = fnt(700, m.size, F.sans); let w = Math.max(...m.lines.map(l => ctx.measureText(l).width));
+      if (sub) { ctx.font = fnt(500, sub.size, F.sans); w = Math.max(w, ...sub.lines.map(l => ctx.measureText(l).width)); }
+      const th = m.lines.length * m.size * 1.2 + (sub ? sub.lines.length * sub.size * 1.3 + 4 * z : 0);
+      return { r, m, sub, w, h: Math.max(ic, th) };
+    });
+    const colW = ic + gap + Math.max(...laid.map(l => l.w));
+    const total = laid.reduce((a, l) => a + l.h, 0) + (laid.length - 1) * 20 * z;
+    B.push({ h: total + 26 * z, draw: y0 => {
+      let y = y0 + 14 * z; const x0 = center ? cx - colW / 2 : A.x;
+      for (const l of laid) {
+        const cy = y + l.h / 2;
+        if (C.iconFill) { ctx.fillStyle = C.iconFill; ctx.beginPath(); ctx.arc(x0 + ic / 2, cy, ic / 2, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.strokeStyle = C.accent; ctx.lineWidth = 2 * z; ctx.beginPath(); ctx.arc(x0 + ic / 2, cy, ic / 2 - s, 0, Math.PI * 2); ctx.stroke(); }
+        drawIcon(ctx, l.r.icon, x0 + ic / 2 - 15 * z, cy - 15 * z, 30 * z, C.iconInk, 2);
+        const th = l.m.lines.length * l.m.size * 1.2 + (l.sub ? l.sub.lines.length * l.sub.size * 1.3 + 4 * z : 0);
+        let ty = cy - th / 2; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        ctx.font = fnt(700, l.m.size, F.sans); ctx.fillStyle = C.ink;
+        l.m.lines.forEach(line => { ctx.fillText(line, x0 + ic + gap, ty + l.m.size * .95); ty += l.m.size * 1.2; });
+        if (l.sub) { ty += 4 * z; ctx.font = fnt(500, l.sub.size, F.sans); ctx.fillStyle = C.soft; l.sub.lines.forEach(line => { ctx.fillText(line, x0 + ic + gap, ty + l.sub.size * .95); ty += l.sub.size * 1.3; }); }
+        y += l.h + 20 * z;
+      }
+    } });
+  }
+  if (d.tagline) {
+    const f = fit(ctx, d.tagline, F.sans, 700, A.w, 2, 30 * z, 22 * z);
+    B.push({ h: f.lines.length * f.size * 1.3 + 12 * z, draw: y => { ctx.font = fnt(700, f.size, F.sans); ctx.fillStyle = C.accentText; ctx.textBaseline = "alphabetic"; f.lines.forEach((l, i) => ctx.fillText(l, tx(), y + 8 * z + f.size + i * f.size * 1.3)); } });
+  }
+  return B;
+}
+function stackDraw(ctx, d, A, C, s, top, bottom, mode, parts) {
+  let blocks, total;
+  for (const k of [1, .94, .88, .82, .76, .7, .64, .58, .52, .46, .4]) {
+    blocks = contentBlocks(ctx, d, A, C, s, k, parts);
+    total = blocks.reduce((a, b) => a + b.h, 0);
+    if (total <= bottom - top) break;
+  }
+  let y = mode === "bottom" ? bottom - total : top + Math.max(0, (bottom - top - total) / 2);
+  for (const b of blocks) { ctx.save(); b.draw(y); ctx.restore(); y += b.h; }
+}
+function drawOrg(ctx, d, logo, x, y, s, color, align) {
+  // logo + organiser name; returns the height used
+  const L = 84 * s; let h = 0;
+  if (!logo && !d.org) return 0;
+  ctx.save(); ctx.textBaseline = "middle";
+  if (align === "center") {
+    let yy = y;
+    if (logo) { const r = Math.min(L / logo.width, L / logo.height); ctx.drawImage(logo, x - logo.width * r / 2, yy, logo.width * r, logo.height * r); yy += L + 14 * s; }
+    if (d.org) { ctx.font = fnt(700, 24 * s, F.sans); spaced(ctx, 4 * s); ctx.fillStyle = color; ctx.textAlign = "center"; ctx.fillText(d.org.toUpperCase(), x, yy + 14 * s); yy += 32 * s; }
+    h = yy - y;
+  } else {
+    let xx = x;
+    if (logo) { const r = Math.min(L / logo.width, L / logo.height); ctx.drawImage(logo, xx, y, logo.width * r, logo.height * r); xx += logo.width * r + 18 * s; }
+    if (d.org) { ctx.font = fnt(700, 24 * s, F.sans); spaced(ctx, 4 * s); ctx.fillStyle = color; ctx.textAlign = "left"; ctx.fillText(d.org.toUpperCase(), xx, y + (logo ? L / 2 : 14 * s)); }
+    h = logo ? L : 30 * s;
+  }
+  ctx.restore();
+  return h;
+}
+function footerText(ctx, d, x, y, w, s, colorMain, colorSub, align) {
+  // fee on one side, contact / registration on the other (or stacked when centred)
+  ctx.save(); ctx.textBaseline = "middle";
+  if (align === "center") {
+    const items = [d.fee, ...d.foot].filter(Boolean);
+    const f = fit(ctx, items.join("   •   "), F.sans, 700, w, 2, 28 * s, 18 * s);
+    ctx.font = fnt(700, f.size, F.sans); ctx.fillStyle = colorMain; ctx.textAlign = "center";
+    f.lines.forEach((l, i) => ctx.fillText(l, x + w / 2, y + (i - (f.lines.length - 1) / 2) * f.size * 1.3));
+  } else {
+    let left = 0;
+    if (d.fee) { ctx.font = fnt(800, 30 * s, F.sans); spaced(ctx, 2 * s); ctx.fillStyle = colorMain; ctx.textAlign = "left"; ctx.fillText(d.fee.toUpperCase(), x, y); left = ctx.measureText(d.fee.toUpperCase()).width + 40 * s; spaced(ctx, 0); }
+    if (d.foot.length) {
+      const maxW = w - left; ctx.textAlign = "right"; ctx.fillStyle = colorSub;
+      const lines = d.foot.map(t => fit(ctx, t, F.sans, 600, maxW, 1, 26 * s, 16 * s));
+      lines.forEach((f, i) => { ctx.font = fnt(600, f.size, F.sans); ctx.fillText(f.lines[0], x + w, y + (i - (lines.length - 1) / 2) * 34 * s); });
+    }
+  }
+  ctx.restore();
+}
+
+async function drawPoster(canvas, ev, o, assets) {
+  const S = SIZES[o.size] || SIZES.portrait, W = S.w, H = S.h, s = W / 1080, P = PALETTES[o.palette] || PALETTES.emerald;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d"); const d = posterData(ev, o);
+  ctx.clearRect(0, 0, W, H); ctx.textBaseline = "alphabetic";
+  const pad = 80 * s, logo = o.showOrg ? assets.logo : null;
+  const dark = { ink: P.ink, soft: P.soft, accent: P.accent, accentText: P.accent, iconFill: null, iconInk: P.accent };
+
+  if (o.template === "classic") {
+    const g = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, H); g.addColorStop(0, P.bg2); g.addColorStop(.75, P.bg); g.addColorStop(1, P.bg);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    starPattern(ctx, W, H, 120 * s, P.accent, .08, 1.6 * s);
+    const m = 34 * s; ctx.strokeStyle = P.accent; ctx.globalAlpha = .55; ctx.lineWidth = 2 * s; ctx.strokeRect(m, m, W - 2 * m, H - 2 * m); ctx.globalAlpha = 1;
+    const fh = 120 * s;
+    ctx.fillStyle = P.accent; ctx.fillRect(m, H - m - fh, W - 2 * m, fh);
+    footerText(ctx, d, m + 44 * s, H - m - fh / 2, W - 2 * m - 88 * s, s, P.bg, P.bg, "left");
+    const top = pad + drawOrg(ctx, d, logo, W / 2, pad, s, P.soft, "center") + 20 * s;
+    stackDraw(ctx, d, { x: pad + 10 * s, w: W - 2 * pad - 20 * s, align: "center" }, dark, s, top, H - m - fh - 40 * s, "center");
+  }
+  else if (o.template === "arch") {
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, W, H);
+    starPattern(ctx, W, H, 110 * s, P.paperInk, .05, 1.4 * s);
+    const fh = 120 * s, x0 = 70 * s, x1 = W - 70 * s, top = 60 * s, bot = H - fh - 40 * s, cx = W / 2, spring = top + (x1 - x0) * .42;
+    const arch = (inset) => { const a = x0 + inset, b = x1 - inset, t = top + inset * 1.4, sp = spring + inset * .3;
+      ctx.beginPath(); ctx.moveTo(a, bot - inset); ctx.lineTo(a, sp); ctx.bezierCurveTo(a, t + (sp - t) * .35, cx - (b - a) * .18, t + (sp - t) * .08, cx, t);
+      ctx.bezierCurveTo(cx + (b - a) * .18, t + (sp - t) * .08, b, t + (sp - t) * .35, b, sp); ctx.lineTo(b, bot - inset); ctx.closePath(); };
+    arch(0); ctx.fillStyle = P.bg; ctx.fill();
+    ctx.save(); arch(0); ctx.clip(); starPattern(ctx, W, H, 120 * s, P.accent, .08, 1.6 * s); ctx.restore();
+    arch(18 * s); ctx.strokeStyle = P.accent; ctx.lineWidth = 2.5 * s; ctx.stroke();
+    // lamp
+    ctx.strokeStyle = P.accent; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(cx, top + 30 * s); ctx.lineTo(cx, top + 90 * s); ctx.stroke();
+    ctx.fillStyle = P.accent; ctx.beginPath(); ctx.ellipse(cx, top + 104 * s, 14 * s, 18 * s, 0, 0, Math.PI * 2); ctx.fill();
+    const orgH = drawOrg(ctx, d, logo, cx, top + 140 * s, s, P.soft, "center");
+    stackDraw(ctx, d, { x: x0 + 70 * s, w: x1 - x0 - 140 * s, align: "center" }, dark, s, top + 150 * s + orgH, bot - 60 * s, "center");
+    footerText(ctx, d, 70 * s, H - fh / 2 - 14 * s, W - 140 * s, s, P.paperInk, P.paperInk, "center");
+  }
+  else if (o.template === "photo") {
+    const img = assets.photo;
+    if (img) { const r = Math.max(W / img.width, H / img.height), iw = img.width * r, ih = img.height * r; ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih); }
+    else { const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, P.bg2); g.addColorStop(1, P.bg); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); starPattern(ctx, W, H, 140 * s, P.accent, .1, 1.6 * s); }
+    const g2 = ctx.createLinearGradient(0, 0, 0, H);
+    g2.addColorStop(0, "rgba(0,0,0,.45)"); g2.addColorStop(.2, "rgba(0,0,0,0)"); g2.addColorStop(.36, hexA(P.bg, 0)); g2.addColorStop(.66, hexA(P.bg, .9)); g2.addColorStop(1, hexA(P.bg, .98));
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    drawOrg(ctx, d, logo, pad, pad * .8, s, "#ffffff", "left");
+    const fy = H - pad * .9;
+    ctx.strokeStyle = hexA(P.accent, .6); ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(pad, fy - 56 * s); ctx.lineTo(W - pad, fy - 56 * s); ctx.stroke();
+    footerText(ctx, d, pad, fy - 6 * s, W - 2 * pad, s, P.accent, P.ink, "left");
+    stackDraw(ctx, d, { x: pad, w: W - 2 * pad, align: "left" }, dark, s, img ? H * .3 : pad * 2, fy - 90 * s, img ? "bottom" : "center", { titleFont: { fam: F.sans, w: 800, big: 112, small: 52, lh: 1.04 } });
+  }
+  else { // bold
+    const split = Math.round(H * (o.size === "square" ? .32 : o.size === "story" ? .36 : .4));
+    ctx.fillStyle = P.accent; ctx.fillRect(0, 0, W, split);
+    starPattern(ctx, W, split, 130 * s, P.bg, .08, 2 * s);
+    ctx.fillStyle = P.bg; ctx.fillRect(0, split, W, H - split);
+    drawOrg(ctx, d, logo, pad, pad * .7, s, P.bg, "left");
+    // giant type word
+    ctx.font = fnt(400, 100, F.bold); const ww = ctx.measureText(d.short).width;
+    let big = Math.min(100 * (W - 2 * pad) / ww, (split - pad * 1.7) * 1.05);
+    ctx.font = fnt(400, big, F.bold); ctx.fillStyle = P.bg; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(d.short, pad - 4 * s, split - 34 * s);
+    drawIcon(ctx, d.typeIcon, W - pad - 86 * s, pad * .55, 86 * s, P.bg, 1.7);
+    const fh = 110 * s; ctx.fillStyle = P.bg2; ctx.fillRect(0, H - fh, W, fh);
+    footerText(ctx, d, pad, H - fh / 2, W - 2 * pad, s, P.accent, P.ink, "left");
+    stackDraw(ctx, d, { x: pad, w: W - 2 * pad, align: "left" }, { ...dark, iconFill: P.accent, iconInk: P.bg }, s, split + 46 * s, H - fh - 40 * s, "center",
+      { label: false, titleFont: { fam: F.bold, w: 400, big: 118, small: 54, lh: 1.08 } });
+  }
+}
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+async function fontsReady(ev, o) {
+  const d = posterData(ev, o), txt = [d.title, d.theme, d.speaker, d.label, d.tagline, d.org, ...d.rows.map(r => r.main + r.sub)].join(" ");
+  try {
+    await Promise.all([
+      document.fonts.load(`700 40px "Fraunces"`, txt), document.fonts.load(`italic 400 40px "Fraunces"`, txt),
+      document.fonts.load(`800 40px "Plus Jakarta Sans"`, txt), document.fonts.load(`700 40px "Plus Jakarta Sans"`, txt), document.fonts.load(`600 40px "Plus Jakarta Sans"`, txt), document.fonts.load(`500 40px "Plus Jakarta Sans"`, txt),
+      document.fonts.load(`400 40px "Anton"`, txt + d.short), d.arabic ? document.fonts.load(`700 40px "Amiri"`, d.arabic) : null,
+    ]);
+  } catch (_) {}
+}
+
+/* ---------- poster studio ---------- */
+function viewPoster() {
+  const list = [...upcoming(), ...undated(), ...sorted(state.events.filter(e => isPast(e) || e.status === "cancelled"), -1)];
+  if (!list.length) return `<div class="card empty"><h3>No programmes yet</h3><p class="muted">Add a programme first. Its title, date, time, venue and speaker fill the poster for you.</p><button class="btn primary" type="button" data-new="talk" style="margin-top:10px">New programme</button></div>`;
+  if (!state.events.some(e => e.id === state.posterId)) state.posterId = list[0].id;
+  const ev = state.events.find(e => e.id === state.posterId), o = posterOpts(ev);
+  return `<div class="toolbar"><label class="muted" for="p-ev">Programme</label><select id="p-ev" style="flex:1 1 240px">${list.map(e => `<option value="${esc(e.id)}" ${e.id === ev.id ? "selected" : ""}>${esc(e.title || "Untitled")} · ${esc(e.date ? fmtDateShort(e.date) : "no date")}</option>`).join("")}</select><button class="btn small" type="button" data-open="${esc(ev.id)}">${icon("edit")}Edit details</button></div>
+  <div class="studio">
+    <div class="preview"><canvas id="pc" aria-label="Poster preview"></canvas>
+      <div class="acts"><button class="btn primary" type="button" id="p-dl">${icon("download")}Download PNG</button><button class="btn" type="button" id="p-share">${icon("share")}Share</button><button class="btn" type="button" id="p-cap">${icon("copy")}Copy caption</button></div>
+      <p class="note" style="margin:0" id="p-size">${SIZES[o.size].w} × ${SIZES[o.size].h} px</p></div>
+    <div class="opts">
+      <div class="opt"><h4>Style</h4><div class="tpls">${Object.entries(TEMPLATES).map(([k, l]) => `<button type="button" data-tpl="${k}" aria-pressed="${o.template === k}"><canvas data-thumb="${k}" width="216" height="270"></canvas>${l}</button>`).join("")}</div></div>
+      <div class="opt"><h4>Colours</h4><div class="swatches">${Object.entries(PALETTES).map(([k, p]) => `<button type="button" data-pal="${k}" aria-pressed="${o.palette === k}" title="${p.name}" aria-label="${p.name}" style="background:${p.bg}"><i style="background:${p.accent}"></i></button>`).join("")}</div></div>
+      <div class="opt"><h4>Size</h4><div class="seg" role="group" style="flex-wrap:wrap">${Object.entries(SIZES).map(([k, z]) => `<button type="button" data-size="${k}" aria-pressed="${o.size === k}" title="${z.label}">${z.label.split(" ")[0] === "Instagram" ? "Post 4:5" : z.label.split(" ")[0] === "Story" ? "Story 9:16" : z.label.split(" ")[0] === "Square" ? "Square" : "A4 print"}</button>`).join("")}</div></div>
+      ${o.template === "photo" ? `<div class="opt"><h4>Background photo</h4><div class="quick"><label class="btn small" for="p-photo">${icon("image")}Choose photo</label><input id="p-photo" type="file" accept="image/*" hidden><button class="btn small ghost" type="button" id="p-photo-rm">Remove</button></div><p class="note">A photo of the venue, the trail or the speaker works well. It stays on this device.</p></div>` : ""}
+      <div class="opt"><h4>Text on the poster</h4><div class="fgrid">
+        <div class="field h"><label for="p-arabic">Arabic line at the top</label><select id="p-arabic" data-po="arabic"><option value="none" ${o.arabic === "none" ? "selected" : ""}>None</option><option value="bismillah" ${o.arabic === "bismillah" ? "selected" : ""}>Bismillah</option><option value="salam" ${o.arabic === "salam" ? "selected" : ""}>Assalamualaikum</option><option value="custom" ${o.arabic === "custom" ? "selected" : ""}>My own text</option></select></div>
+        <div class="field h" ${o.arabic === "custom" ? "" : "hidden"}><label for="p-arabicCustom">Your Arabic text</label><input id="p-arabicCustom" data-po="arabicCustom" dir="rtl" value="${esc(o.arabicCustom)}"></div>
+        <div class="field h"><label for="p-label">Label</label><input id="p-label" data-po="label" value="${esc(o.label)}" placeholder="${esc(posterData(ev, { ...o, label: "" }).label)}"></div>
+        <div class="field h"><label for="p-speakerLabel">Above the speaker's name</label><input id="p-speakerLabel" data-po="speakerLabel" value="${esc(o.speakerLabel)}" placeholder="${esc(typeOf(ev).speakerLabel)}"></div>
+        <div class="field"><label for="p-tagline">Extra line</label><input id="p-tagline" data-po="tagline" value="${esc(o.tagline)}" placeholder="${esc(ev.audience ? "Open to " + ev.audience : "e.g. Muslimin & Muslimat welcome · Bring your own mat")}"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px">
+        <label class="check"><input type="checkbox" data-pc="hijri" ${o.hijri ? "checked" : ""}>Hijri date</label>
+        <label class="check"><input type="checkbox" data-pc="showFee" ${o.showFee ? "checked" : ""}>Fee (“Free entry” when blank)</label>
+        <label class="check"><input type="checkbox" data-pc="showOrg" ${o.showOrg ? "checked" : ""}>Organiser name &amp; logo</label>
+      </div>
+      ${!state.settings.org && !state.settings.logo ? `<p class="note">Add your group's name and logo in <a href="#" data-settings>Settings</a> to show them on every poster.</p>` : ""}
+      <p class="note">Title, date, time, venue, speaker, contact and registration link come from the programme. <a href="#" data-open="${esc(ev.id)}">Edit them</a>.</p></div>
+      <div class="opt"><h4>WhatsApp / Instagram caption</h4><div class="caption" id="p-caption">${esc(caption(ev))}</div></div>
+    </div>
+  </div>`;
+}
+let studioToken = 0;
+async function mountStudio() {
+  const ev = state.events.find(e => e.id === state.posterId); if (!ev) return;
+  const tok = ++studioToken;
+  const o = posterOpts(ev);
+  await fontsReady(ev, o);
+  if (tok !== studioToken) return;
+  const [logo, photoSrc] = await Promise.all([loadImg(state.settings.logo), photoDB.get(ev.id)]);
+  const photo = photoSrc ? await loadImg(photoSrc) : null;
+  if (tok !== studioToken) return;
+  const assets = { logo, photo };
+  const pc = $("#pc"); if (!pc) return;
+  await drawPoster(pc, ev, o, assets);
+  // template thumbnails, drawn small with the same content
+  for (const c of $$("[data-thumb]")) {
+    const big = document.createElement("canvas");
+    await drawPoster(big, ev, { ...o, template: c.dataset.thumb, size: "portrait" }, assets);
+    const x = c.getContext("2d"); x.clearRect(0, 0, c.width, c.height); x.drawImage(big, 0, 0, c.width, c.height);
+  }
+}
+function savePosterOpts(ev, patch, redraw = true) {
+  ev.poster = { ...posterOpts(ev), ...patch }; ev.updatedAt = nowIso(); persist();
+  if (redraw) { const y = window.scrollY; render(); window.scrollTo(0, y); }
+}
+let posterTyping = 0;
+function posterBlob() { return new Promise(res => $("#pc").toBlob(res, "image/png")); }
+
+/* ---------- events ---------- */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button, a, [data-open]"); if (!t) return;
+  if (t.dataset.tab) return setTab(t.dataset.tab);
+  if (t.dataset.new) return openEditor(newEvent(t.dataset.new));
+  if (t.dataset.settings != null) { e.preventDefault(); return openSettings(); }
+  if (t.dataset.open) { e.preventDefault(); const ev = state.events.find(x => x.id === t.dataset.open); if (ev) openEditor(ev, t.dataset.focus); return; }
+  if (t.dataset.poster) { state.posterId = t.dataset.poster; return setTab("poster"); }
+  if (t.dataset.caption) { const ev = state.events.find(x => x.id === t.dataset.caption); return ev && copyText(caption(ev), "Announcement copied. Paste it in WhatsApp."); }
+  if (t.dataset.when) { state.filter.when = t.dataset.when; return render(); }
+  if (t.dataset.ftype != null) { state.filter.type = t.dataset.ftype; return render(); }
+  if (t.id === "fab") return openEditor(newEvent(state.filter.type && state.tab === "events" ? state.filter.type : "talk"));
+  if (t.id === "settings-btn") return openSettings();
+  if (t.id === "csv") return exportCSV();
+  const ev = state.events.find(x => x.id === state.posterId);
+  if (state.tab === "poster" && ev) {
+    if (t.dataset.tpl) return savePosterOpts(ev, { template: t.dataset.tpl });
+    if (t.dataset.pal) return savePosterOpts(ev, { palette: t.dataset.pal });
+    if (t.dataset.size) return savePosterOpts(ev, { size: t.dataset.size });
+    if (t.id === "p-dl") { const b = await posterBlob(); download(b, `${slug(ev.title)}-poster.png`); return toast("Poster saved"); }
+    if (t.id === "p-share") {
+      const b = await posterBlob(), file = new File([b], `${slug(ev.title)}-poster.png`, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: caption(ev) }); } catch (_) {} }
+      else { download(b, file.name); copyText(caption(ev), "Sharing isn't available here, so the poster was downloaded and the caption copied."); }
+      return;
+    }
+    if (t.id === "p-cap") return copyText(caption(ev), "Caption copied");
+    if (t.id === "p-photo-rm") { await photoDB.del(ev.id); toast("Photo removed"); return mountStudio(); }
+  }
+});
+document.addEventListener("change", async e => {
+  const t = e.target;
+  if (t.dataset.tick) {
+    const [eid, tid] = t.dataset.tick.split("|"); const ev = state.events.find(x => x.id === eid); if (!ev) return;
+    const task = ev.tasks.find(x => x.id === tid); if (task) { task.done = t.checked; ev.updatedAt = nowIso(); persist(); setTimeout(render, 350); }
+    return;
+  }
+  if (t.id === "ry") { state.reportYear = +t.value; return render(); }
+  if (t.id === "p-ev") { state.posterId = t.value; return render(); }
+  const ev = state.events.find(x => x.id === state.posterId);
+  if (state.tab === "poster" && ev) {
+    if (t.dataset.pc) return savePosterOpts(ev, { [t.dataset.pc]: t.checked });
+    if (t.dataset.po === "arabic") return savePosterOpts(ev, { arabic: t.value });
+    if (t.id === "p-photo" && t.files[0]) {
+      try { const data = await resizeImage(t.files[0], 1600); await photoDB.put(ev.id, data); toast("Photo added"); mountStudio(); }
+      catch (_) { toast("Couldn't read that image"); }
+    }
+  }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "q") { state.filter.q = t.value; const pos = t.selectionStart; render(); const q = $("#q"); q.focus(); q.setSelectionRange(pos, pos); return; }
+  const ev = state.events.find(x => x.id === state.posterId);
+  if (state.tab === "poster" && ev && t.dataset.po && t.dataset.po !== "arabic") {
+    ev.poster = { ...posterOpts(ev), [t.dataset.po]: t.value }; ev.updatedAt = nowIso();
+    clearTimeout(posterTyping); posterTyping = setTimeout(() => { persist(); mountStudio(); }, 250);
+  }
+});
+
+/* ---------- settings ---------- */
+function openSettings() {
+  const root = $("#modal-root"), lastFocus = document.activeElement, st = state.settings;
+  root.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="st-title">
+    <div class="sheet-head"><div><div class="kick">Settings</div><h2 id="st-title">Your group</h2></div><button class="x" type="button" id="st-close" aria-label="Close">×</button></div>
+    <div class="sheet-body">
+      <fieldset><legend>Shown on posters</legend><div class="fgrid">
+        <div class="field"><label for="st-org">Organisation / group name</label><input id="st-org" value="${esc(st.org)}" placeholder="e.g. Persatuan Mahasiswa Islam"></div>
+        <div class="field"><label>Logo</label><div style="display:flex;gap:12px;align-items:center">${st.logo ? `<img class="logo-prev" src="${esc(st.logo)}" alt="Logo">` : `<div class="logo-prev"></div>`}<label class="btn small" for="st-logo">${st.logo ? "Change" : "Upload"} logo</label><input id="st-logo" type="file" accept="image/*" hidden>${st.logo ? `<button class="btn small ghost" type="button" id="st-logo-rm">Remove</button>` : ""}</div><span class="note">A PNG with a transparent background looks best.</span></div>
+      </div></fieldset>
+      <fieldset><legend>App</legend><div class="fgrid">
+        <div class="field h"><label for="st-cur">Currency</label><input id="st-cur" value="${esc(st.currency)}"></div>
+        <div class="field h"><label for="st-theme">Appearance</label><select id="st-theme"><option value="auto">Match my device</option><option value="light" ${st.theme === "light" ? "selected" : ""}>Light</option><option value="dark" ${st.theme === "dark" ? "selected" : ""}>Dark</option></select></div>
+      </div></fieldset>
+      <fieldset><legend>Your data</legend>
+        <p class="note" style="margin-top:0">Saved on this device. Turn on sync to keep your phone and laptop the same.</p>
+        <div class="quick"><button class="btn small" type="button" id="st-sync">${icon("link")}Sync phone &amp; laptop</button><button class="btn small" type="button" id="st-exp">${icon("download")}Export backup</button><label class="btn small" for="st-imp">Import backup</label><input id="st-imp" type="file" accept="application/json,.json" hidden></div>
+      </fieldset>
+      <fieldset><legend>Install as an app</legend><p class="note" style="margin:0">iPhone: Safari → Share → <b>Add to Home Screen</b>. Android: Chrome ⋮ → <b>Install app</b>. Laptop: the install icon in Chrome or Edge's address bar.</p></fieldset>
+    </div></div></div>`;
+  const close = () => { root.innerHTML = ""; document.removeEventListener("keydown", onKey); render(); if (lastFocus && lastFocus.focus) lastFocus.focus(); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  $("#st-close").onclick = close;
+  $("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") close(); });
+  $("#st-org").oninput = e => { st.org = e.target.value; touchSettings(); };
+  $("#st-cur").oninput = e => { st.currency = e.target.value || "RM"; touchSettings(); };
+  $("#st-theme").onchange = e => { st.theme = e.target.value; touchSettings(); applyTheme(); };
+  $("#st-logo").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { st.logo = await resizeImage(f, 320, "image/png"); touchSettings(); toast("Logo saved"); close(); openSettings(); } catch (_) { toast("Couldn't read that image"); } };
+  const rm = $("#st-logo-rm"); if (rm) rm.onclick = () => { st.logo = ""; touchSettings(); close(); openSettings(); };
+  $("#st-sync").onclick = () => { close(); openSyncModal(); };
+  $("#st-exp").onclick = () => download(new Blob([JSON.stringify(snapshot(), null, 2)], { type: "application/json" }), `dakwah-backup-${todayStr()}.json`);
+  $("#st-imp").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text()); if (!Array.isArray(data.events)) throw new Error();
+      const m = merge(snapshot(), data); applyMerged(m); persist(); toast(`Imported ${data.events.length} programmes`); close();
+    } catch (_) { toast("That file isn't a Dakwah Planner backup"); }
+  };
+}
+
+/* ---------- sync through a private GitHub Gist ---------- */
+const SYNC_KEY = "dakwah-sync-v1", FILE = "dakwah-planner-data.json", DESC = "Dakwah Planner data (used by the Dakwah Planner app, do not delete)";
+const sync = { token: "", gistId: "", login: "", status: "off", last: "", msg: "", running: false, again: false, timer: 0 };
+try { Object.assign(sync, JSON.parse(localStorage.getItem(SYNC_KEY) || "{}")); } catch (_) {}
+sync.running = false; sync.again = false;
+const saveSyncCfg = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify({ token: sync.token, gistId: sync.gistId, login: sync.login, last: sync.last })); } catch (_) {} };
+async function gh(path, opts = {}) {
+  const headers = { Authorization: "Bearer " + sync.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  if (opts.body) headers["Content-Type"] = "application/json";
+  const r = await fetch("https://api.github.com" + path, { ...opts, headers, cache: "no-store" });
+  if (!r.ok) { const e = new Error("GitHub " + r.status); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const stable = v => Array.isArray(v) ? "[" + v.map(stable).join(",") + "]" : v && typeof v === "object" ? "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + stable(v[k])).join(",") + "}" : JSON.stringify(v ?? null);
+const snapshot = () => ({ app: "dakwah-planner", version: 1, events: state.events, deleted: state.deleted, settings: state.settings, settingsAt: state.settingsAt });
+const sig = d => stable({ e: [...(d.events || [])].sort((a, b) => String(a.id).localeCompare(String(b.id))), d: d.deleted || {}, s: d.settings || {}, sa: d.settingsAt || "" });
+function merge(a, b) {
+  const deleted = { ...(a.deleted || {}) };
+  Object.entries(b.deleted || {}).forEach(([id, t]) => { if (!deleted[id] || t > deleted[id]) deleted[id] = t; });
+  const byId = new Map();
+  [...(a.events || []), ...(b.events || [])].forEach(e => { if (!e || !e.id) return; const cur = byId.get(e.id); if (!cur || String(e.updatedAt || "") > String(cur.updatedAt || "")) byId.set(e.id, e); });
+  const events = [...byId.values()].filter(e => !(deleted[e.id] && deleted[e.id] >= String(e.updatedAt || "")));
+  const useB = String(b.settingsAt || "") > String(a.settingsAt || "");
+  return { app: "dakwah-planner", version: 1, events, deleted, settings: { ...(useB ? b.settings : a.settings) }, settingsAt: useB ? b.settingsAt : a.settingsAt };
+}
+function applyMerged(m) {
+  state.events = m.events.map(migrate); state.deleted = m.deleted;
+  state.settings = { org: "", logo: "", currency: "RM", theme: "auto", ...(m.settings || {}) }; state.settingsAt = m.settingsAt || "";
+}
+async function findOrCreateGist() {
+  for (let page = 1; page <= 30; page++) {
+    const list = await gh(`/gists?per_page=100&page=${page}`);
+    const hit = list.find(g => g.files && g.files[FILE]); if (hit) return hit.id;
+    if (list.length < 100) break;
+  }
+  const g = await gh("/gists", { method: "POST", body: JSON.stringify({ description: DESC, public: false, files: { [FILE]: { content: JSON.stringify(snapshot()) } } }) });
+  return g.id;
+}
+async function readRemote() {
+  const g = await gh(`/gists/${sync.gistId}`); const f = g.files && g.files[FILE]; if (!f) return null;
+  const text = f.truncated ? await (await fetch(f.raw_url, { cache: "no-store" })).text() : f.content;
+  try { return JSON.parse(text); } catch (_) { return null; }
+}
+async function syncNow() {
+  if (!sync.token) return;
+  if (sync.running) { sync.again = true; return; }
+  sync.running = true; sync.again = false; setSync("syncing");
+  try {
+    if (!sync.gistId) { sync.gistId = await findOrCreateGist(); saveSyncCfg(); }
+    let remote;
+    try { remote = await readRemote(); }
+    catch (e) { if (e.status === 404) { sync.gistId = await findOrCreateGist(); saveSyncCfg(); remote = await readRemote(); } else throw e; }
+    remote = remote || { events: [], deleted: {} };
+    const local = snapshot(), merged = merge(local, remote);
+    if (sig(merged) !== sig(local) && !draft) { applyMerged(merged); persistLocal(); if (state.tab !== "poster" || !document.activeElement || !document.activeElement.dataset.po) render(); }
+    if (sig(merged) !== sig(remote)) await gh(`/gists/${sync.gistId}`, { method: "PATCH", body: JSON.stringify({ files: { [FILE]: { content: JSON.stringify(merged) } } }) });
+    sync.last = nowIso(); saveSyncCfg(); setSync("ok");
+  } catch (e) {
+    if (e.status === 401) setSync("error", "GitHub didn't accept the key. It may have expired. Open Sync and connect again with a new key.");
+    else if (e.status === 403 || e.status === 404) setSync("error", "The key can't use Gists. Make a new key with the “gist” box ticked.");
+    else if (e.status === 429) setSync("error", "GitHub asked to slow down. It will try again shortly.");
+    else setSync("offline", "No internet connection. Changes are kept on this device and will sync when you're back online.");
+  } finally { sync.running = false; if (sync.again) syncNow(); }
+}
+function scheduleSync() { if (!sync.token) return; clearTimeout(sync.timer); sync.timer = setTimeout(syncNow, 1200); }
+const ago = iso => { if (!iso) return "never"; const s = Math.round((Date.now() - new Date(iso)) / 1000); if (s < 45) return "just now"; const m = Math.round(s / 60); if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 24) return h + " h ago"; return new Date(iso).toLocaleString(); };
+function setSync(status, msg) {
+  sync.status = status; sync.msg = msg || "";
+  const btn = $("#sync-btn"); btn.dataset.s = status;
+  $("#sync-text").textContent = { off: "Connect sync", idle: "Sync", syncing: "Syncing…", ok: "Synced", offline: "Offline", error: "Sync problem" }[status] || "Sync";
+  btn.title = status === "ok" ? "Last synced " + ago(sync.last) : sync.msg || "";
+  if (status === "error") banner(sync.msg, "warn"); else if (status === "ok") banner(null);
+  if (document.getElementById("sync-live")) fillSyncModal();
+}
+function openSyncModal() {
+  const root = $("#modal-root"), lastFocus = document.activeElement;
+  root.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
+    <div class="sheet-head"><div><div class="kick">Phone ⇄ laptop</div><h2 id="s-title">Sync your programmes</h2></div><button type="button" class="x" id="s-close" aria-label="Close">×</button></div>
+    <div class="sheet-body" id="sync-live"></div></div></div>`;
+  const close = () => { root.innerHTML = ""; document.removeEventListener("keydown", onKey); if (lastFocus && lastFocus.focus) lastFocus.focus(); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  $("#s-close").onclick = close;
+  $("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") close(); });
+  fillSyncModal();
+}
+function fillSyncModal() {
+  const box = document.getElementById("sync-live"); if (!box) return;
+  if (!sync.token) {
+    box.innerHTML = `<p style="margin-top:0">Your programmes are saved in a private file on your GitHub account. Every device you connect reads and saves that same file. (Poster background photos stay on the device you added them on.)</p>
+      <ol class="steps"><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Dakwah%20Planner%20sync" target="_blank" rel="noopener">Make a GitHub key</a>. Set <b>Expiration</b> to <b>No expiration</b>, leave only <b>gist</b> ticked, tap <b>Generate token</b> and copy it.</li><li>Paste it here and tap Connect. Do the same on your other device.</li></ol>
+      <div class="field"><label for="s-token">GitHub key</label><input id="s-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"><span class="err" id="s-err" hidden></span></div>
+      <div style="margin-top:10px"><button class="btn primary" type="button" id="s-connect">Connect</button></div>`;
+    $("#s-connect").onclick = async () => {
+      const v = $("#s-token").value.trim(), err = $("#s-err"), b = $("#s-connect");
+      if (!v) { err.textContent = "Paste your GitHub key first."; err.hidden = false; return; }
+      b.disabled = true; b.textContent = "Connecting…"; err.hidden = true; sync.token = v;
+      try {
+        const me = await gh("/user"); sync.login = me.login || ""; sync.gistId = ""; saveSyncCfg();
+        await syncNow(); if (sync.status === "error") throw Object.assign(new Error(), { status: 403 });
+        toast("Sync is on"); fillSyncModal();
+      } catch (e) {
+        sync.token = ""; sync.login = ""; saveSyncCfg(); setSync("off");
+        const er = $("#s-err"), bb = $("#s-connect"); if (!er) return; $("#s-token").value = v;
+        er.textContent = e.status === 401 ? "That key didn't work. Check you copied all of it." : e.status === 403 ? "That key can't use Gists. Make a new one with “gist” ticked." : "Couldn't reach GitHub. Check your internet and try again.";
+        er.hidden = false; bb.disabled = false; bb.textContent = "Connect";
+      }
+    };
+    setTimeout(() => { const i = $("#s-token"); i && i.focus(); }, 0);
+    return;
+  }
+  const label = { idle: "Waiting", syncing: "Syncing…", ok: "Up to date", offline: "Offline, will sync later", error: "Needs attention" }[sync.status] || "";
+  box.innerHTML = `<dl class="kv"><dt>Status</dt><dd>${esc(label)}</dd><dt>Last synced</dt><dd>${esc(ago(sync.last))}</dd><dt>GitHub account</dt><dd>${esc(sync.login || "—")}</dd>
+      <dt>Data file</dt><dd>${sync.gistId ? `<a href="https://gist.github.com/${encodeURIComponent(sync.gistId)}" target="_blank" rel="noopener">Open on GitHub</a>` : "—"}</dd></dl>
+    ${sync.msg ? `<p class="note" style="color:var(--warn)">${esc(sync.msg)}</p>` : ""}
+    <div class="quick" style="margin-top:12px"><button class="btn primary" type="button" id="s-now">Sync now</button><button class="btn danger" type="button" id="s-off">Turn off sync on this device</button></div>`;
+  $("#s-now").onclick = () => syncNow();
+  const off = $("#s-off");
+  off.onclick = () => {
+    if (!off.classList.contains("armed")) { off.classList.add("armed"); off.textContent = "Tap again to turn off"; return; }
+    sync.token = ""; sync.gistId = ""; sync.login = ""; sync.last = ""; saveSyncCfg(); setSync("off"); banner(null); fillSyncModal(); toast("Sync turned off. Programmes stay on this device.");
+  };
+}
+document.addEventListener("click", e => { if (e.target.closest("#sync-btn")) openSyncModal(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); });
+window.addEventListener("online", () => syncNow());
+setInterval(() => { if (document.visibilityState === "visible" && !sync.running) syncNow(); }, 60000);
+
+/* ---------- boot ---------- */
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) { const d = JSON.parse(raw); applyMerged({ events: Array.isArray(d.events) ? d.events : [], deleted: d.deleted || {}, settings: d.settings, settingsAt: d.settingsAt }); }
+} catch (_) { banner("This browser is blocking storage, so programmes can't be saved. Turn off Private Browsing and reopen the app.", "warn"); }
+try { const t = localStorage.getItem("dakwah-tab"); if (TABS.some(x => x[0] === t)) state.tab = t; } catch (_) {}
+render();
+setSync(sync.token ? "idle" : "off");
+syncNow();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
