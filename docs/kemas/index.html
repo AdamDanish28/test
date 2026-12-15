@@ -2078,7 +2078,7 @@ ${IMG_HELPER}`;
           <div id="m-plnote" style="margin-top:8px"></div>
         </fieldset>
         <fieldset data-pane="money"><legend>Money (${esc(state.currency)})</legend><div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
-          <div class="field"><label for="f-adjust">Discount / extra</label><input id="f-adjust" name="adjust" type="number" step="0.01" inputmode="decimal" value="${esc(draft.adjust)}"><span class="help">For the whole order. Minus for a discount, e.g. -50</span></div>
+          <div class="field"><label for="f-adjamt">Discount or extra charge</label><div style="display:flex;gap:6px"><select id="f-adjkind" name="adjkind" class="inp" style="max-width:150px" aria-label="Discount or extra charge"><option value="discount" ${num(draft.adjust) < 0 || !num(draft.adjust) ? "selected" : ""}>Discount</option><option value="extra" ${num(draft.adjust) > 0 ? "selected" : ""}>Extra charge</option></select><input id="f-adjamt" name="adjamt" type="number" min="0" step="0.01" inputmode="decimal" value="${num(draft.adjust) ? esc(Math.abs(num(draft.adjust))) : ""}" placeholder="0"></div><span class="help">For the whole order. Discount takes it off the total, extra charge adds it.</span></div>
           <div class="field"><label for="f-extra">Other costs</label><input id="f-extra" name="extra" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.extra)}"><span class="help">Delivery, setup, packaging</span></div>
           <div class="field"><label for="f-paid" id="f-paid-label">Paid so far</label><input id="f-paid" name="paid" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.paid)}"><span class="help">Deposits + payments</span></div>
         </div>
@@ -2144,7 +2144,9 @@ ${IMG_HELPER}`;
     function drawLines() { $("#m-lines").innerHTML = linesHTML(); updCalc(); }
     function readTop() {
       const f = form.elements;
-      ["name", "client", "contact", "due", "printer", "shirt", "base", "fabric", "bigSell", "adjust", "extra", "paid", "notes"].forEach(k => (draft[k] = f[k].value));
+      ["name", "client", "contact", "due", "printer", "shirt", "base", "fabric", "bigSell", "extra", "paid", "notes"].forEach(k => (draft[k] = f[k].value));
+      const amt = Math.abs(num(f.adjamt.value));
+      draft.adjust = amt ? String(f.adjkind.value === "discount" ? -amt : amt) : "";
       draft.name = draft.name.trim();
     }
     function updCalc() {
