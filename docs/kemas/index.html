@@ -452,6 +452,8 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     return num(p.base) + num(pick(pl.fabrics, p.fabric).price) + num(pick(pl.collars, line.collar).price) + (pl.sleeves && line.sleeve ? num(pick(pl.sleeves, line.sleeve).price) : 0)
       + (line.addons || []).reduce((a, id) => a + num(((pl.addons || []).find(x => x.id === id) || {}).price), 0);
   }
+  const discOf = p => (p.discount != null && p.discount !== "" ? Math.abs(num(p.discount)) : (p.discount == null && num(p.adjust) < 0 ? -num(p.adjust) : 0));
+  const chargeOf = p => (p.charge != null && p.charge !== "" ? Math.abs(num(p.charge)) : (p.charge == null && num(p.adjust) > 0 ? num(p.adjust) : 0));
   function bigSellOf(p) { return p.bigSell != null && String(p.bigSell).trim() !== "" ? num(p.bigSell) : num((p.pl || state.priceList || {}).big); }
   const priceSetup = d => ({ ...(d.form || {}), bigSell: bigSellOf(d), bigFrom: (d.pl || state.priceList || {}).bigFrom || "3XL" });
   function lineCalc(p, line) {
@@ -1825,8 +1827,8 @@ ${IMG_HELPER}`;
     meas.font = `400 21px ${F}`;
     const rowLines = rows.map(r => wrapText(meas, r.desc, colItem - 10));
     const tableH = 70 + rows.reduce((a, r, i) => a + 46 + rowLines[i].length * 28 + 18, 0);
-    const adj = num(p.adjust), paid = num(p.paid);
-    const totalsH = 60 + 52 + (adj ? 46 : 0) + 96 + (paid ? 92 : 0);
+    const disc = discOf(p), chg = chargeOf(p), paid = num(p.paid);
+    const totalsH = 60 + 52 + (disc ? 46 : 0) + (chg ? 46 : 0) + 96 + (paid ? 92 : 0);
     const bottomH = Math.max(qr ? 420 : 260, 320);
     const H = Math.max(1754, 520 + tableH + totalsH + bottomH + 200);
     const c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -1869,7 +1871,8 @@ ${IMG_HELPER}`;
     const tline = (label, val, bold) => { y += 46; x.font = `${bold ? 700 : 400} 24px ${F}`; x.fillStyle = INK; x.fillText(label, lx, y); x.textAlign = "right"; x.fillText(val, W - M, y); x.textAlign = "left"; };
     y += 20;
     tline("Jumlah kecil", rm(sub), true);
-    if (adj) tline(adj < 0 ? "Diskaun" : "Caj tambahan", rm(adj));
+    if (disc) tline("Diskaun", rm(-disc));
+    if (chg) tline("Caj tambahan", rm(chg));
     y += 30; x.fillStyle = INK; x.fillRect(lx - 30, y, W - M - lx + 30 + M, 80);
     x.fillStyle = "#ffffff"; x.font = `800 32px ${F}`; x.fillText("JUMLAH", lx, y + 52); x.textAlign = "right"; x.fillText(rm(c0.sale), W - M - 10, y + 52); x.textAlign = "left";
     y += 80;
@@ -2015,7 +2018,8 @@ ${IMG_HELPER}`;
     } else if (p.shirt) out.push(`Shirt: ${p.shirt}`);
     out.push(`Total: ${c.q} pcs`);
     if (withPrices) {
-      if (num(p.adjust)) out.push(`${num(p.adjust) < 0 ? "Discount" : "Adjustment"}: ${money(num(p.adjust))}`);
+      if (discOf(p)) out.push(`Discount: −${money(discOf(p))}`);
+      if (chargeOf(p)) out.push(`Extra charge: ${money(chargeOf(p))}`);
       out.push(`Total price: ${money(c.sale)}`);
       if (c.paid) out.push(`Paid: ${money(c.paid)}`);
       if (c.paid) out.push(`Balance: ${c.balance > 0 ? money(c.balance) : "Fully paid"}`);
@@ -2078,7 +2082,8 @@ ${IMG_HELPER}`;
           <div id="m-plnote" style="margin-top:8px"></div>
         </fieldset>
         <fieldset data-pane="money"><legend>Money (${esc(state.currency)})</legend><div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
-          <div class="field"><label for="f-adjamt">Discount or extra charge</label><div style="display:flex;gap:6px"><select id="f-adjkind" name="adjkind" class="inp" style="max-width:150px" aria-label="Discount or extra charge"><option value="discount" ${num(draft.adjust) < 0 || !num(draft.adjust) ? "selected" : ""}>Discount</option><option value="extra" ${num(draft.adjust) > 0 ? "selected" : ""}>Extra charge</option></select><input id="f-adjamt" name="adjamt" type="number" min="0" step="0.01" inputmode="decimal" value="${num(draft.adjust) ? esc(Math.abs(num(draft.adjust))) : ""}" placeholder="0"></div><span class="help">For the whole order. Discount takes it off the total, extra charge adds it.</span></div>
+          <div class="field"><label for="f-disc">Discount (${esc(state.currency)})</label><input id="f-disc" name="discount" type="number" min="0" step="0.01" inputmode="decimal" value="${discOf(draft) ? esc(discOf(draft)) : ""}" placeholder="0"><span class="help">Taken off the total</span></div>
+          <div class="field"><label for="f-charge">Extra charge (${esc(state.currency)})</label><input id="f-charge" name="charge" type="number" min="0" step="0.01" inputmode="decimal" value="${chargeOf(draft) ? esc(chargeOf(draft)) : ""}" placeholder="0"><span class="help">Added to the total, e.g. delivery</span></div>
           <div class="field"><label for="f-extra">Other costs</label><input id="f-extra" name="extra" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.extra)}"><span class="help">Delivery, setup, packaging</span></div>
           <div class="field"><label for="f-paid" id="f-paid-label">Paid so far</label><input id="f-paid" name="paid" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.paid)}"><span class="help">Deposits + payments</span></div>
         </div>
@@ -2145,8 +2150,10 @@ ${IMG_HELPER}`;
     function readTop() {
       const f = form.elements;
       ["name", "client", "contact", "due", "printer", "shirt", "base", "fabric", "bigSell", "extra", "paid", "notes"].forEach(k => (draft[k] = f[k].value));
-      const amt = Math.abs(num(f.adjamt.value));
-      draft.adjust = amt ? String(f.adjkind.value === "discount" ? -amt : amt) : "";
+      draft.discount = f.discount.value === "" ? "" : String(Math.abs(num(f.discount.value)));
+      draft.charge = f.charge.value === "" ? "" : String(Math.abs(num(f.charge.value)));
+      const adj = Math.abs(num(draft.charge)) - Math.abs(num(draft.discount));
+      draft.adjust = adj ? String(adj) : "";
       draft.name = draft.name.trim();
     }
     function updCalc() {
