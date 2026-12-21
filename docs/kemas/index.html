@@ -2270,7 +2270,8 @@ ${IMG_HELPER}`;
         b.disabled = true; b.textContent = closing ? "Closing…" : "Reopening…";
         gsFetch(draft, { action: "accepting", open: closing ? "0" : "1", msg })
           .then(snap => {
-            if (typeof snap.accepting !== "boolean") throw new Error("Your Google script is an older version. Copy the script again (Form setup & script), paste it in Apps Script and deploy a new version, then try again.");
+            if (!("accepting" in snap)) throw new Error("The web app is still running the old script. In Apps Script: Deploy → Manage deployments → ✏️ → Version: New version → Deploy. Then try again.");
+            if (typeof snap.accepting !== "boolean") throw new Error("Google couldn't read your main form's status. Open the main form once in Google Forms to check it still exists, then try again.");
             applySnapshot(draft, snap); drawGs(); drawAgents(); drawBuyers(); drawLines();
             toast(snap.accepting ? "Orders reopened on every form. Tap Save to keep it." : "Orders closed on every form. Tap Save to keep it.");
           })
