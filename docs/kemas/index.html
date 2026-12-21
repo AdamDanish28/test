@@ -1382,18 +1382,25 @@ function snapshot_() {
 }
 
 // Opens or closes the main form and every agent's form together.
+// Each form is handled on its own, so one stubborn form doesn't stop the rest.
 function setAccepting_(open, message) {
   var props = PropertiesService.getScriptProperties();
-  var forms = [FormApp.openById(props.getProperty("DIRECT_FORM_ID"))];
+  var list = [{ code: "DIRECT", id: props.getProperty("DIRECT_FORM_ID") }];
   sheet_().getSheetByName("Agents").getDataRange().getValues().slice(1).forEach(function (r) {
-    if (String(r[0]) === "DIRECT" || !r[3]) return;
-    try { forms.push(FormApp.openByUrl(String(r[3]))); } catch (e) { Logger.log("Couldn't open the form for " + r[0] + ": " + e); }
+    if (String(r[0]) !== "DIRECT" && r[3]) list.push({ code: String(r[0]), url: String(r[3]) });
   });
-  forms.forEach(function (f) {
-    f.setAcceptingResponses(open);
-    if (!open && message) f.setCustomClosedFormMessage(message);
+  var done = 0, failed = [], noMessage = [];
+  list.forEach(function (x) {
+    var f;
+    try { f = x.id ? FormApp.openById(x.id) : FormApp.openByUrl(x.url); }
+    catch (e) { failed.push(x.code + " (can't open the form: " + ((e && e.message) || e) + ")"); return; }
+    try { if (typeof f.isPublished === "function" && !f.isPublished()) f.setPublished(true); } catch (e) {}
+    try { f.setAcceptingResponses(open); done++; }
+    catch (e) { failed.push(x.code + " (" + ((e && e.message) || e) + ")"); return; }
+    if (!open && message) { try { f.setCustomClosedFormMessage(message); } catch (e) { noMessage.push(x.code); } }
   });
-  Logger.log((open ? "Opened " : "Closed ") + forms.length + " form(s).");
+  Logger.log((open ? "Opened " : "Closed ") + done + " of " + list.length + " form(s)." + (failed.length ? " Failed: " + failed.join("; ") : "") + (noMessage.length ? " Closed without the custom message: " + noMessage.join(", ") : ""));
+  return { done: done, total: list.length, failed: failed, noMessage: noMessage };
 }
 
 // Run these by hand if you ever need to, without the app.
@@ -1405,12 +1412,15 @@ function doGet(e) {
   if (p.key !== CONFIG.key) return out_({ ok: false, error: "wrong key" });
   try {
     if (!PropertiesService.getScriptProperties().getProperty("SHEET_ID")) return out_({ ok: false, error: "Run setup first" });
-    if (p.action === "accepting") setAccepting_(p.open === "1", p.msg || "");
+    var result = null;
+    if (p.action === "accepting") result = setAccepting_(p.open === "1", p.msg || "");
     if (p.action === "agents") {
       try { syncAgents_(JSON.parse(p.list || "[]")); }
       catch (err) { return out_({ ok: false, error: "Making agent forms stopped: " + String((err && err.message) || err) + ". Agents made before this point are saved; try again." }); }
     }
-    return out_(snapshot_());
+    var snap = snapshot_();
+    if (result) snap.result = result;
+    return out_(snap);
   } catch (err) { return out_({ ok: false, error: String((err && err.message) || err) }); }
 }
 
@@ -2273,7 +2283,12 @@ ${IMG_HELPER}`;
             if (!("accepting" in snap)) throw new Error("The web app is still running the old script. In Apps Script: Deploy → Manage deployments → ✏️ → Version: New version → Deploy. Then try again.");
             if (typeof snap.accepting !== "boolean") throw new Error("Google couldn't read your main form's status. Open the main form once in Google Forms to check it still exists, then try again.");
             applySnapshot(draft, snap); drawGs(); drawAgents(); drawBuyers(); drawLines();
-            toast(snap.accepting ? "Orders reopened on every form. Tap Save to keep it." : "Orders closed on every form. Tap Save to keep it.");
+            const r = snap.result;
+            if (r && (r.failed.length || r.noMessage.length)) {
+              const m = $("#gs-msg"); m.className = "err";
+              m.textContent = `${closing ? "Closed" : "Opened"} ${r.done} of ${r.total} forms.` + (r.failed.length ? ` Couldn't change: ${r.failed.join("; ")}.` : "") + (r.noMessage.length ? ` Closed, but without your message: ${r.noMessage.join(", ")}.` : "");
+            }
+            toast(r ? `${closing ? "Closed" : "Reopened"} ${r.done} of ${r.total} forms. Tap Save to keep it.` : (snap.accepting ? "Orders reopened on every form. Tap Save to keep it." : "Orders closed on every form. Tap Save to keep it."));
           })
           .catch(err => { b.disabled = false; b.classList.remove("armed"); b.textContent = closing ? "Close orders" : "Reopen orders"; const m = $("#gs-msg"); m.className = "err"; m.textContent = err.message; });
         return;
