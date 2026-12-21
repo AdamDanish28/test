@@ -1375,15 +1375,37 @@ function refreshAll() { rebuildAll_(sheet_()); Logger.log("ALL tab refreshed.");
 function snapshot_() {
   var ss = sheet_(), m = merged_(ss);
   try { rebuildAll_(ss, m); } catch (e) {}
-  return { ok: true, sheetUrl: ss.getUrl(), header: m.header, rows: m.rows,
+  var accepting = null;
+  try { accepting = FormApp.openById(PropertiesService.getScriptProperties().getProperty("DIRECT_FORM_ID")).isAcceptingResponses(); } catch (e) {}
+  return { ok: true, sheetUrl: ss.getUrl(), header: m.header, rows: m.rows, accepting: accepting,
     agents: m.agents.map(function (r) { return { code: r[0], name: r[1], formUrl: r[2], editUrl: r[3], orders: Number(r[4]) || 0 }; }) };
 }
+
+// Opens or closes the main form and every agent's form together.
+function setAccepting_(open, message) {
+  var props = PropertiesService.getScriptProperties();
+  var forms = [FormApp.openById(props.getProperty("DIRECT_FORM_ID"))];
+  sheet_().getSheetByName("Agents").getDataRange().getValues().slice(1).forEach(function (r) {
+    if (String(r[0]) === "DIRECT" || !r[3]) return;
+    try { forms.push(FormApp.openByUrl(String(r[3]))); } catch (e) { Logger.log("Couldn't open the form for " + r[0] + ": " + e); }
+  });
+  forms.forEach(function (f) {
+    f.setAcceptingResponses(open);
+    if (!open && message) f.setCustomClosedFormMessage(message);
+  });
+  Logger.log((open ? "Opened " : "Closed ") + forms.length + " form(s).");
+}
+
+// Run these by hand if you ever need to, without the app.
+function closeOrders() { setAccepting_(false, "Tempahan telah ditutup. Terima kasih atas sokongan anda!"); }
+function openOrders() { setAccepting_(true); }
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.key !== CONFIG.key) return out_({ ok: false, error: "wrong key" });
   try {
     if (!PropertiesService.getScriptProperties().getProperty("SHEET_ID")) return out_({ ok: false, error: "Run setup first" });
+    if (p.action === "accepting") setAccepting_(p.open === "1", p.msg || "");
     if (p.action === "agents") {
       try { syncAgents_(JSON.parse(p.list || "[]")); }
       catch (err) { return out_({ ok: false, error: "Making agent forms stopped: " + String((err && err.message) || err) + ". Agents made before this point are saved; try again." }); }
@@ -1417,6 +1439,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
   // Merge what Google sent: agent form links, and orders not seen before. Returns how many orders are new.
   function applySnapshot(d, snap) {
     d.gs = { ...(d.gs || {}), sheetUrl: snap.sheetUrl || (d.gs || {}).sheetUrl, lastSync: new Date().toISOString(), rows: (snap.rows || []).length };
+    if (typeof snap.accepting === "boolean") d.gs.accepting = snap.accepting;
     d.agents = d.agents || [];
     (snap.agents || []).forEach(sa => {
       if (sa.code === "DIRECT") { d.gs.directUrl = sa.formUrl; d.gs.directEdit = sa.editUrl; return; }
@@ -1488,7 +1511,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
           <div><div class="k">Unpaid</div><div class="v">${esc(money(Math.max(0, c.balance)))}</div></div>
         </div>
         ${rows ? `<div class="tablebox mini"><table><thead><tr><th>Agent</th><th class="num">Orders</th><th class="num">Pcs</th><th class="num">Sales</th><th class="num">Commission</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
-        <div class="drop-foot"><span class="grow">${con ? `Synced with Google ${esc(ago(p.gs.lastSync))}` : "Not connected to Google Forms yet. Open it to set up."}</span>
+        <div class="drop-foot"><span class="grow">${con ? `${p.gs.accepting === false ? `<span class="chip bad" style="margin-right:6px">Orders closed</span>` : ""}Synced with Google ${esc(ago(p.gs.lastSync))}` : "Not connected to Google Forms yet. Open it to set up."}</span>
           ${con && p.gs.sheetUrl ? `<a class="btn small" href="${esc(p.gs.sheetUrl)}" target="_blank" rel="noopener">Open orders sheet</a>` : ""}
           ${agentsOf(p).length ? `<button class="btn small" type="button" data-board="${esc(p.id)}">Leaderboard</button>` : ""}
           ${con ? `<button class="btn small" type="button" data-dropsync="${esc(p.id)}">Sync now</button>` : ""}
@@ -2217,10 +2240,15 @@ ${IMG_HELPER}`;
         return;
       }
       box.innerHTML = `<div class="gs-box">
-        <div class="bstats" style="margin:0"><span class="chip ok">Connected</span><span class="chip">Synced ${esc(ago(g.lastSync))}</span><span class="chip">${num(g.rows)} rows in the sheet</span></div>
+        <div class="bstats" style="margin:0"><span class="chip ok">Connected</span>${g.accepting === false ? `<span class="chip bad">Orders closed</span>` : g.accepting === true ? `<span class="chip ok">Taking orders</span>` : ""}<span class="chip">Synced ${esc(ago(g.lastSync))}</span><span class="chip">${num(g.rows)} rows in the sheet</span></div>
         <div class="gs-links">${g.sheetUrl ? `<a href="${esc(g.sheetUrl)}" target="_blank" rel="noopener">Open orders sheet</a>` : ""}${g.directUrl ? `<a href="${esc(g.directUrl)}" target="_blank" rel="noopener">Main order form</a><button type="button" class="linkbtn" data-gs="copydirect">Copy main form link</button>` : ""}</div>
         <div class="share-row"><button type="button" class="btn small primary" data-gs="sync">Sync orders now</button><button type="button" class="btn small" data-gs="setup">Form setup &amp; script</button></div>
-        <p class="note" id="gs-msg">New orders from every agent's form come in when you sync. The Self shirt projects tab also syncs by itself when you open it.</p></div>`;
+        <p class="note" id="gs-msg">New orders from every agent's form come in when you sync. The Self shirt projects tab also syncs by itself when you open it.</p>
+        <fieldset class="pl-sec" style="margin-top:8px"><legend>Open or close orders</legend>
+          <p class="note">Closes or reopens your main form and every agent's form at once.</p>
+          ${g.accepting === false ? "" : `<div class="field"><label for="gs-closemsg">Message people see when it's closed</label><input id="gs-closemsg" value="${esc(g.closedMsg || "Tempahan telah ditutup. Terima kasih atas sokongan anda!")}"></div>`}
+          <div class="share-row">${g.accepting === false ? `<button type="button" class="btn small primary" data-gs="open">Reopen orders</button>` : `<button type="button" class="btn small danger" data-gs="close">Close orders</button>`}</div>
+        </fieldset></div>`;
     }
     drawGs();
     $("#m-kind").addEventListener("click", e => {
@@ -2234,6 +2262,21 @@ ${IMG_HELPER}`;
       const b = e.target.closest("[data-gs]"); if (!b) return;
       const act = b.dataset.gs;
       if (act === "setup") { readTop(); openFormMaker(draft, setup => { draft.form = setup; }, () => { drawGs(); drawAgents(); drawBuyers(); drawLines(); }); return; }
+      if (act === "close" || act === "open") {
+        const closing = act === "close";
+        if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = closing ? "Tap again to close every form" : "Tap again to reopen every form"; return; }
+        const msgIn = $("#gs-closemsg"), msg = msgIn ? msgIn.value.trim() : "";
+        if (msgIn) draft.gs.closedMsg = msg;
+        b.disabled = true; b.textContent = closing ? "Closing…" : "Reopening…";
+        gsFetch(draft, { action: "accepting", open: closing ? "0" : "1", msg })
+          .then(snap => {
+            if (typeof snap.accepting !== "boolean") throw new Error("Your Google script is an older version. Copy the script again (Form setup & script), paste it in Apps Script and deploy a new version, then try again.");
+            applySnapshot(draft, snap); drawGs(); drawAgents(); drawBuyers(); drawLines();
+            toast(snap.accepting ? "Orders reopened on every form. Tap Save to keep it." : "Orders closed on every form. Tap Save to keep it.");
+          })
+          .catch(err => { b.disabled = false; b.classList.remove("armed"); b.textContent = closing ? "Close orders" : "Reopen orders"; const m = $("#gs-msg"); m.className = "err"; m.textContent = err.message; });
+        return;
+      }
       if (act === "copydirect") { copyText(draft.gs.directUrl).then(() => toast("Main form link copied")); return; }
       if (act === "sync") {
         b.disabled = true; b.textContent = "Syncing…";
