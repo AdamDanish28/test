@@ -20,6 +20,7 @@ A job board for shirt projects. Track every project from design to delivery, alo
 - **Projects**: client, contact, due date, printer, shirt details, quantity by size (XS–3XL), price and cost per shirt, other costs, amount paid, notes and stage history.
 - **All jobs**: search and filter by stage.
 - **Money**: sales, costs, profit, collected and owed, a 6-month chart, who still owes you, and profit per project.
+- **Designs to Google Drive** (Money tab): every design photo is copied into *KEMAS Content Materials › 5 Final designs (from app)*, one folder per project, through a small Apps Script web app you deploy once.
 - Works offline, has dark mode, and installs on your phone as an app.
 
 ## Live link
