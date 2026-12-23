@@ -114,7 +114,7 @@
      "text": "Follow\nuntuk design\nseterusnya."
     }
    ],
-   "status": "approved"
+   "status": "draft"
   },
   {
    "id": "d1-story-undi",
@@ -135,7 +135,7 @@
      ]
     }
    ],
-   "status": "approved"
+   "status": "draft"
   },
   {
    "id": "d2-poster-kolar",
@@ -159,7 +159,7 @@
      ]
     }
    ],
-   "status": "approved"
+   "status": "draft"
   },
   {
    "id": "d3-reel-legacy",
@@ -253,7 +253,7 @@
      "text": "Uni mana\nlepas ni?"
     }
    ],
-   "status": "approved"
+   "status": "draft"
   },
   {
    "id": "d3-story-tag",
@@ -270,7 +270,7 @@
      "sub": "Post gambar, tag @kemas.apparel.\nKami repost."
     }
    ],
-   "status": "approved"
+   "status": "draft"
   },
   {
    "id": "d4-carousel-designs",
@@ -330,7 +330,7 @@
      "sub": "DM \"JERSEY\" dengan nama kelab.\nFollow untuk konsep baru."
     }
    ],
-   "status": "approved"
+   "status": "draft"
   },
   {
    "id": "d5-reel-macam-mana",
@@ -411,7 +411,7 @@
      "text": "DM\n“JERSEY”."
     }
    ],
-   "status": "approved"
+   "status": "draft"
   },
   {
    "id": "d5-story-dm",
@@ -428,7 +428,7 @@
      "image": "out/shirts/retro.png"
     }
    ],
-   "status": "approved"
+   "status": "draft"
   },
   {
    "id": "d6-poster-2027",
@@ -445,7 +445,7 @@
      "image": "out/shirts/malam.png"
     }
    ],
-   "status": "approved"
+   "status": "draft"
   }
  ]
 }
