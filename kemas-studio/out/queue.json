@@ -1,62 +1,45 @@
 [
  {
-  "id": "d2-poster-kolar",
-  "kind": "poster",
-  "status": "approved",
-  "caption": "Team round neck atau team kolar?\n\nDua-dua UM Legacy Edition. Corak sama, EST. 1905 di belakang, cuma leher yang lain.\n\nKomen \"ROUND\" atau \"KOLAR\", lepas tu tag kawan yang selalu pilih salah 😌\n\nFollow @kemas.apparel untuk drop seterusnya.\n\n#kemasapparel #jerseymalaysia #jerseycustom #universitimalaya #umlegacy",
-  "song": null,
-  "due_utc": "2026-12-26T13:00:00Z",
-  "media": [
-   "https://raw.githubusercontent.com/AdamDanish28/test/0f0868f56b55c6221b9f16bc313a6ee64ef49602/kemas-studio/out/media/d2-poster-kolar.jpg"
-  ]
- },
- {
-  "id": "d3-reel-legacy",
+  "id": "d1-reel-pilih-satu",
   "kind": "reel",
   "status": "approved",
-  "caption": "117 helai ditempah untuk UM Legacy Edition. Ini sebabnya.\n\nCrest emas di dada. EST. 1905 di belakang. Bangunan kampus dilukis garis demi garis di bawah.\n\nTerima kasih semua yang tempah 🖤 Dah dapat jersey korang? Tag @kemas.apparel, kami repost.\n\nUni atau kolej mana patut dapat edisi seterusnya? Komen bawah.\n\n#kemasapparel #jerseymalaysia #jerseycustom #universitimalaya #umlegacy",
+  "caption": "4 baju. Semua kami design. Korang pilih yang mana? 👇\n\nA. UM Legacy, round neck\nB. UM Legacy, kolar\nC. ASiD 2026, krim\nD. ASiD 2026, maroon\n\nKomen huruf korang, lepas tu tag kawan yang taste dia lain 😌\n\nNak satu untuk kelab korang? DM \"JERSEY\". Konsultasi design percuma, MOQ 10 helai.\n\n#kemasapparel #jerseymalaysia #jerseycustom #bajukelab #kelabuniversiti",
   "song": {
-   "audioId": "1039098790480932",
-   "title": "Drift Skunk",
+   "audioId": "643389928404502",
+   "title": "Phonk (Reels Sound - Before And After)",
    "type": "music",
-   "displayArtist": "Company Money"
+   "displayArtist": "POTG"
   },
-  "due_utc": "2026-12-27T13:00:00Z",
+  "due_utc": "2026-12-25T13:00:00Z",
   "media": [
-   "https://raw.githubusercontent.com/AdamDanish28/test/0f0868f56b55c6221b9f16bc313a6ee64ef49602/kemas-studio/out/media/d3-reel-legacy.mp4"
+   "https://raw.githubusercontent.com/AdamDanish28/test/90180d9fbfafce70834a42782ede974e36212001/kemas-studio/out/media/d1-reel-pilih-satu.mp4"
   ]
  },
  {
-  "id": "d3-story-tag",
+  "id": "d1-story-undi",
   "kind": "story",
   "status": "approved",
   "caption": "",
   "song": null,
-  "due_utc": "2026-12-27T13:30:00Z",
+  "due_utc": "2026-12-25T13:30:00Z",
   "media": [
-   "https://raw.githubusercontent.com/AdamDanish28/test/0f0868f56b55c6221b9f16bc313a6ee64ef49602/kemas-studio/out/media/d3-story-tag.jpg"
+   "https://raw.githubusercontent.com/AdamDanish28/test/90180d9fbfafce70834a42782ede974e36212001/kemas-studio/out/media/d1-story-undi.jpg"
   ]
  },
  {
-  "id": "d5-story-dm",
-  "kind": "story",
+  "id": "d5-reel-macam-mana",
+  "kind": "reel",
   "status": "approved",
-  "caption": "",
-  "song": null,
-  "due_utc": "2026-12-29T13:30:00Z",
+  "caption": "Nak buat jersey kelab tapi tak tahu nak mula dari mana? Simpan reel ni.\n\n1. Hantar idea. Lakaran atas tisu pun boleh.\n2. Kami design. Konsultasi percuma.\n3. Kami sediakan borang order. Tak payah kira saiz dalam group WhatsApp.\n4. Print, siap, agih.\n\nMOQ 10 helai je. DM \"JERSEY\" untuk mula. Tag AJK yang kena buat kerja ni 😂\n\n#kemasapparel #jerseymalaysia #jerseycustom #ajk #kelabuniversiti",
+  "song": {
+   "audioId": "662632801555917",
+   "title": "Change The Game (feat. Plum Soul)",
+   "type": "music",
+   "displayArtist": "Jumbo"
+  },
+  "due_utc": "2026-12-29T13:00:00Z",
   "media": [
-   "https://raw.githubusercontent.com/AdamDanish28/test/0f0868f56b55c6221b9f16bc313a6ee64ef49602/kemas-studio/out/media/d5-story-dm.jpg"
-  ]
- },
- {
-  "id": "d6-poster-2027",
-  "kind": "poster",
-  "status": "approved",
-  "caption": "2027 dah dekat. Kelab mana patut dapat baju baru?\n\nTag kelab, kolej atau team korang. Kami design untuk mana-mana kelab. Konsultasi percuma, MOQ 10 helai. DM \"JERSEY\" untuk mula.\n\nFollow @kemas.apparel supaya tak terlepas.\n\n#kemasapparel #jerseymalaysia #jerseycustom #kelabuniversiti #2027",
-  "song": null,
-  "due_utc": "2026-12-30T13:00:00Z",
-  "media": [
-   "https://raw.githubusercontent.com/AdamDanish28/test/0f0868f56b55c6221b9f16bc313a6ee64ef49602/kemas-studio/out/media/d6-poster-2027.jpg"
+   "https://raw.githubusercontent.com/AdamDanish28/test/90180d9fbfafce70834a42782ede974e36212001/kemas-studio/out/media/d5-reel-macam-mana.mp4"
   ]
  }
 ]

@@ -6,8 +6,10 @@
 - Captions are casual Malay ("korang", "kami") with English where students use it. At most 5 hashtags.
 - No bought followers, follow/unfollow bots or mass DMs.
 - After any change: build, look at the output, then run `studio.py check`.
+- Do not repeat a shirt within a post, and rotate designs between posts (owner's request).
+- Leave out the Petronas F1 shirt (Mercedes, F1 and Petronas trademarks) unless the owner confirms they have the rights.
 - Show only KEMAS's own shirt designs, supplied by the owner. Never invent designs.
-- The owner supplies designs, videos, logo and references in the Google Drive folder "KEMAS Content Materials". Look there first and use only what is in it. Do not reuse designs from old Instagram posts without asking.
+- The owner supplies designs, videos, logo and references in the Google Drive folder "KEMAS Content Materials". Look there first and use only what is in it. On 24 Dec 2026 the owner also cleared the designs already on the KEMAS Instagram; `cutout_feed.py` cuts them out (UMS, Data Science, Agriscience, UNIMAS, UniSZA, UTM, FBIM).
 - Reels use trending Gen Z songs attached through Buffer (`search_instagram_audio`). This needs Instagram connected to Buffer through Facebook Login.
 - The owner's only job is to approve. Do the rest: choose, edit, write, pick the song, schedule.
 - In Drive, never open buyers' payment receipts or the contact lists. Designs are in "5 Final designs (from app)".
