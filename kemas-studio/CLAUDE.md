@@ -19,6 +19,7 @@
 - `plan.json` is not in git: the repo is public and it holds captions for unapproved client designs. `review.py` puts the current `plan.json` in the private artifact; restore from there if the container was reset.
 - House style from now on (the owner's references, 24 Dec 2026): framed rounded card, huge white slanted title crossing the frame, script word over it, front and back of the shirt together, angled shards and halftone, vertical text down the sides, colour chips, bottom row with MOQ and DM. Templates `drop`, `vote`; reel scenes `flash`, `dropr`, `grid`, `say`. Also liked: real shirts photographed flat or worn, short feedback clips, dark fabric close-ups with a small logo. Use the style only, never other brands' logos, slogans, claims or designs.
 - Reels should follow the owner's reference video (confirmed 24 Dec 2026): dark, slow push-ins, moving light, small logo, quick cuts. Scenes `film`, `cross`, `board`. Fabric movement and people come only from the owner's real clips, never faked.
-- When a scheduled post is remade, the old one stays in Buffer until the owner approves the new one; then replace it.
+- When a scheduled post is remade, the old one stays in Buffer until the owner approves the new one; then replace it. If the owner asked for the change on the page, take the old one out of the queue at once.
+- Read the page's answers at the start of every turn: the owner often answers without saying "done".
 - Never show the designs listed in `hold` in `plan.json`: they are unpublished. Check every shirt in a post against it, approved posts included.
 - The approval page does not alert Claude. The owner sends "done" in the chat; read the database then. Tell them this whenever you ask for approval.
