@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Build the owner's approval page from plan.json: review.py OUTDIR (then publish the folder as the artifact).
+Approvals are saved in the page's db as approvals/<post id> = {status, note, v}. An approval counts only while v matches."""
+import hashlib, html, json, shutil, sys
+from datetime import datetime
+from pathlib import Path
+import studio
+R, O = studio.ROOT, Path(sys.argv[1]); shutil.rmtree(O, ignore_errors=True); O.mkdir(parents=True)
+e = html.escape; posts = studio.load_plan()["posts"]
+NAME = {"reel": "Reel", "poster": "Poster", "carousel": "Carousel", "story": "Story"}
+
+
+def version(p):
+    h = hashlib.sha256(json.dumps([p.get("caption"), p["when"], p.get("song")]).encode())
+    for f in studio.media_files(p): h.update(f.read_bytes())
+    return h.hexdigest()[:12]
+
+
+def card(p):
+    fs = studio.media_files(p); i = p["id"]; t = datetime.fromisoformat(p["when"]); alts = p.get("alt", [])
+    alt = lambda k: e(alts[k] if k < len(alts) else p["title"])
+    for f in fs: shutil.copy(f, O / f.name)
+    if p["kind"] == "reel":
+        shutil.copy(R / f"out/media/{i}-cover.jpg", O)
+        m = f'<video controls playsinline preload="none" poster="{i}-cover.jpg" src="{i}.mp4" aria-label="{alt(0)}"></video>'
+        s = p["song"]; m2 = f'<p class="song"><b>Song: {e(s["title"])}</b> by {e(s["displayArtist"])}. The video is silent here; Buffer adds the song when it posts. <a href="https://www.instagram.com/reels/audio/{s["audioId"]}/" target="_blank" rel="noopener">Listen on Instagram</a></p>'
+    elif len(fs) > 1:
+        m = f'<div class="car" id="car-{i}" tabindex="0" role="region" aria-label="{len(fs)} slides, swipe sideways">' + "".join(f'<img src="{f.name}" alt="Slide {k + 1} of {len(fs)}: {alt(k)}" loading="lazy" width="1080" height="1350">' for k, f in enumerate(fs)) + f'</div><div class="nav"><button type="button" data-go="-1" data-car="car-{i}">Previous</button><span aria-hidden="true">{len(fs)} slides</span><button type="button" data-go="1" data-car="car-{i}">Next</button></div>'; m2 = ""
+    else:
+        w, h = (1080, 1920) if p["kind"] == "story" else (1080, 1350)
+        m = f'<img src="{fs[0].name}" alt="{alt(0)}" loading="lazy" width="{w}" height="{h}">'; m2 = ""
+    cap = f'<details open><summary>Caption</summary><p class="cap" lang="ms">{e(p["caption"])}</p></details>' if p.get("caption") else '<p class="cap">Stories have no caption.</p>'
+    return f'''<article id="{i}" data-v="{version(p)}" class="{p["kind"]}" aria-labelledby="h-{i}"><div class="media">{m}</div><div class="info"><p class="when">{t:%A %-d %b}, {t.hour - 12}:{t:%M} pm · {NAME[p["kind"]]}</p><h2 id="h-{i}">{e(p["title"])}</h2>{m2}{cap}
+<div class="act"><button type="button" class="ok" data-ok="{i}" aria-pressed="false" disabled>Approve</button><button type="button" class="ch" data-ch="{i}" aria-expanded="false" aria-controls="f-{i}" disabled>Ask for a change</button></div>
+<form id="f-{i}" data-form="{i}" hidden><label for="n-{i}">What should change?</label><textarea id="n-{i}" rows="3"></textarea><button type="submit" class="ok">Send change</button></form><p class="st" id="s-{i}" role="status"></p></div></article>'''
+
+
+def tile(p):
+    t = datetime.fromisoformat(p["when"]); f = f'{p["id"]}-cover.jpg' if p["kind"] == "reel" else studio.media_files(p)[0].name
+    return f'<li><a href="#{p["id"]}"><img src="{f}" alt="" loading="lazy"><span><b>{e(p["title"])}</b>{t:%a %-d %b}, {t.hour - 12}:{t:%M} pm · {NAME[p["kind"]]}</span><em id="t-{p["id"]}">Waiting</em></a></li>'
+
+
+CSS = '''@font-face{font-family:Oswald;src:url(oswald.woff2);font-weight:200 700}@font-face{font-family:"Public Sans";src:url(public-sans.woff2);font-weight:100 900}
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:#14110e;color:#f3ece0;font:17px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2,b,button,summary{font-family:Oswald,Impact,sans-serif}h1,h2{line-height:1.1;margin:0;font-weight:700}h1{font-size:clamp(34px,9vw,52px)}h2{font-size:29px}
+header,main{max-width:1080px;margin:auto;padding:0 16px}header{padding-top:24px}header p{max-width:60ch;margin:10px 0 18px}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 28px}
+li a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;min-height:70px;color:inherit;text-decoration:none;border-bottom:1px solid #4a4036}li img{width:52px;height:52px;object-fit:cover;border-radius:4px}
+li b{display:block;font-size:18px;line-height:1.25;font-weight:600}li span{font-size:15px;color:#d8ccb9}li b{color:#f3ece0}em{font-style:normal;font-weight:700;font-size:15px;color:#e5bd74}em.y{color:#8fe3b0}em.c{color:#ffb59a}
+article{padding:36px 0 40px;border-bottom:1px solid #4a4036;display:grid;gap:18px}.media img,video{width:100%;height:auto;display:block;border-radius:6px;background:#000}video{aspect-ratio:9/16;max-height:82vh;object-fit:contain}.story .media img{max-width:340px;margin:auto}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px}.media .car img{flex:0 0 90%;width:90%;scroll-snap-align:start}.nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.when{margin:0 0 4px;color:#e5bd74;font-weight:600}.song{margin:12px 0 0}a{color:#f0cd8b}summary{font-size:19px;padding:12px 0;min-height:48px;cursor:pointer}.cap{white-space:pre-line;margin:0 0 10px;overflow-wrap:anywhere}
+button{font-size:19px;font-weight:600;min-height:52px;padding:8px 20px;border-radius:6px;border:2px solid #e5bd74;background:none;color:#f3ece0;cursor:pointer;touch-action:manipulation}button.ok{background:#e5bd74;color:#14110e}button[aria-pressed=true]{background:#8fe3b0;border-color:#8fe3b0}button:disabled{opacity:.55;cursor:default}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}form{margin-top:16px;display:grid;gap:10px}form[hidden]{display:none}label{font-weight:700}textarea{font:17px/1.5 "Public Sans",sans-serif;width:100%;padding:12px;border-radius:6px;border:2px solid #b9a88e;background:#fff;color:#14110e}.st{margin:12px 0 0;min-height:1.5em}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}.bar{position:fixed;inset:auto 0 0;background:#2a221b;border-top:2px solid #e5bd74;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:20px}.bar p{margin:0;font-weight:700}
+@media(min-width:760px){article{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px}}@media(max-width:380px){.act{grid-template-columns:1fr}}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}'''
+JS = '''{const $=i=>document.getElementById(i),A=[...document.querySelectorAll('article')],S={};let col=null,done=false;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const draw=()=>{let n=0;for(const a of A){const d=S[a.id],cur=d&&d.v===a.dataset.v?d:null,ok=cur?.status==='approved',ch=cur?.status==='change';n+=ok;const b=a.querySelector('[data-ok]'),t=$('t-'+a.id);b.setAttribute('aria-pressed',ok);b.textContent=ok?'Approved':'Approve';t.textContent=ok?'Approved':ch?'Change asked':'Waiting';t.className=ok?'y':ch?'c':'';$('s-'+a.id).textContent=ok?'Approved. Tap again to undo.':ch?'Change asked: '+cur.note:d?'This post changed since your last answer. Please check it again.':''}
+$('count').textContent=n+' of '+A.length+' approved';const all=$('all');all.disabled=!col||n===A.length;all.textContent=n===A.length?'All approved':'Approve the rest'};
+const save=async(id,status,note)=>{const s=$('s-'+id);s.textContent='Saving…';try{await col.doc(id).set({status,note:note||'',v:$(id).dataset.v,at:new Date().toISOString()});return true}catch{draw();s.textContent='That did not save. Check your connection and try again.';return false}};
+const off=()=>{if(done)return;$('msg').textContent='Approve buttons are not available in this view. Open this page while signed in to Claude, or reply in the chat.'};
+document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.ok){const on=b.getAttribute('aria-pressed')==='true';b.disabled=true;await save(b.dataset.ok,on?'waiting':'approved');b.disabled=false}
+else if(b.dataset.ch){const f=$('f-'+b.dataset.ch);f.hidden=!f.hidden;b.setAttribute('aria-expanded',!f.hidden);if(!f.hidden)f.querySelector('textarea').focus()}
+else if(b.dataset.car){const c=$(b.dataset.car);c.scrollBy({left:b.dataset.go*c.clientWidth*.92,behavior:still?'auto':'smooth'})}
+else if(b.id==='all'){b.disabled=true;for(const a of A){const d=S[a.id];if(d&&d.v===a.dataset.v&&d.status!=='waiting')continue;if(!await save(a.id,'approved'))break}draw()}});
+document.addEventListener('submit',async ev=>{ev.preventDefault();const id=ev.target.dataset.form,t=$('n-'+id),v=t.value.trim();if(!v){t.focus();$('s-'+id).textContent='Write what should change first.';return}if(await save(id,'change',v)){t.value='';try{localStorage.removeItem('n-'+id)}catch{}ev.target.hidden=true;const c=$(id).querySelector('[data-ch]');c.setAttribute('aria-expanded','false');c.focus()}});
+document.querySelectorAll('textarea').forEach(t=>{try{t.value=localStorage.getItem(t.id)||''}catch{}t.oninput=()=>{try{localStorage.setItem(t.id,t.value)}catch{}}});
+draw();setTimeout(off,10000);(async()=>{const db=await window.claude?.use?.('db');if(!db)return off();const c=db.collection('approvals');c.onSnapshot(q=>{for(const k in S)delete S[k];for(const d of q.docs)S[d.id]=d.data();if(!q.metadata?.fromCache&&!done){done=true;col=c;$('msg').textContent='';document.querySelectorAll('.act button').forEach(b=>b.disabled=false)}draw()},off)})().catch(off)}'''
+for f in ("oswald", "public-sans"): shutil.copy(R / f"assets/fonts/{f}.woff2", O)
+shutil.copy(R / "plan.json", O)   # private backup: unapproved plans are not pushed to the public repo
+(O / "index.html").write_text(f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>KEMAS post approvals</title>
+<meta name="claude:search" content="Approval page for KEMAS APPAREL Instagram posts. Lists each reel, poster, carousel and story with its date, caption and song, and has buttons to approve a post or ask for a change. Phone-first, dark brown and gold. A social media content calendar and sign-off board.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>{CSS}</style></head><body>
+<header><h1>Approve your posts</h1><p>Tap a post to see it, then approve it or ask for a change. Times are Malaysia time. Nothing is posted until you approve it.</p><nav aria-label="All posts"><ul>{"".join(map(tile, posts))}</ul></nav></header>
+<main>{"".join(map(card, posts))}</main>
+<div class="bar"><div><p id="count" role="status"></p><p id="msg" role="status" style="font-weight:500;font-size:15px"></p></div><button type="button" class="ok" id="all" disabled>Approve the rest</button></div><script>{JS}</script></body></html>''')
+print("\n".join(sorted(f.name for f in O.iterdir())))

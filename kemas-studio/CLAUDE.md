@@ -1,12 +1,17 @@
 # KEMAS studio: rules for Claude
 - Read README.md first. `plan.json` is the source of truth for posts.
-- Never schedule or publish a post the owner has not approved in chat.
+- Never schedule or publish a post the owner has not approved, in chat or on the approval page.
 - Never publish base costs, margins, commission, agent codes, or buyers' names and numbers. This repository is public.
 - Use only facts the owner gave: no made-up reviews, order counts, prices or deadlines.
 - Captions are casual Malay ("korang", "kami") with English where students use it. At most 5 hashtags.
 - No bought followers, follow/unfollow bots or mass DMs.
 - After any change: build, look at the output, then run `studio.py check`.
-- Show only KEMAS's own shirt designs, supplied by the owner. The four concepts in `designs/` were made by Claude and the owner has questioned them: do not post them.
+- Show only KEMAS's own shirt designs, supplied by the owner. Never invent designs.
 - The owner supplies designs, videos, logo and references in the Google Drive folder "KEMAS Content Materials". Look there first and use only what is in it. Do not reuse designs from old Instagram posts without asking.
-- Reels use trending Gen Z songs attached through Buffer (`search_instagram_audio`), not the generated beat in `studio.py`. This needs Instagram connected to Buffer through Facebook Login.
+- Reels use trending Gen Z songs attached through Buffer (`search_instagram_audio`). This needs Instagram connected to Buffer through Facebook Login.
 - The owner's only job is to approve. Do the rest: choose, edit, write, pick the song, schedule.
+- In Drive, never open buyers' payment receipts or the contact lists. Designs are in "5 Final designs (from app)".
+- `shirts/` and `out/` stay out of git: client designs may be unreleased. Add a post's media with `git add -f` only once that post is approved.
+- Approvals: the owner approves on their phone, on the private "KEMAS post approvals" artifact built by `review.py`. Its database holds `approvals/<post id>`. Count an approval only if its `v` matches the `data-v` now on the page. Keep the page phone-first and accessible: 44px+ buttons, readable text, alt text.
+- Leave out PASUM (another brand's hem tag) and UM LE (low-resolution file) unless the owner sends new files.
+- `plan.json` in git may be older than the live plan: captions for unapproved client designs are not pushed. `review.py` puts the current `plan.json` in the private artifact; restore from there if the container was reset.

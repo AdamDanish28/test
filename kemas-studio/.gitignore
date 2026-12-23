@@ -1,6 +1,6 @@
 __pycache__/
 inbox/*
 !inbox/README.md
+shirts/
 out/*
-!out/media/
 !out/queue.json

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """KEMAS studio: shirt designs, posters, reels and the posting queue.
 
-  studio.py shirts              put every designs/*.svg on a shirt
+  studio.py shirts              cut the owner's mockups out of their backgrounds
   studio.py build [post-id ...] make the media for plan.json (all posts by default)
   studio.py footage FILE        cut a raw video into a branded reel (see --help)
   studio.py check               test everything against Instagram's limits
   studio.py queue               write out/queue.json, what the scheduler needs
 """
-import argparse, json, re, shutil, subprocess, sys, tempfile, wave
+import argparse, json, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -40,48 +40,6 @@ def render(jobs):
         run("node", ROOT / "render.js", "jobs", f.name)
     finally:
         Path(f.name).unlink()
-
-
-# ---------------------------------------------------------------- music
-def music(path, seconds, bpm=120, root=45, seed=0):
-    """Original backing beat, so there is no licence to worry about."""
-    sr, rng = 44100, np.random.default_rng(seed)
-    n = int(seconds * sr); out = np.zeros(n + sr); beat = 60 / bpm
-    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-
-    def put(at, sig, g=1.0):
-        i = int(at * sr)
-        if i < n:
-            sig = sig[:len(out) - i]; out[i:i + len(sig)] += sig * g
-    t = np.arange(int(.32 * sr)) / sr
-    kick = np.sin(2 * np.pi * (48 * t + 9 * (1 - np.exp(-t * 32)))) * np.exp(-t * 11)
-    t2 = np.arange(int(.16 * sr)) / sr
-    clap = np.diff(rng.normal(size=len(t2) + 1)) * np.exp(-t2 * 30) * .5
-    t3 = np.arange(int(.05 * sr)) / sr
-    hat = np.diff(rng.normal(size=len(t3) + 2), 2) * np.exp(-t3 * 95) * .22
-    chords = [(0, 3, 7, 10), (-4, 0, 3, 7), (3, 7, 10, 14), (-2, 2, 5, 10)]
-    bar, k = 0.0, 0
-    while bar < seconds:
-        ch = chords[k % 4]
-        for b in range(4):
-            put(bar + b * beat, kick, .95)
-            if b % 2: put(bar + b * beat, clap, .5)
-            for h in (0, .5, .75) if b == 3 else (0, .5): put(bar + (b + h) * beat, hat, .55 if h else .3)
-        for step in (0, .75, 1.5, 2.5, 3.25):
-            d = np.arange(int(beat * .55 * sr)) / sr; f = hz(root + ch[0] - 12)
-            put(bar + step * beat, np.tanh(2.2 * np.sin(2 * np.pi * f * d)) * np.exp(-d * 5), .34)
-        d = np.arange(int(4 * beat * sr)) / sr
-        pump = .35 + .65 * np.clip((d % beat) / beat * 1.7, 0, 1)
-        env = np.minimum(d / .03, 1) * np.minimum((d[-1] - d) / .05, 1)
-        put(bar, sum(np.sin(2 * np.pi * hz(root + 12 + c) * d) + .35 * np.sin(4 * np.pi * hz(root + 12 + c) * d * 1.003) for c in ch) * pump * env, .055)
-        for s in range(8):
-            d = np.arange(int(.22 * sr)) / sr
-            put(bar + s * beat / 2, np.sin(2 * np.pi * hz(root + 24 + ch[rng.integers(4)]) * d) * np.exp(-d * 17), .11)
-        bar += 4 * beat; k += 1
-    out = out[:n]; fade = int(.35 * sr); out[-fade:] *= np.linspace(1, 0, fade)
-    out = np.tanh(out * 1.1); out = out / np.abs(out).max() * .84
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype("<i2").tobytes())
 
 
 # ---------------------------------------------------------------- footage
@@ -153,16 +111,16 @@ def build_reel(p):
         with ThreadPoolExecutor(4) as ex:
             parts = list(ex.map(lambda a: scene_video(a[1], a[0], tmp), enumerate(scenes)))
         (tmp / "list.txt").write_text("".join(f"file '{x}'\n" for x in parts))
-        total = sum(s["dur"] for s in scenes); m = p.get("music", {}); talk = [s for s in scenes if s.get("speech")]
-        music(tmp / "m.wav", total, m.get("bpm", 120), m.get("root", 45), m.get("seed", 0))
-        inputs, filt, mix, at = ["-i", tmp / "m.wav"], [f"[1:a]volume={.16 if talk else .9}[m]"], ["[m]"], 0.0
+        total = sum(s["dur"] for s in scenes); talk = any(s.get("speech") for s in scenes)
+        # No music in the file: the song in p["song"] is attached through Buffer, so Instagram's licence covers it
+        inputs, filt, mix, at = ["-f", "lavfi", "-t", str(total), "-i", "anullsrc=r=44100:cl=stereo"], ["[1:a]anull[m]"], ["[m]"], 0.0
         for s in scenes:
             if s.get("speech"):
                 k = 1 + len(mix)
                 inputs += ["-ss", str(s["at"]), "-t", str(s["dur"]), "-i", ROOT / s["clip"]]
                 filt.append(f"[{k}:a]adelay={int(at * 1000)}:all=1[v{k}]"); mix.append(f"[v{k}]")
             at += s["dur"]
-        filt.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0,apad,atrim=0:{total},loudnorm=I=-14:TP=-1.5,aresample=44100[a]")
+        filt.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0,apad,atrim=0:{total}{',loudnorm=I=-14:TP=-1.5' if talk else ''},aresample=44100[a]")
         run("ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", 0, "-i", tmp / "list.txt", *inputs, "-filter_complex", ";".join(filt),
             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", total, "-movflags", "+faststart", dst)
     run("ffmpeg", "-y", "-v", "error", "-ss", p.get("cover_at", 1), "-i", dst, "-frames:v", 1, "-q:v", 3, MEDIA / f"{p['id']}-cover.jpg")
@@ -177,9 +135,7 @@ def media_files(p):
 
 def build(posts):
     MEDIA.mkdir(parents=True, exist_ok=True)
-    if any("out/shirts" in json.dumps(p) for p in posts):
-        import shirts
-        for d in sorted((ROOT / "designs").glob("*.svg")): shirts.make(d.stem)
+    if not (ROOT / "out/cut/logo.png").exists(): run(sys.executable, ROOT / "cutout.py")
     for p in posts:
         if p["kind"] == "reel":
             build_reel(p)
@@ -204,6 +160,7 @@ def check(posts):
         blob = json.dumps(p).lower()
         for w in ("rm14", "commission", "komisen", "[", "todo"):
             if w in (cap.lower() if w == "[" else blob): e(f"contains '{w}'")
+        if p["kind"] == "reel" and not p.get("song") and not any(s.get("speech") for s in p["scenes"]): e("no song picked")
         when = datetime.fromisoformat(p["when"])
         if (p["kind"], when.date()) in last: e("second post of this kind on the same day")
         last[p["kind"], when.date()] = 1
@@ -223,12 +180,16 @@ def queue(posts):
     """Media URLs are pinned to the pushed commit, so a later edit can't change a scheduled post."""
     if not check(posts): sys.exit(1)
     git = lambda *a: run("git", "-C", ROOT, *a).decode().strip()
-    if git("status", "--porcelain", "--", "plan.json", "out/media"): sys.exit("Commit and push the media first.")
+    # out/media is ignored so unapproved designs never reach the public repo. Once approved: git add -f, commit, push.
+    posts = [p for p in posts if p["status"] == "approved"]; files = [str(f) for p in posts for f in media_files(p)]
+    if not posts: sys.exit("No approved posts.")
+    git("ls-files", "--error-unmatch", "--", *files)
+    if git("status", "--porcelain", "--", "plan.json", *files): sys.exit("Commit and push the media first.")
     sha = git("rev-parse", "HEAD")
     if not git("branch", "-r", "--contains", sha): sys.exit("Push the commit first: the scheduler downloads media from GitHub.")
     repo = re.search(r"([\w.-]+/[\w.-]+?)(?:\.git)?$", git("remote", "get-url", "origin"))[1]
     top = Path(git("rev-parse", "--show-toplevel"))
-    q = [{"id": p["id"], "kind": p["kind"], "status": p["status"], "caption": p.get("caption", ""),
+    q = [{"id": p["id"], "kind": p["kind"], "status": p["status"], "caption": p.get("caption", ""), "song": p.get("song"),
           "due_utc": datetime.fromisoformat(p["when"]).replace(tzinfo=ZoneInfo(BRAND["timezone"])).astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ"),
           "media": [f"https://raw.githubusercontent.com/{repo}/{sha}/{quote(str(f.relative_to(top)))}" for f in media_files(p)]} for p in posts]
     (ROOT / "out/queue.json").write_text(json.dumps(q, indent=1, ensure_ascii=False)); print(f"out/queue.json: {len(q)} posts")
@@ -268,9 +229,7 @@ if __name__ == "__main__":
     f.add_argument("--add", action="store_true", help="add it to plan.json as a draft")
     a = ap.parse_args()
     if a.cmd == "footage": footage(a)
-    elif a.cmd == "shirts":
-        import shirts
-        for d in sorted((ROOT / "designs").glob("*.svg")): print(shirts.make(d.stem))
+    elif a.cmd == "shirts": print(run(sys.executable, ROOT / "cutout.py").decode())
     else:
         posts = load_plan()["posts"]
         if a.cmd == "build":
