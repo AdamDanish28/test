@@ -30,3 +30,4 @@
 - UTP sleeves carry a dark chevron logo and a race-track outline of unknown origin. Ask before zooming in on them.
 - `cutout_feed.py` `PAIR` shirts had poster lettering over the hem, which is painted out. Keep hem close-ups short.
 - The UTM 2026 shirt with gold shoulders (`utm-gold`) is MAROON and gold, never "hitam/black" (owner, 24 Dec). Check colour names against the owner before writing them.
+- `um26-film` fades the front hem (poster lettering and a hem tag there); use `um26-whole` only for small whole-shirt views.
