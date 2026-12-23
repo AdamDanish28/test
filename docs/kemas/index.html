@@ -570,7 +570,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     try { localStorage.setItem(KEY, JSON.stringify({ projects: state.projects, deleted: state.deleted, currency: state.currency, currencyAt: state.currencyAt, priceList: state.priceList, priceListAt: state.priceListAt, savedAt: new Date().toISOString() })); }
     catch (e) { const err = new Error("save failed"); err.code = "quota_exceeded"; throw err; }
   }
-  function persist() { persistLocal(); scheduleSync(); }
+  function persist() { persistLocal(); scheduleSync(); scheduleDrive(); }
   async function saveProject(id, data) {
     data.updatedAt = new Date().toISOString();
     const before = state.projects.slice();
@@ -760,6 +760,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
         <tfoot><tr><td></td><td>Total</td><td class="num">${t.q}</td><td></td><td class="num">${esc(money(t.sale))}</td><td class="num">${esc(money(t.cost))}</td><td class="num ${t.profit >= 0 ? "pos" : "neg"}">${esc(money(t.profit))}</td><td class="num">${t.sale ? Math.round(t.profit / t.sale * 100) + "%" : "—"}</td></tr></tfoot>
       </table></div>` : ""}
       <div class="settings-row"><button class="btn small" type="button" data-pricelist>Edit cost list</button><span>What each shirt costs you: base cost, fabrics, collars and add-ons.</span></div>
+      <div class="settings-row"><button class="btn small" type="button" data-drive>Designs to Google Drive</button><span>${driveOf().url ? "On: new design photos are copied to Drive." : "Copy every design photo into your KEMAS Content Materials folder."}</span></div>
       <div class="settings-row"><label for="currency">Currency shown as</label><input id="currency" value="${esc(state.currency)}" maxlength="5"><span>e.g. RM, $, SGD</span></div>
       <div class="settings-row"><span>Projects sync through your GitHub when sync is on. A backup file is a spare copy.</span><button class="btn small" type="button" id="export-btn">Export backup</button><label class="btn small" for="import-file">Import backup</label><input id="import-file" type="file" accept="application/json,.json" hidden></div>`;
   }
@@ -2662,7 +2663,7 @@ ${IMG_HELPER}`;
     $("#plform").addEventListener("submit", e => {
       e.preventDefault();
       PL_SECTIONS.forEach(([k]) => { draft[k] = draft[k].filter(it => String(it.name).trim()); if (!draft[k].length) draft[k] = clone(DEFAULT_PL[k]); });
-      state.priceList = { ...draft, payment: state.priceList.payment }; state.priceListAt = new Date().toISOString();
+      state.priceList = { ...draft, payment: state.priceList.payment, biz: state.priceList.biz, drive: state.priceList.drive }; state.priceListAt = new Date().toISOString();
       try { persist(); } catch (_) { toast("Couldn't save the cost list."); return; }
       close(); render(); toast("Cost list saved");
     });
@@ -2697,6 +2698,157 @@ ${IMG_HELPER}`;
     try { persist(); toast("Currency updated"); } catch (_) { toast("Couldn't save the currency."); }
   });
 
+
+  /* ---------- design photos → Google Drive ---------- */
+  const DRIVE_FOLDER = "5 Final designs (from app)";
+  const driveOf = () => (state.priceList && state.priceList.drive) || {};
+  function saveDrive(patch) { state.priceList = { ...state.priceList, drive: { ...driveOf(), ...patch } }; state.priceListAt = new Date().toISOString(); persist(); }
+  function driveScript(key) {
+    return `// KEMAS APPAREL: puts design photos from the app into Google Drive.
+// Folder: KEMAS Content Materials > ${DRIVE_FOLDER} > one folder per project.
+var KEY = "${key}";
+var ROOT_NAME = "KEMAS Content Materials";
+var DESIGNS_NAME = "${DRIVE_FOLDER}";
+
+// Run this once (press Run) so Google asks for Drive permission.
+function setup() { Logger.log("Designs folder: " + designs_().getUrl()); }
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.key !== KEY) return out_({ ok: false, error: "wrong key" });
+  return out_({ ok: true, folderUrl: designs_().getUrl() });
+}
+
+function doPost(e) {
+  var b;
+  try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: "bad request" }); }
+  if (b.key !== KEY) return out_({ ok: false, error: "wrong key" });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var m = /^data:(image\\/[\\w.+-]+);base64,([\\s\\S]+)$/.exec(String(b.data || ""));
+    if (!m) return out_({ ok: false, error: "not a photo" });
+    var folder = child_(designs_(), String(b.folder || "Other").slice(0, 120));
+    var name = String(b.name || "design.jpg");
+    var it = folder.getFilesByName(name);
+    var file = it.hasNext() ? it.next() : null;
+    if (!file) {
+      file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name));
+    }
+    return out_({ ok: true, id: file.getId(), url: file.getUrl(), folderUrl: folder.getUrl() });
+  } finally { lock.releaseLock(); }
+}
+
+function root_() { var it = DriveApp.getFoldersByName(ROOT_NAME); return it.hasNext() ? it.next() : DriveApp.createFolder(ROOT_NAME); }
+function designs_() { return child_(root_(), DESIGNS_NAME); }
+function child_(parent, name) { var it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+`;
+  }
+  async function driveCall(cfg, body) {
+    let u;
+    try { u = new URL(cfg.url); } catch (_) { throw new Error("That web app link isn't valid."); }
+    if (!/^script\.google(usercontent)?\.com$/.test(u.hostname)) throw new Error("Paste the Web app URL from Apps Script. It starts with https://script.google.com/");
+    if (!body) u.searchParams.set("key", cfg.key);
+    let text;
+    try { text = await (await fetch(u.toString(), body ? { method: "POST", body: JSON.stringify({ key: cfg.key, ...body }), redirect: "follow" } : { cache: "no-store", redirect: "follow" })).text(); }
+    catch (_) { throw Object.assign(new Error("Couldn't reach the web app. Check your internet, and that Who has access is set to Anyone."), { net: true }); }
+    let j;
+    try { j = JSON.parse(text); } catch (_) { throw Object.assign(new Error(/<html|accounts\.google/i.test(text) ? "Google asked for a sign-in. Set the deployment's Who has access to Anyone." : "The web app didn't answer properly. Paste the script again and deploy a new version."), { fatal: true }); }
+    if (!j.ok) throw Object.assign(new Error(j.error === "wrong key" ? "The key doesn't match. Copy the script from the app again, paste it in Apps Script and deploy a new version." : (j.error || "Something went wrong in Apps Script.")), { fatal: j.error === "wrong key" });
+    return j;
+  }
+  const driveFolderName = p => [p.code, p.name].filter(Boolean).join(" ").replace(/[\\/:*?"<>|]+/g, "-").trim() || "Untitled project";
+  const driveFileName = (p, ph) => `${driveFolderName(p)} - ${String(ph.at || "").slice(0, 10) || "design"} - ${String(ph.id).slice(-5)}.jpg`;
+  const driveState = { busy: false, again: false, msg: "", last: "", timer: 0 };
+  const designPhotos = () => state.projects.flatMap(p => (p.photos || []).map(ph => ({ p, ph })));
+  async function pushDesigns() {
+    const cfg = driveOf();
+    if (!cfg.url || !cfg.key) return { sent: 0, left: 0 };
+    if (driveState.busy) { driveState.again = true; return null; }
+    driveState.busy = true; driveState.again = false;
+    let sent = 0, left = 0;
+    try {
+      for (const { p, ph } of designPhotos()) {
+        if (ph.drive) continue;
+        const data = await photoURL(ph);
+        if (!data) { left++; continue; }
+        try {
+          const r = await driveCall(cfg, { folder: driveFolderName(p), name: driveFileName(p, ph), data });
+          ph.drive = r.id; p.updatedAt = new Date().toISOString(); sent++; persistLocal();
+          if (r.folderUrl) driveState.folder = r.folderUrl;
+        } catch (e) { left++; driveState.msg = e.message; if (e.fatal || e.net) break; }
+      }
+      if (!left) driveState.msg = "";
+      driveState.last = new Date().toISOString();
+    } finally {
+      driveState.busy = false;
+      if (sent) { scheduleSync(); render(); }
+      const live = document.getElementById("drive-live"); if (live) fillDriveModal();
+      if (driveState.again) setTimeout(pushDesigns, 500);
+    }
+    return { sent, left };
+  }
+  function scheduleDrive() { if (!driveOf().url) return; clearTimeout(driveState.timer); driveState.timer = setTimeout(pushDesigns, 3000); }
+
+  function openDriveModal() {
+    if (!driveOf().key) saveDrive({ key: "kd" + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("") });
+    const root = $("#modal-root"); const lastFocus = document.activeElement;
+    root.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title">
+      <div class="sheet-head"><div><div class="code">GOOGLE DRIVE</div><h2 id="d-title">Designs to Drive</h2></div><button type="button" class="x" id="d-close" aria-label="Close">×</button></div>
+      <div class="sheet-body" id="drive-live"></div></div></div>`;
+    const close = () => { root.innerHTML = ""; document.removeEventListener("keydown", onKey); if (lastFocus && lastFocus.focus) lastFocus.focus(); };
+    const onKey = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", onKey);
+    $("#d-close").onclick = close;
+    $("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") close(); });
+    fillDriveModal();
+  }
+  async function copyText(t, what) { try { await navigator.clipboard.writeText(t); toast(what + " copied"); } catch (_) { toast("Couldn't copy. Long-press to copy instead."); } }
+  function fillDriveModal() {
+    const box = document.getElementById("drive-live"); if (!box) return;
+    const cfg = driveOf();
+    const all = designPhotos(), done = all.filter(x => x.ph.drive).length;
+    if (!cfg.url) {
+      box.innerHTML = `<p class="note" style="font-size:14px;color:var(--ink)">Every design photo you add to a project gets copied to <b>KEMAS Content Materials › ${esc(DRIVE_FOLDER)}</b>, one folder per project. You set this up once; your other devices pick it up through sync.</p>
+        <ol class="steps">
+          <li><button type="button" class="btn small primary" id="d-copy">Copy script</button></li>
+          <li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">a new Apps Script project</a> with the Google account that owns the KEMAS Content Materials folder. Delete what's there and paste.</li>
+          <li>Tap <b>Deploy › New deployment</b>. Type: <b>Web app</b>. Who has access: <b>Anyone</b>. Tap <b>Deploy</b> and allow access.</li>
+          <li>Copy the <b>Web app URL</b>, paste it below and tap Connect.</li>
+        </ol>
+        <div class="field"><label for="d-url">Web app URL</label><input id="d-url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"><span class="err" id="d-err" hidden></span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="d-connect">Connect</button></div>`;
+      $("#d-copy").onclick = () => copyText(driveScript(driveOf().key), "Script");
+      $("#d-connect").onclick = async () => {
+        const url = $("#d-url").value.trim(), err = $("#d-err"), b = $("#d-connect");
+        if (!url) { err.textContent = "Paste the Web app URL first."; err.hidden = false; return; }
+        b.disabled = true; b.textContent = "Connecting…"; err.hidden = true;
+        try {
+          const j = await driveCall({ url, key: driveOf().key });
+          saveDrive({ url, folderUrl: j.folderUrl || "" });
+          toast("Drive connected"); fillDriveModal(); pushDesigns();
+        } catch (e) { err.textContent = e.message; err.hidden = false; b.disabled = false; b.textContent = "Connect"; }
+      };
+      return;
+    }
+    box.innerHTML = `<dl class="kv">
+        <dt>Status</dt><dd>${driveState.busy ? "Sending…" : done === all.length ? "All designs are in Drive" : `${all.length - done} waiting`}</dd>
+        <dt>Design photos</dt><dd>${done} of ${all.length} in Drive</dd>
+        <dt>Folder</dt><dd>${cfg.folderUrl || driveState.folder ? `<a href="${esc(cfg.folderUrl || driveState.folder)}" target="_blank" rel="noopener" style="color:var(--accent)">Open in Drive</a>` : "—"}</dd>
+      </dl>
+      ${driveState.msg ? `<p class="note" style="color:var(--warn)">${esc(driveState.msg)}</p>` : ""}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="d-now" ${driveState.busy ? "disabled" : ""}>Send now</button><button class="btn small" type="button" id="d-copy">Copy script again</button><button class="btn danger" type="button" id="d-off">Disconnect</button></div>
+      <p class="note">New photos go to Drive a few seconds after you save a project, and when you open the app. Removing a photo here doesn't delete it from Drive.</p>`;
+    $("#d-now").onclick = async () => { const r = await pushDesigns(); if (r) toast(r.sent ? `${r.sent} photo${r.sent === 1 ? "" : "s"} sent to Drive` : r.left ? "Some photos couldn't be sent" : "Drive is up to date"); };
+    $("#d-copy").onclick = () => copyText(driveScript(cfg.key), "Script");
+    const off = $("#d-off");
+    off.onclick = () => {
+      if (!off.classList.contains("armed")) { off.classList.add("armed"); off.textContent = "Tap again to disconnect"; return; }
+      saveDrive({ url: "", folderUrl: "" }); fillDriveModal(); toast("Drive disconnected. Photos already there stay.");
+    };
+  }
+  document.addEventListener("click", e => { if (e.target.closest("[data-drive]")) openDriveModal(); });
 
   /* ---------- sync through a private GitHub Gist ---------- */
   const SYNC_KEY = "kemas-sync-v1", FILE = "kemas-data.json", DESC = "KEMAS APPAREL data (used by the KEMAS app, do not delete)";
@@ -2893,7 +3045,7 @@ ${IMG_HELPER}`;
     };
   }
   document.addEventListener("click", e => { if (e.target.closest("#sync-btn")) openSyncModal(); });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { syncNow(); scheduleDrive(); } });
   window.addEventListener("online", () => syncNow());
   setInterval(() => { if (document.visibilityState === "visible" && !sync.running) syncNow(); }, 60000);
 
@@ -2913,6 +3065,7 @@ ${IMG_HELPER}`;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     setSync(sync.token ? "idle" : "off");
     syncNow();
+    setTimeout(pushDesigns, 4000);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   }
   boot();
