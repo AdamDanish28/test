@@ -3,6 +3,7 @@
 - Never schedule or publish a post the owner has not approved, in chat or on the approval page.
 - Never publish base costs, margins, commission, agent codes, or buyers' names and numbers. This repository is public.
 - Use only facts the owner gave: no made-up reviews, order counts, prices or deadlines.
+- The 117 orders figure is NOT for UM Legacy (owner, 24 Dec 2026). Do not use it until the owner says which shirt it is.
 - Captions are casual Malay ("korang", "kami") with English where students use it. At most 5 hashtags.
 - No bought followers, follow/unfollow bots or mass DMs.
 - After any change: build, look at the output, then run `studio.py check`.
