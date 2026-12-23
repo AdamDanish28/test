@@ -29,3 +29,4 @@
 - UMS crest (feed `ums-0/1`): the ring lettering is misspelled in the mockup. No close-ups; whole-shirt views only until the owner sends a corrected file.
 - UTP sleeves carry a dark chevron logo and a race-track outline of unknown origin. Ask before zooming in on them.
 - `cutout_feed.py` `PAIR` shirts had poster lettering over the hem, which is painted out. Keep hem close-ups short.
+- The UTM 2026 shirt with gold shoulders (`utm-gold`) is MAROON and gold, never "hitam/black" (owner, 24 Dec). Check colour names against the owner before writing them.
