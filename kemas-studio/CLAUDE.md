@@ -24,3 +24,8 @@
 - Read the page's answers at the start of every turn: the owner often answers without saying "done".
 - Never show the designs listed in `hold` in `plan.json`: they are unpublished. Check every shirt in a post against it, approved posts included.
 - The approval page does not alert Claude. The owner sends "done" in the chat; read the database then. Tell them this whenever you ask for approval.
+
+## Mockup faults to keep off camera
+- UMS crest (feed `ums-0/1`): the ring lettering is misspelled in the mockup. No close-ups; whole-shirt views only until the owner sends a corrected file.
+- UTP sleeves carry a dark chevron logo and a race-track outline of unknown origin. Ask before zooming in on them.
+- `cutout_feed.py` `PAIR` shirts had poster lettering over the hem, which is painted out. Keep hem close-ups short.

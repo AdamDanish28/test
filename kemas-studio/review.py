@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 import studio
 R, O = studio.ROOT, Path(sys.argv[1]); shutil.rmtree(O, ignore_errors=True); O.mkdir(parents=True)
-e = html.escape; posts = studio.load_plan()["posts"]
+e = html.escape; posts = sorted(studio.load_plan()["posts"], key=lambda p: p["status"] == "scheduled")  # waiting ones first
 NAME = {"reel": "Reel", "poster": "Poster", "carousel": "Carousel", "story": "Story"}
 
 
