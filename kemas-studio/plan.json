@@ -2,7 +2,7 @@
  "goal": {
   "followers": 2000,
   "by": "2026-12-31",
-  "start": null
+  "start": "under 300 on 2026-12-24"
  },
  "posts": [
   {
@@ -15,7 +15,7 @@
     "root": 45,
     "seed": 1
    },
-   "caption": "Satu baju. Empat design. Korang pilih yang mana? 👇\n\nA. Songket\nB. Ombak\nC. Retro\nD. Malam\n\nKomen huruf korang. Follow @kemas.apparel, kami tunjuk design mana paling banyak undi.\n\nSemua ni konsep kami sendiri. Nak satu untuk kelab atau kolej korang? DM \"JERSEY\".\n\n#kemasapparel #jerseymalaysia #jerseycustom #designjersey #kelabuniversiti",
+   "caption": "Satu baju. Empat design. Korang pilih yang mana? 👇\n\nA. Songket\nB. Ombak\nC. Retro\nD. Malam\n\nKomen huruf korang. Follow @kemas.apparel untuk design seterusnya.\n\nSemua ni konsep kami sendiri. Nak satu untuk kelab atau kolej korang? DM \"JERSEY\".\n\n#kemasapparel #jerseymalaysia #jerseycustom #designjersey #kelabuniversiti",
    "scenes": [
     {
      "template": "swap",
@@ -111,10 +111,10 @@
      "template": "end",
      "dur": 2,
      "theme": "black",
-     "text": "Follow.\nTengok yang\nmana menang."
+     "text": "Follow\nuntuk design\nseterusnya."
     }
    ],
-   "status": "draft"
+   "status": "approved"
   },
   {
    "id": "d1-story-undi",
@@ -135,7 +135,7 @@
      ]
     }
    ],
-   "status": "draft"
+   "status": "approved"
   },
   {
    "id": "d2-poster-kolar",
@@ -159,7 +159,7 @@
      ]
     }
    ],
-   "status": "draft"
+   "status": "approved"
   },
   {
    "id": "d3-reel-legacy",
@@ -253,7 +253,7 @@
      "text": "Uni mana\nlepas ni?"
     }
    ],
-   "status": "draft"
+   "status": "approved"
   },
   {
    "id": "d3-story-tag",
@@ -270,7 +270,7 @@
      "sub": "Post gambar, tag @kemas.apparel.\nKami repost."
     }
    ],
-   "status": "draft"
+   "status": "approved"
   },
   {
    "id": "d4-carousel-designs",
@@ -330,7 +330,7 @@
      "sub": "DM \"JERSEY\" dengan nama kelab.\nFollow untuk konsep baru."
     }
    ],
-   "status": "draft"
+   "status": "approved"
   },
   {
    "id": "d5-reel-macam-mana",
@@ -411,7 +411,7 @@
      "text": "DM\n“JERSEY”."
     }
    ],
-   "status": "draft"
+   "status": "approved"
   },
   {
    "id": "d5-story-dm",
@@ -428,24 +428,24 @@
      "image": "out/shirts/retro.png"
     }
    ],
-   "status": "draft"
+   "status": "approved"
   },
   {
    "id": "d6-poster-2027",
    "kind": "poster",
    "when": "2026-12-30T21:00",
-   "caption": "2027 dah dekat. Kelab mana patut dapat jersey baru?\n\nTag kelab, kolej atau team korang. Kami pilih satu dari komen dan buat konsep design, kami post di sini.\n\nFollow @kemas.apparel supaya tak terlepas.\n\n#kemasapparel #jerseymalaysia #jerseycustom #kelabuniversiti #2027",
+   "caption": "2027 dah dekat. Kelab mana patut dapat jersey baru?\n\nTag kelab, kolej atau team korang. Kami design untuk mana-mana kelab. DM \"JERSEY\" untuk mula.\n\nFollow @kemas.apparel supaya tak terlepas.\n\n#kemasapparel #jerseymalaysia #jerseycustom #kelabuniversiti #2027",
    "slides": [
     {
      "template": "feature",
      "theme": "orange",
      "headline": "Tag kelab\nkorang.",
      "size": 196,
-     "sub": "Kami pilih satu dan design jerseynya.",
+     "sub": "Kami design untuk mana-mana kelab.",
      "image": "out/shirts/malam.png"
     }
    ],
-   "status": "draft"
+   "status": "approved"
   }
  ]
 }
