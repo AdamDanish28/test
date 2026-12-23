@@ -144,6 +144,11 @@ main { padding-block: 0 64px; }
 .photos:empty { display: none; }
 .ph { position: relative; aspect-ratio: 1; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--sunk); padding: 0; }
 .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph .badge.ok { background: var(--ok, #1f7a4d); }
+.dgroup { margin-bottom: 22px; }
+.dgroup h3 { font-size: 15px; margin: 0 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.dgroup h3 .code { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-weight: 500; }
+.dgroup h3 .linkbtn { font-size: 13px; }
 .ph .badge { position: absolute; left: 4px; bottom: 4px; font-family: var(--f-mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; }
 .viewer { position: fixed; inset: 0; z-index: 70; background: rgba(6,8,12,.94); display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 10px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 12px) max(12px, env(safe-area-inset-left, 0px)); }
 .viewer .vbar { display: flex; gap: 8px; align-items: center; color: #fff; }
@@ -362,8 +367,9 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     <nav class="tabs" role="tablist" aria-label="Views">
       <button id="tab-board" role="tab" data-tab="board" aria-selected="true">Board</button>
       <button id="tab-drops" role="tab" data-tab="drops" aria-selected="false"><span class="long">Self shirt projects</span><span class="short">Self shirts</span></button>
-      <button id="tab-jobs" role="tab" data-tab="jobs" aria-selected="false">All jobs</button>
+      <button id="tab-jobs" role="tab" data-tab="jobs" aria-selected="false"><span class="long">All jobs</span><span class="short">Jobs</span></button>
       <button id="tab-money" role="tab" data-tab="money" aria-selected="false">Money</button>
+      <button id="tab-designs" role="tab" data-tab="designs" aria-selected="false">Designs</button>
     </nav>
     <button class="sync-chip" id="sync-btn" type="button" data-s="off" aria-label="Sync between devices"><span class="dot"></span><span id="sync-text">Connect sync</span></button>
     <button class="btn primary" id="new-btn" type="button">+ <span class="long">New project</span><span class="short">New</span></button>
@@ -729,6 +735,20 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     });
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales and profit by month">${g}</svg>`;
   }
+  function renderDesigns() {
+    const cfg = driveOf();
+    const groups = state.projects.filter(p => (p.photos || []).length).sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+    const all = groups.flatMap(p => p.photos), done = all.filter(ph => ph.drive).length;
+    const status = !cfg.url ? `<span class="chip">Drive not connected</span>` : `<span class="chip ${done === all.length ? "ok" : ""}">${done} of ${all.length} in Drive</span>`;
+    const head = `<div class="viewhead"><div><h2>Designs</h2><p>Every design photo from your projects. ${cfg.url ? "New ones copy to your KEMAS Content Materials folder in Drive by themselves." : "Connect Google Drive to copy them into your KEMAS Content Materials folder."}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${status}${cfg.url && cfg.folderUrl ? `<a class="btn small" href="${esc(cfg.folderUrl)}" target="_blank" rel="noopener">Open Drive folder</a>` : ""}<button class="btn small ${cfg.url ? "" : "primary"}" type="button" data-drive>${cfg.url ? "Drive settings" : "Connect Google Drive"}</button></div></div>`;
+    if (!groups.length) return head + `<div class="empty-state"><h3>No design photos yet</h3><p>Open a project and add photos under Design photos. They show up here.</p></div>`;
+    return head + groups.map(p => `<section class="dgroup"><h3><span class="code">${esc(p.code || "")}</span>${esc(p.name || "Untitled")}<button type="button" class="linkbtn" data-open="${esc(p.id)}">Open project</button></h3>
+      <div class="photos">${p.photos.map((ph, i) => `<button type="button" class="ph" data-dview="${esc(p.id)}" data-i="${i}" aria-label="Open photo ${i + 1}"><img data-ph="${esc(ph.id)}" alt="">${cfg.url ? `<span class="badge ${ph.drive ? "ok" : ""}">${ph.drive ? "✓ Drive" : "waiting"}</span>` : ""}</button>`).join("")}</div></section>`).join("");
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-dview]"); if (!b) return;
+    const p = state.projects.find(x => x.id === b.dataset.dview); if (p) openViewer(p.photos.slice(), +b.dataset.i);
+  });
   function renderMoney() {
     const ps = state.projects;
     const t = ps.reduce((a, p) => { const c = calc(p); a.sale += c.sale; a.cost += c.cost; a.profit += c.profit; a.paid += Math.min(c.paid, c.sale || c.paid); a.bal += Math.max(0, c.balance); a.q += c.q; return a; }, { sale: 0, cost: 0, profit: 0, paid: 0, bal: 0, q: 0 });
@@ -760,7 +780,6 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
         <tfoot><tr><td></td><td>Total</td><td class="num">${t.q}</td><td></td><td class="num">${esc(money(t.sale))}</td><td class="num">${esc(money(t.cost))}</td><td class="num ${t.profit >= 0 ? "pos" : "neg"}">${esc(money(t.profit))}</td><td class="num">${t.sale ? Math.round(t.profit / t.sale * 100) + "%" : "—"}</td></tr></tfoot>
       </table></div>` : ""}
       <div class="settings-row"><button class="btn small" type="button" data-pricelist>Edit cost list</button><span>What each shirt costs you: base cost, fabrics, collars and add-ons.</span></div>
-      <div class="settings-row"><button class="btn small" type="button" data-drive>Designs to Google Drive</button><span>${driveOf().url ? "On: new design photos are copied to Drive." : "Copy every design photo into your KEMAS Content Materials folder."}</span></div>
       <div class="settings-row"><label for="currency">Currency shown as</label><input id="currency" value="${esc(state.currency)}" maxlength="5"><span>e.g. RM, $, SGD</span></div>
       <div class="settings-row"><span>Projects sync through your GitHub when sync is on. A backup file is a spare copy.</span><button class="btn small" type="button" id="export-btn">Export backup</button><label class="btn small" for="import-file">Import backup</label><input id="import-file" type="file" accept="application/json,.json" hidden></div>`;
   }
@@ -771,12 +790,12 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === state.tab)));
     const v = $("#view");
     if (!state.loaded) { v.innerHTML = `<div class="loading">Loading your projects…</div>`; return; }
-    if (!state.projects.length && state.tab !== "drops") {
+    if (!state.projects.length && state.tab !== "drops" && state.tab !== "designs") {
       v.innerHTML = `<div class="viewhead"></div><div class="empty-state"><h3>No projects yet</h3><p>Add your first shirt project: the client, how many pieces, what you charge and what it costs you. It will show up on the board by stage.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn primary" type="button" data-new>+ New project</button><label class="btn" for="import-file">Import backup</label></div><input id="import-file" type="file" accept="application/json,.json" hidden></div>`;
       return;
     }
     const hadFocus = document.activeElement && document.activeElement.id === "search";
-    v.innerHTML = state.tab === "board" ? renderBoard() : state.tab === "drops" ? renderDrops() : state.tab === "jobs" ? renderJobs() : renderMoney();
+    v.innerHTML = state.tab === "board" ? renderBoard() : state.tab === "drops" ? renderDrops() : state.tab === "jobs" ? renderJobs() : state.tab === "designs" ? renderDesigns() : renderMoney();
     hydratePhotos(v);
     if (hadFocus) { const s = $("#search"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
   }
@@ -2797,7 +2816,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
     root.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title">
       <div class="sheet-head"><div><div class="code">GOOGLE DRIVE</div><h2 id="d-title">Designs to Drive</h2></div><button type="button" class="x" id="d-close" aria-label="Close">×</button></div>
       <div class="sheet-body" id="drive-live"></div></div></div>`;
-    const close = () => { root.innerHTML = ""; document.removeEventListener("keydown", onKey); if (lastFocus && lastFocus.focus) lastFocus.focus(); };
+    const close = () => { root.innerHTML = ""; render(); document.removeEventListener("keydown", onKey); if (lastFocus && lastFocus.focus) lastFocus.focus(); };
     const onKey = e => { if (e.key === "Escape") close(); };
     document.addEventListener("keydown", onKey);
     $("#d-close").onclick = close;
@@ -3050,7 +3069,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
   setInterval(() => { if (document.visibilityState === "visible" && !sync.running) syncNow(); }, 60000);
 
   /* ---------- boot ---------- */
-  try { const t = localStorage.getItem("kemas-tab"); if (["board", "drops", "jobs", "money"].includes(t)) state.tab = t; } catch (_) {}
+  try { const t = localStorage.getItem("kemas-tab"); if (["board", "drops", "jobs", "money", "designs"].includes(t)) state.tab = t; } catch (_) {}
   render();
 
   function boot() {
