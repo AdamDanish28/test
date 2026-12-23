@@ -14,4 +14,4 @@
 - `shirts/` and `out/` stay out of git: client designs may be unreleased. Add a post's media with `git add -f` only once that post is approved.
 - Approvals: the owner approves on their phone, on the private "KEMAS post approvals" artifact built by `review.py`. Its database holds `approvals/<post id>`. Count an approval only if its `v` matches the `data-v` now on the page. Keep the page phone-first and accessible: 44px+ buttons, readable text, alt text.
 - Leave out PASUM (another brand's hem tag) and UM LE (low-resolution file) unless the owner sends new files.
-- `plan.json` in git may be older than the live plan: captions for unapproved client designs are not pushed. `review.py` puts the current `plan.json` in the private artifact; restore from there if the container was reset.
+- `plan.json` is not in git: the repo is public and it holds captions for unapproved client designs. `review.py` puts the current `plan.json` in the private artifact; restore from there if the container was reset.

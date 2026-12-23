@@ -15,7 +15,7 @@ Needs `ffmpeg`, Node with Playwright and Chromium, and `pip install -r requireme
 | Test size, length, caption, hashtags, song and private words | `python3 studio.py check` |
 | Build the approval page | `python3 review.py some-folder` |
 
-`shirts/` and `out/` are not in git. Download the mockups from the Drive folder "KEMAS Content Materials" first.
+`shirts/`, `out/` and `plan.json` are not in git (the current plan is saved in the private approval page). Download the mockups from the Drive folder "KEMAS Content Materials" first.
 
 ## Approving and posting
 1. Posts start as `draft` in `plan.json`. Claude updates the private approval page.

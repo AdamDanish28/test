@@ -4,3 +4,4 @@ inbox/*
 shirts/
 out/*
 !out/queue.json
+plan.json
