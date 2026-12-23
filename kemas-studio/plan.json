@@ -1,0 +1,451 @@
+{
+ "goal": {
+  "followers": 2000,
+  "by": "2026-12-31",
+  "start": null
+ },
+ "posts": [
+  {
+   "id": "d1-reel-pilih-satu",
+   "kind": "reel",
+   "when": "2026-12-25T21:00",
+   "cover_at": 0.9,
+   "music": {
+    "bpm": 120,
+    "root": 45,
+    "seed": 1
+   },
+   "caption": "Satu baju. Empat design. Korang pilih yang mana? 👇\n\nA. Songket\nB. Ombak\nC. Retro\nD. Malam\n\nKomen huruf korang. Follow @kemas.apparel, kami tunjuk design mana paling banyak undi.\n\nSemua ni konsep kami sendiri. Nak satu untuk kelab atau kolej korang? DM \"JERSEY\".\n\n#kemasapparel #jerseymalaysia #jerseycustom #designjersey #kelabuniversiti",
+   "scenes": [
+    {
+     "template": "swap",
+     "dur": 2,
+     "beat": 0.5,
+     "shirts": [
+      "out/shirts/songket.png",
+      "out/shirts/ombak.png",
+      "out/shirts/retro.png",
+      "out/shirts/malam.png"
+     ],
+     "themes": [
+      "maroon",
+      "navy",
+      "cobalt",
+      "orange"
+     ],
+     "text": "Satu baju.\n4 design.",
+     "size": 140
+    },
+    {
+     "template": "swap",
+     "dur": 1.5,
+     "beat": 9,
+     "shirts": [
+      "out/shirts/songket.png"
+     ],
+     "themes": [
+      "maroon"
+     ],
+     "text": "A. Songket",
+     "size": 170
+    },
+    {
+     "template": "swap",
+     "dur": 1.5,
+     "beat": 9,
+     "shirts": [
+      "out/shirts/ombak.png"
+     ],
+     "themes": [
+      "navy"
+     ],
+     "text": "B. Ombak",
+     "size": 170
+    },
+    {
+     "template": "swap",
+     "dur": 1.5,
+     "beat": 9,
+     "shirts": [
+      "out/shirts/retro.png"
+     ],
+     "themes": [
+      "cobalt"
+     ],
+     "text": "C. Retro",
+     "size": 170
+    },
+    {
+     "template": "swap",
+     "dur": 1.5,
+     "beat": 9,
+     "shirts": [
+      "out/shirts/malam.png"
+     ],
+     "themes": [
+      "orange"
+     ],
+     "text": "D. Malam",
+     "size": 170
+    },
+    {
+     "template": "swap",
+     "dur": 2,
+     "beat": 0.25,
+     "shirts": [
+      "out/shirts/songket.png",
+      "out/shirts/ombak.png",
+      "out/shirts/retro.png",
+      "out/shirts/malam.png"
+     ],
+     "themes": [
+      "maroon",
+      "navy",
+      "cobalt",
+      "orange"
+     ],
+     "text": "Komen\nA, B, C, D",
+     "size": 140
+    },
+    {
+     "template": "end",
+     "dur": 2,
+     "theme": "black",
+     "text": "Follow.\nTengok yang\nmana menang."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "d1-story-undi",
+   "kind": "story",
+   "when": "2026-12-25T21:30",
+   "note": "Add a poll sticker: Songket / Ombak / Retro / Malam",
+   "slides": [
+    {
+     "template": "lineup",
+     "theme": "cream",
+     "headline": "Undi satu.",
+     "size": 210,
+     "shirts": [
+      "out/shirts/songket.png",
+      "out/shirts/ombak.png",
+      "out/shirts/retro.png",
+      "out/shirts/malam.png"
+     ]
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "d2-poster-kolar",
+   "kind": "poster",
+   "when": "2026-12-26T21:00",
+   "caption": "Team round neck atau team kolar?\n\nDua-dua UM Legacy Edition. Corak sama, EST. 1905 di belakang, cuma leher yang lain.\n\nKomen \"ROUND\" atau \"KOLAR\", lepas tu tag kawan yang selalu pilih salah 😌\n\nFollow @kemas.apparel untuk drop seterusnya.\n\n#kemasapparel #jerseymalaysia #jerseycustom #universitimalaya #umlegacy",
+   "slides": [
+    {
+     "template": "versus",
+     "headline": "Korang\nteam mana?",
+     "size": 138,
+     "sides": [
+      {
+       "image": "assets/um-round.png",
+       "label": "Round\nneck"
+      },
+      {
+       "image": "assets/um-retro.png",
+       "label": "Kolar\nretro"
+      }
+     ]
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "d3-reel-legacy",
+   "kind": "reel",
+   "when": "2026-12-27T21:00",
+   "cover_at": 7.2,
+   "music": {
+    "bpm": 120,
+    "root": 43,
+    "seed": 4
+   },
+   "caption": "117 helai ditempah untuk UM Legacy Edition. Ini sebabnya.\n\nCrest emas di dada. EST. 1905 di belakang. Bangunan kampus dilukis garis demi garis di bawah.\n\nTerima kasih semua yang tempah 🖤 Dah dapat jersey korang? Tag @kemas.apparel, kami repost.\n\nUni atau kolej mana patut dapat edisi seterusnya? Komen bawah.\n\n#kemasapparel #jerseymalaysia #jerseycustom #universitimalaya #umlegacy",
+   "scenes": [
+    {
+     "template": "type",
+     "dur": 1.5,
+     "theme": "gold",
+     "text": "117 helai\nditempah.",
+     "size": 205
+    },
+    {
+     "template": "shot",
+     "dur": 1.5,
+     "image": "assets/um-round.png",
+     "from": [
+      470,
+      690,
+      620
+     ],
+     "to": [
+      490,
+      680,
+      400
+     ],
+     "text": "Crest emas."
+    },
+    {
+     "template": "shot",
+     "dur": 1.5,
+     "image": "assets/um-round.png",
+     "from": [
+      700,
+      540,
+      620
+     ],
+     "to": [
+      790,
+      530,
+      480
+     ],
+     "text": "Est. 1905."
+    },
+    {
+     "template": "shot",
+     "dur": 2,
+     "image": "assets/um-round.png",
+     "from": [
+      700,
+      860,
+      480
+     ],
+     "to": [
+      840,
+      870,
+      520
+     ],
+     "text": "Kampus kita,\ngaris demi garis.",
+     "size": 118
+    },
+    {
+     "template": "shot",
+     "dur": 2.5,
+     "image": "assets/um-retro.png",
+     "from": [
+      561,
+      760,
+      900
+     ],
+     "to": [
+      561,
+      700,
+      1122
+     ],
+     "cy": 800,
+     "text": "UM Legacy\nEdition."
+    },
+    {
+     "template": "end",
+     "dur": 2,
+     "theme": "gold",
+     "text": "Uni mana\nlepas ni?"
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "d3-story-tag",
+   "kind": "story",
+   "when": "2026-12-27T21:30",
+   "note": "Add a mention sticker for @kemas.apparel",
+   "slides": [
+    {
+     "template": "statement",
+     "image": "assets/um-round.png",
+     "theme": "black",
+     "headline": "Dah pakai\nLegacy\nkorang?",
+     "size": 230,
+     "sub": "Post gambar, tag @kemas.apparel.\nKami repost."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "d4-carousel-designs",
+   "kind": "carousel",
+   "when": "2026-12-28T21:00",
+   "caption": "4 konsep, 4 mood. Swipe dan simpan yang korang suka 🔖\n\n1. Songket: untuk majlis dan kelab budaya\n2. Ombak: untuk sukan air dan trip pantai\n3. Retro: untuk futsal dan geng 90-an\n4. Malam: untuk e-sports dan night run\n\nWarna, nama, nombor dan logo semua boleh tukar. Hantar post ni ke group kelab korang.\n\n#kemasapparel #jerseymalaysia #jerseycustom #bajukelab #designbaju",
+   "slides": [
+    {
+     "template": "lineup",
+     "theme": "cream",
+     "headline": "Jersey kelab\ntak perlu bosan.",
+     "size": 124,
+     "shirts": [
+      "out/shirts/songket.png",
+      "out/shirts/ombak.png",
+      "out/shirts/retro.png",
+      "out/shirts/malam.png"
+     ]
+    },
+    {
+     "template": "feature",
+     "theme": "maroon",
+     "headline": "Songket",
+     "size": 190,
+     "sub": "Untuk majlis dan kelab budaya.",
+     "image": "out/shirts/songket.png"
+    },
+    {
+     "template": "feature",
+     "theme": "navy",
+     "headline": "Ombak",
+     "size": 190,
+     "sub": "Untuk sukan air dan trip pantai.",
+     "image": "out/shirts/ombak.png"
+    },
+    {
+     "template": "feature",
+     "theme": "cobalt",
+     "headline": "Retro",
+     "size": 190,
+     "sub": "Untuk futsal dan geng 90-an.",
+     "image": "out/shirts/retro.png"
+    },
+    {
+     "template": "feature",
+     "theme": "orange",
+     "headline": "Malam",
+     "size": 190,
+     "sub": "Untuk e-sports dan night run.",
+     "image": "out/shirts/malam.png"
+    },
+    {
+     "template": "statement",
+     "theme": "black",
+     "headline": "Logo korang.\nWarna korang.",
+     "size": 168,
+     "sub": "DM \"JERSEY\" dengan nama kelab.\nFollow untuk konsep baru."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "d5-reel-macam-mana",
+   "kind": "reel",
+   "when": "2026-12-29T21:00",
+   "cover_at": 0.9,
+   "music": {
+    "bpm": 120,
+    "root": 47,
+    "seed": 9
+   },
+   "caption": "Nak buat jersey kelab tapi tak tahu nak mula dari mana? Simpan reel ni.\n\n1. Hantar idea. Lakaran atas tisu pun boleh.\n2. Kami design, korang semak sampai puas hati.\n3. Kami sediakan borang order. Tak payah kira saiz dalam group WhatsApp.\n4. Print, siap, agih.\n\nDM \"JERSEY\" untuk mula. Tag AJK yang kena buat kerja ni 😂\n\n#kemasapparel #jerseymalaysia #jerseycustom #ajk #kelabuniversiti",
+   "scenes": [
+    {
+     "template": "type",
+     "dur": 2,
+     "theme": "cream",
+     "text": "Kena urus\njersey kelab?",
+     "size": 165
+    },
+    {
+     "template": "type",
+     "dur": 2,
+     "theme": "black",
+     "text": "1. Hantar\nidea.",
+     "accent": 0,
+     "size": 200,
+     "note": "Lakaran atas tisu pun boleh."
+    },
+    {
+     "template": "swap",
+     "dur": 2,
+     "beat": 0.5,
+     "shirts": [
+      "out/shirts/songket.png",
+      "out/shirts/ombak.png",
+      "out/shirts/retro.png",
+      "out/shirts/malam.png"
+     ],
+     "themes": [
+      "maroon",
+      "navy",
+      "cobalt",
+      "orange"
+     ],
+     "text": "2. Kami\ndesign.",
+     "size": 145
+    },
+    {
+     "template": "type",
+     "dur": 2,
+     "theme": "cobalt",
+     "text": "3. Kami buat\nborang order.",
+     "size": 165,
+     "note": "Tak payah kira saiz dalam group."
+    },
+    {
+     "template": "shot",
+     "dur": 2,
+     "image": "assets/um-round.png",
+     "from": [
+      380,
+      840,
+      700
+     ],
+     "to": [
+      380,
+      840,
+      860
+     ],
+     "text": "4. Print.\nSiap. Agih.",
+     "size": 165
+    },
+    {
+     "template": "end",
+     "dur": 2,
+     "theme": "gold",
+     "text": "DM\n“JERSEY”."
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "d5-story-dm",
+   "kind": "story",
+   "when": "2026-12-29T21:30",
+   "note": "Add a question sticker: Nama kelab korang?",
+   "slides": [
+    {
+     "template": "feature",
+     "theme": "cobalt",
+     "headline": "Kelab korang,\njersey korang.",
+     "size": 158,
+     "sub": "DM “JERSEY” untuk mula.",
+     "image": "out/shirts/retro.png"
+    }
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "d6-poster-2027",
+   "kind": "poster",
+   "when": "2026-12-30T21:00",
+   "caption": "2027 dah dekat. Kelab mana patut dapat jersey baru?\n\nTag kelab, kolej atau team korang. Kami pilih satu dari komen dan buat konsep design, kami post di sini.\n\nFollow @kemas.apparel supaya tak terlepas.\n\n#kemasapparel #jerseymalaysia #jerseycustom #kelabuniversiti #2027",
+   "slides": [
+    {
+     "template": "feature",
+     "theme": "orange",
+     "headline": "Tag kelab\nkorang.",
+     "size": 196,
+     "sub": "Kami pilih satu dan design jerseynya.",
+     "image": "out/shirts/malam.png"
+    }
+   ],
+   "status": "draft"
+  }
+ ]
+}

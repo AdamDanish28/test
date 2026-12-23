@@ -1,0 +1,6 @@
+__pycache__/
+inbox/*
+!inbox/README.md
+out/*
+!out/media/
+!out/queue.json

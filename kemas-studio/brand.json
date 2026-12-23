@@ -1,0 +1,7 @@
+{
+  "name": "KEMAS APPAREL",
+  "handle": "@kemas.apparel",
+  "timezone": "Asia/Kuala_Lumpur",
+  "colors": { "black": "#14120E", "gold": "#C9A465", "bronze": "#7A5C24", "cream": "#EDECE7" },
+  "never_publish": ["base cost", "RM14", "commission", "agent code", "buyer names or phone numbers"]
+}
