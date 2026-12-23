@@ -93,7 +93,7 @@ def scene_video(s, i, tmp):
     dur, frames = s["dur"], round(s["dur"] * FPS); dst = tmp / f"s{i}.mp4"; fr = tmp / f"f{i}"
     clip = s["template"] == "clip"
     render([{**s, "template": "overlay" if clip else s["template"], "clear": clip, "w": REEL[0], "h": REEL[1], "frames": frames, "fps": FPS, "first": i == 0, "out": str(fr)}])
-    enc = ["-r", FPS, "-frames:v", frames, "-c:v", "libx264", "-preset", "medium", "-crf", 18, "-pix_fmt", "yuv420p", "-video_track_timescale", 15360, "-an", dst]
+    enc = ["-r", FPS, "-frames:v", frames, "-c:v", "libx264", "-preset", "medium", "-crf", 21 if s["template"] in ("film", "cross", "board") else 18, "-maxrate", "9M", "-bufsize", "12M", "-pix_fmt", "yuv420p", "-video_track_timescale", 15360, "-an", dst]
     if clip:
         look = "eq=contrast=1.06:saturation=1.08"
         run("ffmpeg", "-y", "-v", "error", "-ss", s["at"], "-t", dur + .2, "-i", ROOT / s["clip"], "-framerate", FPS, "-i", fr / "%04d.png", "-filter_complex",

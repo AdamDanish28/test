@@ -43,7 +43,21 @@ def flat(n):
     a = cv2.erode(a, k(5)); im = cv2.resize(im, None, fx=.6, fy=.6, interpolation=cv2.INTER_AREA)
     return save(im, soft(cv2.resize(a.astype(np.float32), im.shape[1::-1], interpolation=cv2.INTER_AREA), 1), f'{n}-duo')
 
+def dark(n, out):
+    """Black UM Legacy polo: full canvas kept and enlarged, for film close-ups."""
+    im = cv2.imread(f'shirts/feed/{n}.jpg'); a = (cv2.GaussianBlur(im, (0, 0), 1).min(2) < 175).astype(np.uint8); a[:140] = 0  # logo
+    c, _ = cv2.findContours(cv2.morphologyEx(a, cv2.MORPH_CLOSE, k(5)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); a[:] = 0
+    cv2.drawContours(a, [max(c, key=cv2.contourArea)], -1, 1, -1); a = soft(cv2.erode(a, k(3)), 1.2)
+    pale = (cv2.GaussianBlur(im, (0, 0), 1).min(2) > 150); pale[950:1080, 690:830] = False; low = pale.copy(); low[:360] = False
+    a[cv2.dilate(low.astype(np.uint8), k(5)) > 0] = 0;
+    top = im[:360].astype(np.float32); grey = np.clip((60 - (top.max(2) - top.min(2))) / 30, 0, 1)[..., None]
+    im[:360] = top + grey * (np.where(top > 80, 80 + (top - 80) * .3, top) - top)  # calmer collar lining
+    big = cv2.resize(im, None, fx=2.4, fy=2.4, interpolation=cv2.INTER_LANCZOS4); big = cv2.addWeighted(big, 1.6, cv2.GaussianBlur(big, (0, 0), 2.4), -.6, 0)
+    cv2.imwrite(f'out/cut/{out}.png', np.dstack([big, (cv2.resize(a, big.shape[1::-1]) * 255).clip(0, 255).astype(np.uint8)]))
+
 if __name__ == '__main__':
+    dark('um-le-0', 'um-legacy-front'); dark('um-le-1', 'um-legacy-back')
+    g = np.random.default_rng(1).normal(128, 46, (640, 640)); cv2.imwrite('assets/grain.png', g.clip(0, 255).astype(np.uint8))
     R = [white(n) for n in WHITE] + [flat(n) for n in FLAT]; o = []
     for r in R:
         A = r[..., 3:]/255; v = (r[..., :3]*A + np.array((200, 40, 200))*(1-A)).astype(np.uint8)
