@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const root = __dirname;
 const font = f => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'assets/fonts', f)).toString('base64');
-const fonts = `@font-face{font-family:Oswald;src:url(${font('oswald.woff2')});font-weight:200 700}@font-face{font-family:"Public Sans";src:url(${font('public-sans.woff2')});font-weight:100 900}`;
+const fonts = `@font-face{font-family:Oswald;src:url(${font('oswald.woff2')});font-weight:200 700}@font-face{font-family:"Public Sans";src:url(${font('public-sans.woff2')});font-weight:100 900}@font-face{font-family:Barlow;src:url(${font('barlow.woff2')})}@font-face{font-family:Kaushan;src:url(${font('kaushan.woff2')})}`;
 (async () => {
   const [mode, a, b] = process.argv.slice(2);
   const browser = await chromium.launch();
@@ -21,7 +21,7 @@ const fonts = `@font-face{font-family:Oswald;src:url(${font('oswald.woff2')});fo
       const tmp = path.join(root, `out/.page-${process.pid}.html`);
       fs.writeFileSync(tmp, `<!doctype html><meta charset=utf-8><style>${fonts}${tpl.css}</style><script>window.first=${!!j.first}</script>${tpl[j.template](j)}`);
       await page.goto('file://' + tmp);
-      await page.evaluate(async () => { await document.fonts.load('700 40px Oswald'); await document.fonts.load('500 40px "Public Sans"'); await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode())); });
+      await page.evaluate(async () => { await document.fonts.load('700 40px Oswald'); await document.fonts.load('500 40px "Public Sans"'); await document.fonts.load('40px Barlow'); await document.fonts.load('40px Kaushan'); await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode())); });
       // Shrink a headline that is too wide instead of cropping it
       await page.evaluate(() => document.querySelectorAll('h1').forEach(h => { let z = parseFloat(getComputedStyle(h).fontSize); const wide = () => [...h.querySelectorAll('[data-fit]')].some(e => e.getBoundingClientRect().right > innerWidth - 60); while (z > 70 && wide()) h.style.fontSize = (z -= 3) + 'px'; }));
       const over = await page.evaluate(() => [...document.querySelectorAll('[data-fit]')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 40 || r.right > innerWidth - 40 || r.top < 0 || r.bottom > innerHeight; }).map(e => e.textContent));

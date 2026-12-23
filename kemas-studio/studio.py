@@ -160,6 +160,8 @@ def check(posts):
         blob = json.dumps(p).lower()
         for w in ("rm14", "commission", "komisen", "[", "todo"):
             if w in (cap.lower() if w == "[" else blob): e(f"contains '{w}'")
+        for w in load_plan().get("hold", []):
+            if re.search(rf"(?<![a-z]){re.escape(w)}", blob): e(f"shows an unpublished design: {w}")
         if p["kind"] == "reel" and not p.get("song") and not any(s.get("speech") for s in p["scenes"]): e("no song picked")
         when = datetime.fromisoformat(p["when"])
         if (p["kind"], when.date()) in last: e("second post of this kind on the same day")

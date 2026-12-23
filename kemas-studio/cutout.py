@@ -65,11 +65,19 @@ def legacy():
     BODY = [(790,131),(850,162),(880,185),(910,225),(935,285),(960,380),(985,470),(997,518),(930,545),(870,567),(815,574),(803,568),(790,505),(780,560),(786,640),(783,800),(790,900),(800,990),(815,1080),(824,1145),(770,1165),(700,1177),(580,1184),(430,1183),(300,1172),(230,1158),(194,1142),(205,1080),(220,990),(235,900),(240,780),(238,620),(234,520),(226,550),(216,573),(170,567),(110,545),(24,515),(45,450),(70,385),(97,300),(125,225),(170,175),(240,134)]
     NECK = {"um-round": [(320,105),(375,75),(398,45),(410,39),(628,39),(640,48),(668,75),(720,103)],
             "um-retro": [(338,100),(355,80),(385,60),(400,33),(412,27),(625,27),(637,35),(655,70),(690,98),(740,117)]}
+    BACK = [(700,111),(780,152),(825,205),(860,292),(890,392),(912,475),(850,507),(745,530),(722,495),(716,600),(728,760),(745,880),(768,985),(690,1010),(560,1020),(400,1018),(270,1003),(200,988),(215,920),(230,830),(236,700),(200,640),(150,600),(130,400),(116,250),(135,195),(170,152),(240,112)]
+    BACKNECK = {"um-round": [(310,86),(345,65),(365,40),(420,31),(560,31),(590,46),(620,74)], "um-retro": [(308,82),(340,50),(365,22),(420,15),(560,15),(590,33),(625,76)]}
     for n, neck in NECK.items():
         im = cv2.imread(str(SRC / f"{n}.jpg"))[460:1220, 60:720]; im = cv2.resize(im, None, fx=1.6, fy=1.6, interpolation=cv2.INTER_CUBIC)
         a = np.zeros(im.shape[:2], np.float32); cv2.fillPoly(a, [np.array(neck + BODY)], 1.0)
         a = np.clip((cv2.GaussianBlur(a, (0, 0), 5) - .5) / .3, 0, 1)   # rounds the corners and trims the edge
         cv2.imwrite(str(OUT / f"{n}.png"), np.dstack([im, (a * 255).astype(np.uint8)]))
+        # front and back together, as in the mockup
+        full = cv2.imread(str(SRC / f"{n}.jpg")); full = cv2.resize(full, None, fx=1.6, fy=1.6, interpolation=cv2.INTER_CUBIC); a = np.zeros(full.shape[:2], np.float32)
+        cv2.fillPoly(a, [np.array(neck + BODY) + (96, 736)], 1.0); b = np.zeros_like(a); cv2.fillPoly(b, [np.array(BACKNECK[n] + BACK) + (768, 608)], 1.0)
+        soft = lambda z: np.clip((cv2.GaussianBlur(z, (0, 0), 5) - .5) / .3, 0, 1)
+        a = np.maximum(soft(a), soft(b)); ys, xs = np.where(a > .05); box = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        cv2.imwrite(str(OUT / f"{n}-duo.png"), np.dstack([full, (a * 255).astype(np.uint8)])[box])
 
 
 def logo():
