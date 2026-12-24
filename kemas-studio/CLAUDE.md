@@ -32,3 +32,8 @@
 - The UTM 2026 shirt with gold shoulders (`utm-gold`) is MAROON and gold, never "hitam/black" (owner, 24 Dec). Check colour names against the owner before writing them.
 - `um26-film` fades the front hem (poster lettering and a hem tag there); use `um26-whole` only for small whole-shirt views.
 - Film reels: on-screen text is serious but nonchalant, few words (owner, 24 Dec). No playful hooks such as "Cuba zoom"; those broke the mood.
+
+## Posting rhythm (owner, 24 Dec)
+- Several posts a day, grouped in phases by style: cinematic reels together, design carousels/posters together, votes together, order info together.
+- Uneven, human-looking times (12:38, 17:49, 20:55), never all at 9:00.
+- Buffer holds 10 scheduled posts; the rest wait as Buffer drafts with status `queued` in the plan.
