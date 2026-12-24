@@ -105,7 +105,8 @@ if __name__ == '__main__':
         if out == 'utm-gold': canvas(im, a, 'utm-gold-film')
         if out == 'um26':  # lettering and a hem tag sit on the front hem: let it fall into shadow
             f = a.astype(np.float32); f[:, :549] *= np.clip((700 - np.arange(a.shape[0])) / 45, 0, 1)[:, None]; canvas(im, a, 'um26-film', f); canvas(im, a, 'um26-whole')
-    for i in '01': canvas(*white('ums-' + i, 1), f'ums-film-{i}')
+    for n in ('ums', 'data', 'agri'):
+        for i in '01': canvas(*white(f'{n}-{i}', 1), f'{n}-film-{i}')
     for r in R:
         A = r[..., 3:]/255; v = (r[..., :3]*A + np.array((200, 40, 200))*(1-A)).astype(np.uint8)
         s = min(640/v.shape[1], 640/v.shape[0]); v = cv2.resize(v, None, fx=s, fy=s); c = np.zeros((640, 640, 3), np.uint8); c[:v.shape[0], :v.shape[1]] = v; o.append(c)
