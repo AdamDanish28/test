@@ -5,7 +5,7 @@ A job board for shirt projects. Track every project from design to delivery, alo
 ## Features
 - **Board**: projects grouped by stage (Designing → Waiting on client → At the printer → Ready to deliver → Delivered, plus On hold). One tap moves a job to the next stage. Client, material and collar type show when you hover a card, or tap Details.
 - **Order builder with real costs**: base cost + fabric, and one or more shirt types per order, each with its own collar, add-ons and sizes XS–5XL. Big sizes can cost more, and charge the customer more. Each shirt type also has a selling price, so sales, cost and profit work themselves out. Prices are never in this code: they live in the saved data and the private sync file.
-- **Cost list** for the supplier KOK WEI (Board → Cost list), locked until you tap Edit costs. Each project keeps the costs it was made with.
+- **Cost list** per supplier (Board → Cost list), locked until you tap Edit costs. A supplier either has a fixed cost list, or quotes one full price per shirt for each job, which you type in the project. Each project keeps the costs it was made with.
 - **Design photos**: add mockups or artwork to each project (stored on the device, and synced as private Gists when sync is on). The first photo shows on the board card.
 - **Google Form maker**: builds an Apps Script that creates a clean order form (name, phone, pickup point, a size grid per shirt type) and its responses sheet.
 - **Buyers from Google Forms**: paste the form responses, a one-row-per-shirt order record, or a CSV into a project. The app reads each order (colours, sizes, combos, price, receipt), totals sizes per colour for the printer, tracks paid and collected, flags orders to check, and copies a pickup list.

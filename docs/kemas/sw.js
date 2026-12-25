@@ -1,5 +1,5 @@
 // KEMAS APPAREL service worker: lets the app open offline
-const CACHE = 'kemas-shell-v32';
+const CACHE = 'kemas-shell-v33';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'logo-black.png'];
 
 self.addEventListener('install', e => {
