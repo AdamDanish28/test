@@ -42,4 +42,5 @@
 ## Goal (owner, 25 Dec 2026)
 - 200 followers by 31 December 2026 (was 2,000). Make as much effort as possible; the owner will send more materials.
 - Reach came from shares, not from design close-ups. Favour posts people send to a friend: name several universities, ask people to tag someone from that uni, save-able checklists.
+- Also post general printing services, and keep them broad (owner, 25 Dec). Use a different layout each time: `service.js` has `studio` (white, from the owner's 1 Dec post), `rack` (from the owner's poster), `spec`, `words`, `receipt` and the `sketch` reel scene. Services the owner has listed: jerseys, corporate wear, cotton shirts; minimum 10; delivery to Semenanjung, Sabah and Sarawak. Do not label a shirt with a fabric the owner has not confirmed.
 - Film reels: put text on the dark area above the collar, never over the shirt.
