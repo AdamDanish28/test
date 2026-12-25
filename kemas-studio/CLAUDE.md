@@ -66,9 +66,9 @@ The owner confirmed (25 Dec 2026) that the UNIMAS striped shirt with the JEDX lo
 ## Caption voice (owner, 25 Dec 2026; for every future caption)
 Write as a Gen Z social media manager for a custom shirt brand, texting a close friend, not advertising:
 - All lowercase. Short, punchy sentences. No full stops at the end of sentences.
-- Casual, self-aware, slightly unhinged. Mix Malay and English from time to time.
+- Chill, not loud (owner, 26 Dec: "gen z but a chill one", the first set was overdone). Casual and self-aware, two or three short lines, no forced jokes or stacked slang. Mix Malay and English from time to time.
 - Subtle current phrasing ("lowkey", "real", "rent-free", "not me doing x", "it's giving"). Never "lit", "fam", "fleek", "yeet", "slay" or "bussin".
-- 1 or 2 ironic or expressive emojis at most (💀 😭 ✨ 👀). Never 🚀 or 🔥.
+- Most captions have no emoji. About one post in six gets a single one (💀 😭 ✨ 👀), never two posts in a row. Never 🚀 or 🔥.
 - Subtle, low-pressure call to action ("dm je if u care", "and run").
 - The fact rules above still apply: no invented claims, even as a joke.
 On 26 Dec 2026 the owner agreed to rewrite the captions of every scheduled post in this voice; all are done.
