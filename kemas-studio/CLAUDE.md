@@ -53,3 +53,6 @@
 - TikTok: @jerseycustommalaya (a personality ordering shirts), @fifty7k.sportswear (cover the event, not the shirt), @jim_apparel (photo slides by occasion, such as Family Day), @otusscreenprinting and @lprg.store (how it is made). Retak Apparel stays a style reference only.
 - Pattern: people, events and process got the views; "order now" promos got a few hundred. Some big numbers were ads.
 - Copy the idea, never their footage, designs, slogans or claims. Process and people scenes need the owner's real clips.
+
+## 3D shirts in videos
+The owner wants every shirt in reels and videos to look 3D; flat drawings are fine for posters only. `python3 warp3d.py [usm utp fbim unisza utm26 unimas]` bends the owner's flat artwork onto the UM shirt body with real folds (no redrawing, no AI images) and writes `out/cut/<name>3-0.png` (front), `<name>3-1.png` (back), `<name>3-duo.png` and `utm263-film.png`. Use those names in scenes. Run `cutout_feed.py` first if `out/cut` is empty. On backs, the part hidden behind the front shirt is mirrored from the visible side, so avoid close-ups of the left sleeve on a back.
