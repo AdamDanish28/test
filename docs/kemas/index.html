@@ -353,9 +353,47 @@ legend { font-family: var(--f-mono); font-size: 11px; letter-spacing: .09em; tex
 .calc div { background: var(--sunk); padding: 9px 11px; min-width: 0; }
 .calc .k { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 .calc .v { font-family: var(--f-mono); font-weight: 600; font-size: 15px; margin-top: 2px; overflow-wrap: anywhere; }
-.history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-.history li { display: flex; gap: 10px; align-items: center; }
-.history time { font-family: var(--f-mono); color: var(--muted); font-size: 12px; min-width: 96px; }
+.vicon { width: 17px; height: 17px; flex: none; }
+.vhead { align-items: flex-start; }
+.vtitle { min-width: 0; flex: 1; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.vtitle .code { flex: 1 0 100%; } .vtitle h2 { font-size: 23px; line-height: 1.2; overflow-wrap: anywhere; }
+.vtools { display: flex; gap: 4px; align-items: center; flex: none; }
+.vbody { padding: 4px 20px 24px; }
+.vbody section { padding: 20px 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.vbody section + section { border-top: 1px solid var(--line); }
+.vbody h3 { margin: 0; font-family: var(--f-mono); font-size: 11px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.vbody section > .linkbtn, .tl-more { align-self: flex-start; padding: 4px 0; }
+.vclient { display: flex; align-items: center; gap: 12px; } .vclient > div { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.vclient > .vicon { color: var(--muted); width: 20px; height: 20px; }
+.vclient b { font-size: 16px; } .vclient span { font-size: 14px; color: var(--muted); }
+.wa { display: inline-flex; align-items: center; gap: 7px; border-radius: 99px; padding: 7px 14px; }
+.prog { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.prog button { border: 0; background: transparent; padding: 14px 2px 6px; font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--muted); position: relative; align-self: stretch; display: flex; justify-content: center; }
+.prog button::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 5px; border-radius: 9px; background: var(--line); }
+.prog button.on::before { background: var(--c); } .prog button:hover { color: var(--ink); } .prog button[aria-current] { color: var(--ink); }
+.facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.facts .wide { grid-column: 1 / -1; } .facts dt { font-size: 13px; color: var(--muted); margin-bottom: 3px; } .facts dd { margin: 0; font-size: 15.5px; font-weight: 600; overflow-wrap: anywhere; }
+.facts dd.soft { color: var(--muted); font-weight: 500; } .facts dd.bad { color: var(--bad); }
+.vchips, .vsizes { display: flex; flex-wrap: wrap; gap: 6px; } .vchips { margin-top: 5px !important; }
+.vchips span { background: var(--sunk); padding: 5px 12px; border-radius: 99px; font-size: 14px; } .vchips small { font-family: var(--f-mono); font-weight: 500; color: var(--muted); margin-left: 3px; }
+.vsizes { gap: 4px 16px; } .vsizes span { font-size: 14.5px; font-weight: 500; color: var(--muted); } .vsizes b { color: var(--ink); }
+.vphotos { margin: 0; }
+.vdue { position: relative; width: fit-content; max-width: 100%; border-radius: 6px; } .vdue > span { display: flex; align-items: center; gap: 7px; } .vdue .vicon:last-child { width: 14px; height: 14px; }
+.vdue input { position: absolute; inset: -8px 0; width: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; -webkit-appearance: none; appearance: none; }
+.vdue:hover { color: var(--accent); } .vdue:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; }
+.vtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.vtiles button { border: 0; background: var(--sunk); border-radius: 9px; padding: 11px 13px; text-align: left; display: flex; flex-direction: column; gap: 2px; color: var(--ink); } .vtiles button:hover { background: color-mix(in srgb, var(--accent) 14%, var(--sunk)); }
+.vtiles span { font-size: 13px; color: var(--muted); } .vtiles b { font-size: 14.5px; }
+.vnote { display: flex; gap: 8px; align-items: flex-end; } .vnote textarea { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); resize: none; font: inherit; line-height: 1.4; max-height: 220px; }
+.tl { list-style: none; margin: 4px 0 6px; padding: 0; }
+.tl li { position: relative; padding: 0 0 16px 22px; display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; }
+.tl li::before { content: ""; position: absolute; left: 3px; top: 6px; width: 9px; height: 9px; border-radius: 99px; background: var(--c, var(--muted)); }
+.tl li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 18px; bottom: -3px; width: 1px; background: var(--line); }
+.tl-text { white-space: pre-wrap; overflow-wrap: anywhere; } .tl-stage b { color: var(--c); }
+.tl time { font-size: 12.5px; color: var(--muted); display: flex; gap: 10px; align-items: center; } .tl time .linkbtn { font-size: 12.5px; padding: 0; color: var(--muted); } .tl time .linkbtn.danger { color: var(--bad); }
+.spec-new > div { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto auto; gap: 6px; }
+.toggle:disabled { cursor: default; opacity: .8; }
+@media (max-width: 560px) { .spec-new > div { grid-template-columns: 1fr 1fr; } .vtitle h2 { font-size: 20px; } .prog button { font-size: 12px; } .vbody { padding-inline: 16px; } .vhead { padding-inline: 16px; } }
 .err { color: var(--bad); font-size: 13px; }
 
 .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; z-index: 80; box-shadow: var(--shadow); }
@@ -456,7 +494,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   // One cost list per supplier. Only one supplier for now; add names here when there are more.
   const SUPPLIERS = ["KOK WEI"];
   const supplierOf = pl => (pl && pl.supplier) || SUPPLIERS[0];
-  const costsOnly = pl => { const { base, bigFrom, big, fabrics, collars, addons } = pl || {}; return { base: num(base), bigFrom, big: num(big), fabrics, collars, addons, supplier: supplierOf(pl) }; };
+  const costsOnly = pl => { const { base, bigFrom, big, fabrics, collars, addons } = pl || {}; const std = l => (l || []).filter(x => !x.custom); return { base: num(base), bigFrom, big: num(big), fabrics: std(fabrics), collars: std(collars), addons, supplier: supplierOf(pl) }; };
   const clone = o => JSON.parse(JSON.stringify(o));
   // older saved price lists: raglan was a sleeve option and the base price was blank
   function normalizePL(src) {
@@ -691,7 +729,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
         <div class="cards">${items.map(cardHTML).join("") || `<div class="empty-col">Nothing here</div>`}${more}</div>
       </section>`;
     }).join("");
-    return `<div class="viewhead"><div><h2>Where every job is</h2><p>Tap a card to edit it. Tap “Next” when a job moves forward.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${kindBar()}<button class="btn small" type="button" data-pricelist>Cost list</button></div></div>
+    return `<div class="viewhead"><div><h2>Where every job is</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${kindBar()}<button class="btn small" type="button" data-pricelist>Cost list</button></div></div>
       <div class="board-scroll"><div class="board" style="--cols:${cols.length}">${html}</div></div>`;
   }
 
@@ -703,7 +741,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
       if (!kindOk(p)) return false;
       if (state.stageFilter === "active" && (p.stage === "done" || p.stage === "hold")) return false;
       if (!["active", "all"].includes(state.stageFilter) && p.stage !== state.stageFilter) return false;
-      if (q && ![p.code, p.name, p.client, p.contact, p.printer, p.shirt, p.notes, ...buyersOf(p).map(b => `${b.name} ${b.phone}`), ...agentsOf(p).map(a => `${a.name} ${a.code}`)].some(v => String(v || "").toLowerCase().includes(q))) return false;
+      if (q && ![p.code, p.name, p.client, p.contact, p.printer, p.shirt, p.notes, ...(p.log || []).map(n => n.text), ...buyersOf(p).map(b => `${b.name} ${b.phone}`), ...agentsOf(p).map(a => `${a.name} ${a.code}`)].some(v => String(v || "").toLowerCase().includes(q))) return false;
       return true;
     }).sort((a, b) => String(b.code).localeCompare(String(a.code)));
     const tot = rows.reduce((a, p) => { const c = calc(p); a.q += c.q; a.sale += c.sale; a.bal += Math.max(0, c.balance); return a; }, { q: 0, sale: 0, bal: 0 });
@@ -719,7 +757,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
         <td class="num ${c.balance > 0 ? "neg" : ""}">${c.balance > 0 ? esc(money(c.balance)) : "Paid"}</td>
       </tr>`;
     }).join("");
-    return `<div class="viewhead"><div><h2>All jobs</h2><p>${rows.length} shown. Search by project, client, printer or notes.</p></div></div>
+    return `<div class="viewhead"><div><h2>All jobs</h2></div></div>
       <div class="toolbar">${kindBar()}</div>
       <div class="toolbar">
         <input class="search" id="search" type="search" placeholder="Search jobs…" value="${esc(state.q)}" aria-label="Search jobs">
@@ -759,7 +797,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     const groups = state.projects.filter(p => (p.photos || []).length).sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
     const all = groups.flatMap(p => p.photos), done = all.filter(ph => ph.drive).length;
     const status = !cfg.url ? `<span class="chip">Drive not connected</span>` : `<span class="chip ${done === all.length ? "ok" : ""}">${done} of ${all.length} in Drive</span>`;
-    const head = `<div class="viewhead"><div><h2>Designs</h2><p>Every design photo from your projects. ${cfg.url ? "New ones copy to your KEMAS Content Materials folder in Drive by themselves." : "Connect Google Drive to copy them into your KEMAS Content Materials folder."}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${status}${cfg.url && cfg.folderUrl ? `<a class="btn small" href="${esc(cfg.folderUrl)}" target="_blank" rel="noopener">Open Drive folder</a>` : ""}<button class="btn small ${cfg.url ? "" : "primary"}" type="button" data-drive>${cfg.url ? "Drive settings" : "Connect Google Drive"}</button></div></div>`;
+    const head = `<div class="viewhead"><div><h2>Designs</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${status}${cfg.url && cfg.folderUrl ? `<a class="btn small" href="${esc(cfg.folderUrl)}" target="_blank" rel="noopener">Open Drive folder</a>` : ""}<button class="btn small ${cfg.url ? "" : "primary"}" type="button" data-drive>${cfg.url ? "Drive settings" : "Connect Google Drive"}</button></div></div>`;
     if (!groups.length) return head + `<div class="empty-state"><h3>No design photos yet</h3><p>Open a project and add photos under Design photos. They show up here.</p></div>`;
     return head + groups.map(p => `<section class="dgroup"><h3><span class="code">${esc(p.code || "")}</span>${esc(p.name || "Untitled")}<button type="button" class="linkbtn" data-open="${esc(p.id)}">Open project</button></h3>
       <div class="photos">${p.photos.map((ph, i) => `<button type="button" class="ph" data-dview="${esc(p.id)}" data-i="${i}" aria-label="Open photo ${i + 1}"><img data-ph="${esc(ph.id)}" alt="">${cfg.url ? `<span class="badge ${ph.drive ? "ok" : ""}">${ph.drive ? "✓ Drive" : "waiting"}</span>` : ""}</button>`).join("")}</div></section>`).join("");
@@ -776,7 +814,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     ps.forEach(p => { const m = months.find(x => x.key === monthKey(p)); if (m) { const c = calc(p); m.sale += c.sale; m.profit += c.profit; } });
     const owing = ps.filter(p => calc(p).balance > 0).sort((a, b) => calc(b).balance - calc(a).balance);
     const rows = [...ps].sort((a, b) => calc(b).profit - calc(a).profit);
-    return `<div class="viewhead"><div><h2>Sales &amp; profit</h2><p>${t.q.toLocaleString()} shirts sold in total. Profit is sale price minus shirt cost and other costs.</p></div></div>
+    return `<div class="viewhead"><div><h2>Sales &amp; profit</h2></div></div>
       <section class="strip" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
         <div class="stat"><div class="k">Sales</div><div class="v">${esc(money(t.sale))}</div></div>
         <div class="stat"><div class="k">Costs</div><div class="v">${esc(money(t.cost))}</div></div>
@@ -788,7 +826,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
         <div class="panel chart"><h3>Last 6 months</h3><p class="lede">By the month each project was added.</p>
           <div class="legend"><span><i style="background:var(--accent)"></i>Sales</span><span><i style="background:var(--ok)"></i>Profit</span></div>
           ${chartSVG(months)}</div>
-        <div class="panel"><h3>Who still owes you</h3><p class="lede">Balance after deposits and payments.</p>
+        <div class="panel"><h3>Who still owes you</h3>
           ${owing.length ? `<ul class="owe">${owing.map(p => `<li data-open="${esc(p.id)}" tabindex="0"><span><b>${esc(p.client || p.name)}</b><br><span style="font-size:12.5px;color:var(--muted)">${esc(p.code)} · ${esc(p.name)}</span></span><span class="amt">${esc(money(calc(p).balance))}</span></li>`).join("")}</ul>` : `<p class="lede">Everyone has paid in full.</p>`}
         </div>
       </div>
@@ -815,7 +853,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     }
     const hadFocus = document.activeElement && document.activeElement.id === "search";
     v.innerHTML = state.tab === "board" ? renderBoard() : state.tab === "drops" ? renderDrops() : state.tab === "jobs" ? renderJobs() : state.tab === "designs" ? renderDesigns() : renderMoney();
-    hydratePhotos(v);
+    hydratePhotos(v); refreshView();
     if (hadFocus) { const s = $("#search"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
   }
 
@@ -1540,7 +1578,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
   }
   function renderDrops() {
     const drops = state.projects.filter(isDrop).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
-    const head = `<div class="viewhead"><div><h2>Self shirt projects</h2><p>Shirts you design and sell yourself. Every agent has their own Google Form, and all of it comes together here.</p></div><button class="btn small primary" type="button" data-newdrop>+ New self shirt project</button></div>`;
+    const head = `<div class="viewhead"><div><h2>Self shirt projects</h2></div><button class="btn small primary" type="button" data-newdrop>+ New self shirt project</button></div>`;
     if (!drops.length) return head + `<div class="empty-state"><h3>No self shirt projects yet</h3><p>These are shirts you sell yourself, like PASUM Retro or UM Legacy. Start a new one, or open an existing project and switch its type to <b>Self shirt project</b>.</p><button class="btn primary" type="button" data-newdrop>+ New self shirt project</button></div>`;
     return head + `<div class="drops">${drops.map(p => {
       const c = calc(p), bc = buyerCalc(p), s = stageOf(p.stage), base = baseCalc(p);
@@ -2099,13 +2137,144 @@ ${IMG_HELPER}`;
     return out.join("\n");
   }
 
-  function openModal(p) {
+  /* ---------- project overview (read-only, with quick actions) ---------- */
+  const VI = {
+    user: `<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/>`,
+    chat: `<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/>`,
+    cal: `<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>`,
+    down: `<path d="m6 9 6 6 6-6"/>`,
+  };
+  const vicon = k => `<svg class="vicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${VI[k]}</svg>`;
+  const fmtWhen = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }); };
+  const newNote = text => ({ id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), text });
+  // supplier names are matched without caring about capitals, so "kok wei" is KOK WEI
+  const supplierName = n => { const t = String(n || "").trim(); return SUPPLIERS.find(s => s.toLowerCase() === t.toLowerCase()) || t; };
+  const supplierFor = p => supplierName(p.printer) || supplierOf(p.pl || state.priceList);
+  function typesOf(p) {
+    if (!hasLines(p)) return [];
+    const pl = p.pl || state.priceList, m = new Map();
+    p.lines.forEach(l => { const n = pick(pl.collars, l.collar).name; m.set(n, (m.get(n) || 0) + lineCalc(p, l).pcs); });
+    return [...m];
+  }
+  function viewSizes(p) {
+    const src = hasLines(p) ? p.lines.map(l => l.sizes || {}) : [p.sizes || {}];
+    return SIZES.map(k => [k, src.reduce((a, s) => a + num(s[k]), 0)]).filter(x => x[1]);
+  }
+  function timelineOf(p) {
+    return [...(p.history || []).map((h, i) => ({ at: h.at, stage: h.stage, first: i === 0 && h.at === p.createdAt })), ...(p.log || []).filter(n => !n.del).map(n => ({ at: n.at, text: n.text, id: n.id }))]
+      .sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+  }
+  const pv = { id: null, all: false, close: null };
+  async function patchProject(id, patch) {
+    const cur = state.projects.find(x => x.id === id); if (!cur) return;
+    const { id: _, ...rest } = cur;
+    await saveProject(id, { ...rest, ...patch });
+  }
+  function activityHTML(p) {
+    const items = timelineOf(p), notes = items.filter(x => x.text), old = String(p.notes || "").trim();
+    const shown = pv.all ? items : notes.slice(0, 2);
+    const total = items.length + (old ? 1 : 0);
+    const row = x => x.stage
+      ? `<li class="tl-stage" style="--c:var(${stageOf(x.stage).c})"><span>${x.first ? "Created in" : "Moved to"} <b>${esc(stageOf(x.stage).label)}</b></span><time>${esc(fmtWhen(x.at))}</time></li>`
+      : `<li><span class="tl-text">${esc(x.text)}</span><time>${esc(fmtWhen(x.at))}<button type="button" class="linkbtn" data-delnote="${esc(x.id)}">Delete</button></time></li>`;
+    const oldRow = old && (pv.all || shown.length < 2) ? `<li><span class="tl-text">${esc(old)}</span><time>Earlier note</time></li>` : "";
+    return `${shown.length || oldRow ? `<ul class="tl">${shown.map(row).join("")}${oldRow}</ul>` : ""}
+      ${total ? `<button type="button" class="linkbtn tl-more" data-vact="history" aria-expanded="${pv.all}">${pv.all ? "Hide history" : `Show history (${total})`}</button>` : ""}`;
+  }
+  function viewHTML(p) {
+    const c = calc(p), bc = buyerCalc(p), s = stageOf(p.stage), own = isDrop(p), pl = p.pl || state.priceList;
+    const wa = waLink(p.contact), types = typesOf(p), sizes = viewSizes(p), at = STAGES.findIndex(x => x.id === s.id), d = dueInfo(p);
+    const fact = (k, v, soft) => `<div><dt>${k}</dt><dd class="${soft ? "soft" : ""}">${v}</dd></div>`;
+    const agents = agentsOf(p).length;
+    const tiles = [["order", "Order", c.q ? `${c.q.toLocaleString()} pcs` : "Sizes and prices"], ["money", "Money", c.sale > 0 ? (c.balance > 0 ? `Owes ${money(c.balance)}` : "Paid") : "No price yet"],
+      ...(own || bc.n ? [["buyers", "Buyers", bc.n ? `${bc.n} buyers` : "None yet"]] : []), ...(own || agents ? [["agents", "Agents", agents ? `${agents} agents` : "None yet"]] : []),
+      ...(own ? [["google", "Google Form", p.gs && p.gs.url ? (p.gs.accepting === false ? "Orders closed" : "Connected") : "Not set up"]] : [])];
+    return `<div class="sheet-head vhead"><div class="vtitle"><div class="code">${esc(p.code || "")}${own ? " · Self shirt project" : ""}</div><h2 id="m-title">${esc(p.name || "Untitled")}</h2><span class="pill" style="--c:var(${s.c})">${esc(s.label)}</span></div>
+        <div class="vtools"><button type="button" class="btn small" id="v-edit" data-vact="edit">Edit project</button><button type="button" class="x" id="v-close" aria-label="Close">×</button></div></div>
+      <div class="vbody">
+        <section><h3>Client information</h3><div class="vclient">${vicon("user")}<div><b>${esc(p.client || (own ? "Your own shirts" : "No client yet"))}</b>${p.contact ? `<span>${esc(p.contact)}</span>` : ""}</div>${wa ? `<a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${vicon("chat")}WhatsApp</a>` : ""}</div></section>
+        <section><h3>Project progress</h3><div class="prog" role="group" aria-label="Project status">${STAGES.map((x, i) => `<button type="button" data-vstage="${x.id}" class="${i <= at ? "on" : ""}" style="--c:var(${s.c})" ${x.id === s.id ? `aria-current="step"` : ""}>${esc(x.label)}</button>`).join("")}</div>
+          ${s.id === "hold" ? `<p class="note">On hold. Tap a stage to carry on.</p>` : s.id === "done" ? "" : `<button type="button" class="linkbtn" data-vstage="hold">Put on hold</button>`}</section>
+        <section><h3>Project specifications</h3><dl class="facts">
+          ${hasLines(p) ? fact("Fabric", esc(fabricLabel(pick(pl.fabrics, p.fabric)))) : ""}
+          ${c.q ? fact("Total pieces", `${c.q.toLocaleString()} pcs`) : fact("Total pieces", "Pending confirmation", true)}
+          ${types.length ? `<div class="wide"><dt>Shirt types</dt><dd class="vchips">${types.map(([n, q]) => `<span>${esc(n)}${types.length > 1 && q ? ` <small>${q} pcs</small>` : ""}</span>`).join("")}</dd></div>` : ""}
+          ${sizes.length ? `<div class="wide"><dt>Sizes</dt><dd class="vsizes">${sizes.map(([k, n]) => `<span>${k} <b>${n}</b></span>`).join("")}</dd></div>` : ""}
+          ${p.shirt ? `<div class="wide"><dt>Design</dt><dd>${esc(p.shirt)}</dd></div>` : ""}</dl>
+          ${(p.photos || []).length ? `<div class="photos vphotos">${p.photos.map((ph, i) => `<button type="button" class="ph" data-dview="${esc(p.id)}" data-i="${i}" aria-label="Open photo ${i + 1}"><img data-ph="${esc(ph.id)}" alt=""></button>`).join("")}</div>` : ""}</section>
+        <section><h3>Production &amp; delivery</h3><dl class="facts">
+          ${fact("Supplier", esc(supplierFor(p)))}
+          <div><dt><label for="v-due">Deadline</label></dt><dd class="vdue ${p.due ? (d && d.cls === "bad" ? "bad" : "") : "soft"}"><span id="v-due-text">${vicon("cal")}<span>${p.due ? esc(fmtStamp(p.due + "T00:00:00")) : "Set deadline"}</span>${vicon("down")}</span><input type="date" id="v-due" value="${esc(p.due || "")}"></dd></div></dl></section>
+        <section><h3>Order &amp; payment</h3><div class="vtiles">${tiles.map(([k, l, v]) => `<button type="button" data-vtab="${k}"><span>${l}</span><b>${esc(v)}</b></button>`).join("")}</div>
+          <div class="share-row"><button type="button" class="btn small" data-vact="print">Copy order for printer</button><button type="button" class="btn small" data-vact="quote">Copy quote for client</button>${bc.n ? "" : `<button type="button" class="btn small" data-vact="invoice">Generate invoice</button>`}</div></section>
+        <section><h3>Project activity</h3><form class="vnote" id="v-noteform"><textarea id="v-note" rows="1" placeholder="Add a note or update" aria-label="Add a note or update"></textarea><button type="submit" class="btn small primary">Add</button></form>
+          <div id="v-activity">${activityHTML(p)}</div></section>
+      </div>`;
+  }
+  // Redraws the open overview after anything changes, without wiping a note that's being typed.
+  function refreshView(force) {
+    const box = document.getElementById("vsheet"); if (!box) return;
+    const p = state.projects.find(x => x.id === pv.id); if (!p) { pv.close(); return; }
+    const a = document.activeElement, inside = a && box.contains(a);
+    if (!force && inside && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+    const typed = $("#v-note") ? $("#v-note").value : "";
+    const key = inside ? (a.id ? "#" + a.id : a.dataset.vstage ? `[data-vstage="${a.dataset.vstage}"]` : a.dataset.vact ? `[data-vact="${a.dataset.vact}"]` : "") : "";
+    box.innerHTML = viewHTML(p); hydratePhotos(box);
+    $("#v-note").value = typed;
+    const f = key && box.querySelector(key); if (f) f.focus({ preventScroll: true }); else if (inside) $("#v-close").focus({ preventScroll: true });
+  }
+  function openView(p) {
+    const root = $("#modal-root"), lastFocus = document.activeElement, id = p.id;
+    pv.id = id; pv.all = false;
+    root.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" id="vsheet" role="dialog" aria-modal="true" aria-labelledby="m-title"></div></div>`;
+    const box = $("#vsheet");
+    const close = () => { pv.id = null; root.innerHTML = ""; document.removeEventListener("keydown", onKey); if (lastFocus && lastFocus.isConnected) lastFocus.focus(); };
+    const onKey = e => { if (e.key === "Escape") close(); };
+    pv.close = close;
+    document.addEventListener("keydown", onKey);
+    $("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") close(); });
+    refreshView(true); $("#v-close").focus();
+    const now = () => state.projects.find(x => x.id === id);
+    const edit = tab => { const cur = now(); close(); if (cur) openModal(cur, { tab }); };
+    const fail = () => toast("Couldn't save. Try again.");
+    box.addEventListener("click", async e => {
+      if (e.target.id === "v-due") { try { e.target.showPicker(); } catch (_) {} return; }
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.id === "v-close") { close(); return; }
+      if (b.dataset.vtab) { edit(b.dataset.vtab); return; }
+      if (b.dataset.vstage) { const cur = now(); if (cur && cur.stage !== b.dataset.vstage) { try { await moveStage(cur, b.dataset.vstage); } catch (_) { fail(); } } return; }
+      if (b.dataset.delnote) {
+        if (!b.classList.contains("armed")) { b.classList.add("armed", "danger"); b.textContent = "Tap again to delete"; return; }
+        try { await patchProject(id, { log: (now().log || []).map(n => (n.id === b.dataset.delnote ? { id: n.id, at: n.at, text: "", del: true } : n)) }); } catch (_) { fail(); } return;
+      }
+      const act = b.dataset.vact;
+      if (act === "edit") edit("details");
+      else if (act === "history") { pv.all = !pv.all; $("#v-activity").innerHTML = activityHTML(now()); box.querySelector('[data-vact="history"]').focus({ preventScroll: true }); }
+      else if (act === "print" || act === "quote") copyText(orderText(now(), act === "quote")).then(() => toast("Copied. Paste it in WhatsApp"));
+      else if (act === "invoice") openInvoice(clone(now()));
+    });
+    box.addEventListener("change", async e => {
+      if (e.target.id !== "v-due") return;
+      const v = e.target.value; if (v && +v.slice(0, 4) < 2000) return; // still typing the year
+      try { await patchProject(id, { due: v }); $("#v-due-text").children[1].textContent = v ? fmtStamp(v + "T00:00:00") : "Set deadline"; toast(v ? "Deadline updated" : "Deadline cleared"); } catch (_) { fail(); }
+    });
+    box.addEventListener("focusout", e => { if (e.target.id === "v-due") setTimeout(() => refreshView(), 0); });
+    box.addEventListener("input", e => { if (e.target.id === "v-note") { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + 2 + "px"; } });
+    box.addEventListener("submit", async e => {
+      e.preventDefault();
+      const t = $("#v-note"), text = t.value.trim(); if (!text) { t.focus(); return; }
+      try { await patchProject(id, { log: [...(now().log || []), newNote(text)] }); $("#v-note").value = ""; refreshView(true); toast("Note added"); } catch (_) { fail(); }
+    });
+  }
+
+  function openModal(p, opts) {
     const isNew = !p;
-    const draft = p ? migrateProject(clone(p)) : { v: 2, kind: (arguments[1] && arguments[1].kind) || "client", code: nextCode(), name: "", client: "", contact: "", stage: "design", due: "", printer: "", shirt: "", extra: "", paid: "", adjust: "", notes: "", history: [] };
+    const draft = p ? migrateProject(clone(p)) : { v: 2, kind: (opts && opts.kind) || "client", code: nextCode(), name: "", client: "", contact: "", stage: "design", due: "", printer: "", shirt: "", extra: "", paid: "", adjust: "", notes: "", history: [] };
     if (!hasLines(draft)) {
       // new project, or an older one saved before shirt types existed
       draft.pl = clone(state.priceList);
       const line = newLine(draft.pl);
+      if (isNew) line.def = true; // no shirt type picked yet
       if (!isNew) { line.sizes = { ...(draft.sizes || {}) }; if (!SIZES.some(k => num(line.sizes[k]))) line.pieces = draft.qty || ""; line.sell = draft.price || ""; }
       draft.lines = [line];
       draft.base = isNew ? (draft.pl.base ?? "") : (num(draft.cost) || draft.pl.base || "");
@@ -2113,8 +2282,11 @@ ${IMG_HELPER}`;
       draft.fabric = draft.pl.fabrics[0] ? draft.pl.fabrics[0].id : "";
     }
     draft.pl = draft.pl || clone(state.priceList);
+    draft.printer = supplierFor(draft);
+    const suppliers = [...new Set([...SUPPLIERS, ...state.projects.map(x => supplierName(x.printer)), draft.printer].filter(Boolean))];
     const root = $("#modal-root");
     const lastFocus = document.activeElement;
+    const fabricOpts = () => opt(draft.pl.fabrics, draft.fabric, x => `${fabricLabel(x)} (${plus(x.price)})`) + `<option value="__new">Other fabric…</option>`;
     const opt = (list, sel, lab) => list.map(x => `<option value="${esc(x.id)}" ${x.id === sel ? "selected" : ""}>${esc(lab(x))}</option>`).join("");
     const nameWithPrice = x => `${x.name} (${plus(x.price)})`;
     root.innerHTML = `<div class="scrim" id="scrim"><form class="sheet" id="pform" role="dialog" aria-modal="true" aria-labelledby="m-title" novalidate>
@@ -2128,22 +2300,30 @@ ${IMG_HELPER}`;
         <button type="button" role="tab" data-mtab="google">Google Form</button>
       </nav>
       <div class="sheet-body">
-        <fieldset data-pane="details"><legend>Stage</legend><div class="stages" id="m-stages">${ALL.map(s => `<button type="button" style="--c:var(${s.c})" data-stage="${s.id}" aria-pressed="${draft.stage === s.id}">${esc(s.label)}</button>`).join("")}</div></fieldset>
-        <fieldset data-pane="details"><legend>Type</legend><div class="toggles" id="m-kind"><button type="button" class="toggle" data-kind="client" aria-pressed="${!isDrop(draft)}">Client order (I'm supplying)</button><button type="button" class="toggle" data-kind="own" aria-pressed="${isDrop(draft)}">Self shirt project (my own shirts)</button></div></fieldset>
         <fieldset id="m-gs-fs" data-pane="google"><legend>Orders from Google Forms</legend><div id="m-gs"></div></fieldset>
-        <fieldset data-pane="details"><legend>Project</legend><div class="grid2">
+        <fieldset data-pane="details"><legend>Client information</legend><div class="grid2">
           <div class="field full"><label for="f-name">Project name</label><input id="f-name" name="name" required value="${esc(draft.name)}" placeholder="e.g. Futsal club jersey 2027"><span class="err" id="name-err" hidden>Give the project a name so you can find it later.</span></div>
           <div class="field"><label for="f-client">Client</label><input id="f-client" name="client" value="${esc(draft.client)}" placeholder="Person or group"></div>
-          <div class="field"><label for="f-contact">Contact</label><input id="f-contact" name="contact" value="${esc(draft.contact)}" placeholder="Phone, WhatsApp or IG"></div>
-          <div class="field"><label for="f-due">Due date</label><input id="f-due" name="due" type="date" value="${esc(draft.due)}"></div>
-          <div class="field"><label for="f-printer">Printer / supplier</label><input id="f-printer" name="printer" value="${esc(draft.printer)}" placeholder="Who is printing it"></div>
-          <div class="field full"><label for="f-shirt">Design notes</label><input id="f-shirt" name="shirt" value="${esc(draft.shirt)}" placeholder="e.g. Black and gold, logo front, sponsor on back"></div>
+          <div class="field"><label for="f-contact">Contact number</label><input id="f-contact" name="contact" value="${esc(draft.contact)}" placeholder="WhatsApp number or IG"></div>
         </div></fieldset>
+        <fieldset data-pane="details"><legend>Project specifications</legend><div class="grid2">
+          <div class="field"><label for="f-fabric">Fabric</label><select id="f-fabric" name="fabric">${fabricOpts()}</select></div>
+          <div class="field"><label for="f-qty">Total pieces</label><input id="f-qty" type="number" min="0" inputmode="numeric" placeholder="Pending confirmation"><span class="help" id="f-qty-help"></span></div>
+          <div class="field full"><span class="sub-label" style="margin:0">Shirt types</span><div class="toggles" id="f-types"></div></div>
+          <div class="field full spec-new" id="spec-new" hidden><label for="sn-name" id="sn-label"></label><div><input id="sn-name" placeholder="Name"><input id="sn-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="+ ${esc(state.currency)} cost" aria-label="Extra cost per shirt"><button type="button" class="btn small primary" id="sn-add">Add</button><button type="button" class="btn small" id="sn-cancel">Cancel</button></div></div>
+          <div class="field full"><label for="f-shirt">Design</label><input id="f-shirt" name="shirt" value="${esc(draft.shirt)}" placeholder="e.g. Black and gold, logo front, sponsor on back"></div>
+        </div></fieldset>
+        <fieldset data-pane="details"><legend>Production &amp; delivery</legend><div class="grid2">
+          <div class="field"><label for="f-supplier">Supplier</label><select id="f-supplier">${suppliers.map(n => `<option ${n === draft.printer ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__new">Other supplier…</option></select><input id="f-printer" name="printer" value="${esc(draft.printer)}" placeholder="Supplier name" aria-label="Supplier name" hidden></div>
+          <div class="field"><label for="f-due">Deadline</label><input id="f-due" name="due" type="date" value="${esc(draft.due)}"></div>
+        </div></fieldset>
+        ${isNew ? `<fieldset data-pane="details"><legend>Stage</legend><div class="stages" id="m-stages">${ALL.map(s => `<button type="button" style="--c:var(${s.c})" data-stage="${s.id}" aria-pressed="${draft.stage === s.id}">${esc(s.label)}</button>`).join("")}</div></fieldset>` : ""}
+        <fieldset data-pane="details"><legend>Type</legend><div class="toggles" id="m-kind"><button type="button" class="toggle" data-kind="client" aria-pressed="${!isDrop(draft)}">Client order (I'm supplying)</button><button type="button" class="toggle" data-kind="own" aria-pressed="${isDrop(draft)}">Self shirt project (my own shirts)</button></div></fieldset>
+        ${isNew ? `<fieldset data-pane="details"><legend>Note</legend><div class="field"><textarea id="f-notes" aria-label="Note" placeholder="Anything the client asked for…"></textarea></div></fieldset>` : ""}
         <fieldset data-pane="order"><legend>Order</legend>
           <p class="note" style="margin:0 0 10px">The base cost and the +RM options are <b>your costs</b> from your cost list. Put what the customer pays in each shirt type's selling price.</p>
           <div class="grid2">
             <div class="field"><label for="f-base">Base cost per shirt (${esc(state.currency)})</label><input id="f-base" name="base" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.base)}"><span class="help">What you pay for round neck + free fabric. Usually ${esc(money(num(state.priceList.base)))}</span></div>
-            <div class="field"><label for="f-fabric">Fabric</label><select id="f-fabric" name="fabric">${opt(draft.pl.fabrics, draft.fabric, x => `${fabricLabel(x)} (${plus(x.price)})`)}</select><span class="help">Same fabric for the whole order</span></div>
             <div class="field"><label for="f-bigsell">Customer pays extra for ${esc(draft.pl.bigFrom || "3XL")} and above (${esc(state.currency)})</label><input id="f-bigsell" name="bigSell" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.bigSell != null && draft.bigSell !== "" ? draft.bigSell : bigSellOf(draft))}"><span class="help">Added to the selling price of each big shirt. 0 = no extra charge</span></div>
           </div>
           <div class="lines" id="m-lines" style="margin-top:12px"></div>
@@ -2171,8 +2351,6 @@ ${IMG_HELPER}`;
           <button type="button" class="btn small" id="m-copy-quote">Copy quote for client</button>
           <button type="button" class="btn small primary" id="m-invoice">Generate invoice</button>
         </div><p class="note" style="margin-top:6px">Copies the order as text, ready to paste into WhatsApp. The printer copy has no prices.</p></fieldset>
-        <fieldset data-pane="details"><legend>Notes</legend><div class="field"><label for="f-notes" style="position:absolute;left:-9999px">Notes</label><textarea id="f-notes" name="notes" placeholder="Design changes, colours, what the client asked for…">${esc(draft.notes)}</textarea></div></fieldset>
-        ${(draft.history || []).length ? `<fieldset data-pane="details"><legend>Stage history</legend><ul class="history">${[...draft.history].reverse().map(h => `<li><time>${esc(fmtStamp(h.at))}</time><span class="pill" style="--c:var(${stageOf(h.stage).c})">${esc(stageOf(h.stage).label)}</span></li>`).join("")}</ul></fieldset>` : ""}
       </div>
       <div class="sheet-foot">
         ${isNew ? "" : `<button type="button" class="btn danger" id="m-del">Delete</button>`}
@@ -2191,7 +2369,7 @@ ${IMG_HELPER}`;
       form.querySelectorAll("[data-mtab]").forEach(b => { b.setAttribute("aria-selected", String(b.dataset.mtab === name)); if (b.dataset.mtab === "google") b.hidden = !isDrop(draft); if (b.dataset.mtab === name) { const bar = b.parentElement; bar.scrollLeft = Math.max(0, b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2); } });
     }
     $("#m-tabs").addEventListener("click", e => { const b = e.target.closest("[data-mtab]"); if (!b) return; showTab(b.dataset.mtab); const sc = $("#scrim"); if (sc) sc.scrollTop = 0; });
-    showTab(isNew ? "details" : (state.modalTab || "details"));
+    showTab((opts && opts.tab) || "details");
     const bi = () => bigIdx(draft.pl);
 
     function linesHTML() {
@@ -2218,10 +2396,37 @@ ${IMG_HELPER}`;
         <div class="line-sum" data-sum></div>
       </div>`).join("");
     }
+    const lineUsed = l => SIZES.some(k => num((l.sizes || {})[k])) || num(l.pieces) || num(l.sell) || (l.addons || []).length || l.label;
+    function drawSpec() {
+      const fromBuyers = buyersOf(draft).length > 0, on = new Set(draft.lines.filter(l => !l.def).map(l => l.collar));
+      $("#f-types").innerHTML = draft.pl.collars.map(c => `<button type="button" class="toggle" data-type="${esc(c.id)}" aria-pressed="${on.has(c.id)}" ${fromBuyers ? "disabled" : ""}>${esc(c.name)}</button>`).join("") + (fromBuyers ? "" : `<button type="button" class="toggle" data-type="__new">+ Other</button>`);
+      const q = $("#f-qty"), only = draft.lines.length === 1 && !lineCalc(draft, draft.lines[0]).bySize && !fromBuyers;
+      q.disabled = !only; if (document.activeElement !== q) q.value = calc(draft).q || "";
+      $("#f-qty-help").textContent = only ? "" : fromBuyers ? "Adds up the buyer orders" : "Adds up the Order tab";
+    }
+    function toggleType(id) {
+      const mine = draft.lines.filter(l => l.collar === id && !l.def);
+      if (!mine.length) {
+        const blank = draft.lines.find(l => l.def);
+        if (blank) { blank.collar = id; delete blank.def; } else draft.lines.push({ ...newLine(draft.pl), collar: id });
+      } else if (mine.some(lineUsed)) { toast("This type already has pieces or a price. Remove it in the Order tab."); return; }
+      else if (draft.lines.length === mine.length) { toast("Pick another shirt type first."); return; }
+      else draft.lines = draft.lines.filter(l => !mine.includes(l));
+      drawLines();
+    }
+    let adding = "";
+    function askNew(kind) { adding = kind; $("#sn-label").textContent = kind === "fabric" ? "New fabric" : "New shirt type"; $("#sn-name").value = ""; $("#sn-price").value = ""; $("#spec-new").hidden = false; $("#sn-name").focus(); }
+    function endNew() { $("#spec-new").hidden = true; $("#f-fabric").innerHTML = fabricOpts(); }
+    function addNew() {
+      const name = $("#sn-name").value.trim(); if (!name) { $("#sn-name").focus(); return; }
+      const it = { id: "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, price: Math.abs(num($("#sn-price").value)), custom: true };
+      if (adding === "fabric") { draft.pl.fabrics.push(it); draft.fabric = it.id; } else draft.pl.collars.push(it);
+      endNew(); if (adding === "fabric") updCalc(); else toggleType(it.id);
+    }
     function drawLines() { $("#m-lines").innerHTML = linesHTML(); updCalc(); }
     function readTop() {
       const f = form.elements;
-      ["name", "client", "contact", "due", "printer", "shirt", "base", "fabric", "bigSell", "extra", "paid", "notes"].forEach(k => (draft[k] = f[k].value));
+      ["name", "client", "contact", "due", "printer", "shirt", "base", "fabric", "bigSell", "extra", "paid"].forEach(k => { if (f[k].value !== "__new") draft[k] = f[k].value; });
       draft.discount = f.discount.value === "" ? "" : String(Math.abs(num(f.discount.value)));
       draft.charge = f.charge.value === "" ? "" : String(Math.abs(num(f.charge.value)));
       const adj = Math.abs(num(draft.charge)) - Math.abs(num(draft.discount));
@@ -2246,6 +2451,7 @@ ${IMG_HELPER}`;
       $("#mt-buyers").textContent = (draft.buyers || []).length || ""; $("#mt-buyers").hidden = !(draft.buyers || []).length;
       $("#m-calc").innerHTML = [["Pieces", c.q.toLocaleString()], ["Sales", money(c.sale)], ["Cost", money(c.cost)], ["Profit", money(c.profit)], ["Balance", c.sale ? (c.balance > 0 ? money(c.balance) : "Paid") : "—"], ...(c.agents ? [["Agents", money(c.agents)]] : [])]
         .map(([k, v]) => `<div><div class="k">${k}</div><div class="v ${k === "Profit" ? (c.profit >= 0 ? "pos" : "neg") : ""}">${esc(v)}</div></div>`).join("");
+      drawSpec();
       const stale = stable(costsOnly(draft.pl)) !== stable(costsOnly(state.priceList));
       $("#m-plnote").innerHTML = stale ? `<p class="note">This project uses the costs from when it was created. <button type="button" class="linkbtn" id="m-plupdate">Use current cost list</button></p>` : "";
     }
@@ -2583,18 +2789,25 @@ ${IMG_HELPER}`;
     form.addEventListener("input", e => {
       const box = e.target.closest("[data-line]");
       if (box) {
-        const l = draft.lines[+box.dataset.line];
+        const l = draft.lines[+box.dataset.line]; delete l.def;
         if (e.target.dataset.size) { const v = num(e.target.value); if (v > 0) l.sizes[e.target.dataset.size] = v; else delete l.sizes[e.target.dataset.size]; }
         else if (e.target.dataset.k) l[e.target.dataset.k] = e.target.value;
       }
+      if (e.target.id === "f-qty") { const l = draft.lines[0]; l.pieces = e.target.value; const pi = document.querySelector('[data-line="0"] [data-k="pieces"]'); if (pi) pi.value = l.pieces; }
       updCalc();
     });
+    form.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest("#spec-new") && e.target.tagName === "INPUT") { e.preventDefault(); addNew(); } });
+    $("#f-fabric").addEventListener("change", e => { if (e.target.value === "__new") askNew("fabric"); });
+    $("#f-supplier").addEventListener("change", e => { const o = e.target.value === "__new", f = $("#f-printer"); f.hidden = !o; f.value = o ? "" : e.target.value; if (o) f.focus(); });
     form.addEventListener("change", e => { if (e.target.closest("[data-line]") && e.target.tagName === "SELECT") { const l = draft.lines[+e.target.closest("[data-line]").dataset.line]; l[e.target.dataset.k] = e.target.value; updCalc(); } });
     form.addEventListener("click", e => {
       const t = e.target.closest("button"); if (!t) return;
+      if (t.dataset.type) { if (t.dataset.type === "__new") askNew("type"); else toggleType(t.dataset.type); return; }
+      if (t.id === "sn-add") { addNew(); return; }
+      if (t.id === "sn-cancel") { endNew(); return; }
       const box = t.closest("[data-line]");
       if (t.dataset.addon && box) {
-        const l = draft.lines[+box.dataset.line]; l.addons = l.addons || [];
+        const l = draft.lines[+box.dataset.line]; delete l.def; l.addons = l.addons || [];
         const on = l.addons.includes(t.dataset.addon);
         l.addons = on ? l.addons.filter(x => x !== t.dataset.addon) : [...l.addons, t.dataset.addon];
         t.setAttribute("aria-pressed", String(!on)); updCalc(); return;
@@ -2605,10 +2818,11 @@ ${IMG_HELPER}`;
       if (t.id === "m-plupdate") {
         const pl = clone(state.priceList);
         const has = (list, id) => (list || []).some(x => x.id === id);
+        ["fabrics", "collars"].forEach(k => pl[k].push(...(draft.pl[k] || []).filter(x => x.custom && !has(pl[k], x.id)))); // keep this project's own options
         if (!has(pl.fabrics, draft.fabric)) draft.fabric = pl.fabrics[0] ? pl.fabrics[0].id : "";
         draft.lines.forEach(l => { if (!has(pl.collars, l.collar)) l.collar = pl.collars[0] ? pl.collars[0].id : ""; if (l.sleeve && /raglan/.test(l.sleeve) && has(pl.collars, l.sleeve)) l.collar = l.sleeve; delete l.sleeve; l.addons = (l.addons || []).filter(id => has(pl.addons, id)); });
         draft.pl = pl;
-        $("#f-fabric").innerHTML = opt(pl.fabrics, draft.fabric, x => `${fabricLabel(x)} (${plus(x.price)})`);
+        $("#f-fabric").innerHTML = fabricOpts();
         drawLines(); toast("Updated to current costs"); return;
       }
       if (t.id === "m-invoice") {
@@ -2619,12 +2833,13 @@ ${IMG_HELPER}`;
       }
       if (t.id === "m-copy-print" || t.id === "m-copy-quote") { readTop(); copyText(orderText(draft, t.id === "m-copy-quote")).then(() => toast("Copied. Paste it in WhatsApp")); }
     });
-    $("#m-stages").addEventListener("click", e => { const b = e.target.closest("[data-stage]"); if (!b) return; draft.stage = b.dataset.stage; $("#m-stages").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    if (isNew) $("#m-stages").addEventListener("click", e => { const b = e.target.closest("[data-stage]"); if (!b) return; draft.stage = b.dataset.stage; $("#m-stages").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
     const close = () => { root.innerHTML = ""; document.removeEventListener("keydown", onKey); if (lastFocus && lastFocus.focus) lastFocus.focus(); };
-    const onKey = e => { if (e.key === "Escape") close(); };
+    const onKey = e => { if (e.key === "Escape") back(); };
     document.addEventListener("keydown", onKey);
-    $("#m-close").onclick = close; $("#m-cancel").onclick = close;
-    $("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") close(); });
+    const back = () => { close(); const cur = !isNew && state.projects.find(x => x.id === p.id); if (cur) openView(cur); };
+    $("#m-close").onclick = back; $("#m-cancel").onclick = back;
+    $("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") back(); });
     const del = $("#m-del");
     if (del) del.onclick = async () => {
       if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = "Tap again to delete"; setTimeout(() => { if (del.isConnected) { del.classList.remove("armed"); del.textContent = "Delete"; } }, 4000); return; }
@@ -2634,13 +2849,16 @@ ${IMG_HELPER}`;
     form.addEventListener("submit", async e => {
       e.preventDefault(); readTop();
       if (!draft.name) { showTab("details"); $("#name-err").hidden = false; $("#f-name").focus(); return; }
+      draft.printer = supplierName(draft.printer) || supplierOf(draft.pl);
+      draft.lines.forEach(l => { delete l.def; });
       const { id, ...data } = draft;
+      if (isNew && $("#f-notes").value.trim()) data.log = [newNote($("#f-notes").value.trim())];
       removedPhotos.forEach(ph => { photoDB.del(ph.id); photoMem.delete(ph.id); if (ph.gist && sync.token) gh(`/gists/${encodeURIComponent(ph.gist)}`, { method: "DELETE" }).catch(() => {}); });
       delete data.sizes; delete data.qty; delete data.price;
       if (isNew) { data.createdAt = new Date().toISOString(); data.history = [{ stage: data.stage, at: data.createdAt }]; }
       else if (p.stage !== data.stage) data.history = [...(data.history || []), { stage: data.stage, at: new Date().toISOString() }];
       const btn = $("#m-save"); btn.disabled = true; btn.textContent = "Saving…";
-      try { await saveProject(isNew ? null : p.id, data); close(); toast(isNew ? "Project added" : "Saved"); }
+      try { await saveProject(isNew ? null : p.id, data); back(); toast(isNew ? "Project added" : "Saved"); }
       catch (err) { btn.disabled = false; btn.textContent = isNew ? "Add project" : "Save changes"; showErr(err); }
     });
     setTimeout(() => (isNew ? $("#f-name") : $("#m-close")).focus(), 0);
@@ -2734,10 +2952,10 @@ ${IMG_HELPER}`;
     const adv = e.target.closest("[data-advance]");
     if (adv) { e.stopPropagation(); const p = state.projects.find(x => x.id === adv.dataset.advance); const i = STAGES.findIndex(s => s.id === p.stage); if (p && i >= 0 && STAGES[i + 1]) { adv.disabled = true; try { await moveStage(p, STAGES[i + 1].id); } catch (_) { adv.disabled = false; toast("Couldn't move it. Try again."); } } return; }
     const f = e.target.closest("[data-filter]"); if (f) { state.stageFilter = f.dataset.filter; render(); return; }
-    const o = e.target.closest("[data-open]"); if (o && !e.target.closest("#modal-root")) { const p = state.projects.find(x => x.id === o.dataset.open); if (p) openModal(p); }
+    const o = e.target.closest("[data-open]"); if (o && !e.target.closest("#modal-root")) { const p = state.projects.find(x => x.id === o.dataset.open); if (p) openView(p); }
   });
   document.addEventListener("keydown", e => {
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-open]")) { e.preventDefault(); const p = state.projects.find(x => x.id === e.target.dataset.open); if (p) openModal(p); }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-open]")) { e.preventDefault(); const p = state.projects.find(x => x.id === e.target.dataset.open); if (p) openView(p); }
   });
   document.addEventListener("input", e => { if (e.target.id === "search") { state.q = e.target.value; render(); } });
   document.addEventListener("change", async e => {
@@ -2854,7 +3072,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
     $("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") close(); });
     fillDriveModal();
   }
-  async function copyText(t, what) { try { await navigator.clipboard.writeText(t); toast(what + " copied"); } catch (_) { toast("Couldn't copy. Long-press to copy instead."); } }
+  const copyAs = (t, what) => copyText(t).then(() => toast(what + " copied"));
   function fillDriveModal() {
     const box = document.getElementById("drive-live"); if (!box) return;
     const cfg = driveOf();
@@ -2869,7 +3087,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
         </ol>
         <div class="field"><label for="d-url">Web app URL</label><input id="d-url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"><span class="err" id="d-err" hidden></span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="d-connect">Connect</button></div>`;
-      $("#d-copy").onclick = () => copyText(driveScript(driveOf().key), "Script");
+      $("#d-copy").onclick = () => copyAs(driveScript(driveOf().key), "Script");
       $("#d-connect").onclick = async () => {
         const url = $("#d-url").value.trim(), err = $("#d-err"), b = $("#d-connect");
         if (!url) { err.textContent = "Paste the Web app URL first."; err.hidden = false; return; }
@@ -2891,7 +3109,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="d-now" ${driveState.busy ? "disabled" : ""}>Send now</button><button class="btn small" type="button" id="d-copy">Copy script again</button><button class="btn danger" type="button" id="d-off">Disconnect</button></div>
       <p class="note">New photos go to Drive a few seconds after you save a project, and when you open the app. Removing a photo here doesn't delete it from Drive.</p>`;
     $("#d-now").onclick = async () => { const r = await pushDesigns(); if (r) toast(r.sent ? `${r.sent} photo${r.sent === 1 ? "" : "s"} sent to Drive` : r.left ? "Some photos couldn't be sent" : "Drive is up to date"); };
-    $("#d-copy").onclick = () => copyText(driveScript(cfg.key), "Script");
+    $("#d-copy").onclick = () => copyAs(driveScript(cfg.key), "Script");
     const off = $("#d-off");
     off.onclick = () => {
       if (!off.classList.contains("armed")) { off.classList.add("armed"); off.textContent = "Tap again to disconnect"; return; }
@@ -2918,6 +3136,12 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
   const snapshot = () => ({ app: "kemas-apparel", version: 1, projects: state.projects, deleted: state.deleted, currency: state.currency, currencyAt: state.currencyAt, priceList: state.priceListAt ? state.priceList : null, priceListAt: state.priceListAt });
   const sig = d => stable({ p: [...(d.projects || [])].sort((a, b) => String(a.id).localeCompare(String(b.id))), d: d.deleted || {}, c: d.currency || "", ca: d.currencyAt || "", pl: d.priceListAt ? d.priceList : null, pla: d.priceListAt || "" });
 
+  // notes added on two devices at once are all kept; a deleted note stays deleted
+  function joinLogs(a, b) {
+    const m = new Map();
+    [...(a || []), ...(b || [])].forEach(n => { if (n && n.id && (!m.has(n.id) || n.del)) m.set(n.id, n); });
+    return [...m.values()].sort((x, y) => String(x.at).localeCompare(String(y.at)) || String(x.id).localeCompare(String(y.id)));
+  }
   function merge(a, b) {
     const deleted = { ...(a.deleted || {}) };
     Object.entries(b.deleted || {}).forEach(([id, t]) => { if (!deleted[id] || t > deleted[id]) deleted[id] = t; });
@@ -2925,7 +3149,8 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
     [...(a.projects || []), ...(b.projects || [])].forEach(p => {
       if (!p || !p.id) return;
       const cur = byId.get(p.id);
-      if (!cur || String(p.updatedAt || "") > String(cur.updatedAt || "")) byId.set(p.id, p);
+      const win = !cur || String(p.updatedAt || "") > String(cur.updatedAt || "") ? p : cur;
+      byId.set(p.id, cur && (cur.log || p.log) ? { ...win, log: joinLogs(cur.log, p.log) } : win);
     });
     const projects = [...byId.values()].filter(p => !(deleted[p.id] && deleted[p.id] >= String(p.updatedAt || "")));
     const useB = String(b.currencyAt || "") > String(a.currencyAt || "");

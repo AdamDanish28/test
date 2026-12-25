@@ -17,7 +17,7 @@ A job board for shirt projects. Track every project from design to delivery, alo
 - **Agents**: name, code, phone, task (promote / distribute), commission per shirt, % of their sales or fixed. Buyers pick an agent code on the Google Form; commission is worked out per agent and counted as a cost. The app also writes a script that updates the form's agent list.
 - **Pictures on forms**: pick a design photo per shirt type and save a payment QR once; generated scripts add them as image items (fetched from the private sync Gists). A File upload question still has to be added by hand once, because Apps Script cannot create one.
 - **Copy order for printer** (no prices) and **Copy quote for client**, ready to paste into WhatsApp.
-- **Projects**: client, contact, due date, printer, shirt details, quantity by size (XS–3XL), price and cost per shirt, other costs, amount paid, notes and stage history.
+- **Projects**: opening one shows a clean overview: status, client with a WhatsApp button, fabric, shirt types, sizes, supplier, deadline, payment and activity. Change the status, set the deadline or add a note right there; tap **Edit project** for everything else. Notes are dated and kept in one history with the stage changes.
 - **All jobs**: search and filter by stage.
 - **Money**: sales, costs, profit, collected and owed, a 6-month chart, who still owes you, and profit per project.
 - **Designs tab**: every design photo from all projects in one place. With Google Drive connected, each photo is copied into *KEMAS Content Materials › 5 Final designs (from app)*, one folder per project, through a small Apps Script web app you deploy once.
