@@ -108,13 +108,13 @@ a.btn.primary { color: var(--accent-ink); }
 .banner[data-tone="warn"] { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); color: var(--ink); }
 
 /* strip */
-.strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 18px; }
+.strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 18px; }
 .stat { background: var(--surface); padding: 14px 16px; min-width: 0; }
 .stat .k { font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .stat .v { font-family: var(--f-display); font-stretch: 112%; font-weight: 800; font-size: 26px; line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat .sub b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
 .stat .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .stat .v.pos { color: var(--ok); } .stat .v.neg { color: var(--bad); }
-@media (max-width: 900px) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .strip .stat:first-child { grid-column: 1 / -1; } }
 
 main { padding-block: 0 64px; }
 .viewhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 26px 0 12px; }
@@ -127,10 +127,9 @@ main { padding-block: 0 64px; }
 @media (max-width: 720px) { .board-scroll { overflow: visible; } .board { grid-template-columns: 1fr; } }
 .col { background: var(--sunk); border-radius: 10px; padding: 10px; min-width: 0; }
 .colhead { display: flex; align-items: center; gap: 8px; padding: 4px 4px 10px; }
-.swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+.sicon { width: 19px; height: 19px; color: var(--c); flex: none; }
 .colhead h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .colhead .n { margin-left: auto; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
-.colhead .hint { display: block; font-size: 12px; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
 .cards { display: flex; flex-direction: column; gap: 8px; }
 .empty-col { font-size: 13px; color: var(--muted); padding: 14px 8px; text-align: center; border: 1px dashed var(--line); border-radius: 8px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; text-align: left; box-shadow: var(--shadow); cursor: pointer; }
@@ -190,6 +189,16 @@ main { padding-block: 0 64px; }
 .po .inp { background: var(--surface); }
 .postat { font-size: 13px; font-weight: 600; }
 .postat.full { color: var(--ok); } .postat.part { color: var(--warn); }
+.card .more { display: grid; grid-template-rows: 0fr; visibility: hidden; margin-top: -6px; }
+.card .more dl { min-height: 0; overflow: hidden; margin: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.card .more dl > div { display: flex; gap: 6px; }
+.card .more dt { color: var(--muted); flex: none; } .card .more dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.card.open .more, .card:focus-visible .more { grid-template-rows: 1fr; visibility: visible; margin-top: 0; }
+@media (hover: hover) { .card:hover .more { grid-template-rows: 1fr; visibility: visible; margin-top: 0; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .card .more { transition: grid-template-rows .16s ease .12s, margin-top .16s ease .12s, visibility 0s .12s; } }
+.card .expand { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; padding: 2px 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.card .expand:hover { color: var(--ink); }
+.card .expand svg { width: 13px; height: 13px; } .card.open .expand svg { transform: rotate(180deg); }
 .card .next { align-self: flex-start; margin-top: 2px; border: 0; background: transparent; padding: 2px 0; font-size: 12.5px; font-weight: 600; color: var(--accent); }
 .card .next:hover { text-decoration: underline; }
 
@@ -278,6 +287,7 @@ legend { font-family: var(--f-mono); font-size: 11px; letter-spacing: .09em; tex
 .pl-sec { display: flex; flex-direction: column; gap: 6px; }
 .pl-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 34px; gap: 6px; align-items: center; }
 .pl-row.has-note { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) 96px 34px; }
+#pl-body :disabled { background: var(--sunk); color: var(--ink); -webkit-text-fill-color: var(--ink); opacity: .75; border-color: transparent; cursor: not-allowed; }
 .pl-row .x2 { border: 0; background: transparent; color: var(--muted); font-size: 18px; padding: 4px; border-radius: 6px; }
 .pl-row .x2:hover { color: var(--bad); }
 .pl-head { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
@@ -355,7 +365,7 @@ legend { font-family: var(--f-mono); font-size: 11px; letter-spacing: .09em; tex
 .empty-state p { margin: 0 auto 16px; color: var(--muted); max-width: 46ch; }
 @media (prefers-reduced-motion: no-preference) { .card, .btn, .filter { transition: border-color .15s, background .15s, filter .15s; } }
 html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transparent; }
-@media (max-width: 720px), (pointer: coarse) { input, select, textarea { font-size: 16px !important; } .card .next { padding: 8px 0; } .btn { min-height: 40px; } }
+@media (max-width: 720px), (pointer: coarse) { input, select, textarea { font-size: 16px !important; } .card .next, .card .expand { padding: 8px 0; } .btn { min-height: 40px; } }
 @media (max-width: 560px) { .long { display: none; } .short { display: inline; } .sync-chip { padding: 6px 9px; } .brand span { display: none; } .brand b { font-size: 17px; font-stretch: 100%; letter-spacing: 0; } .brand { min-width: 0; } #new-btn { padding: 7px 11px; } header.top .wrap { gap: 10px; padding-block: 10px; } .tabs { order: 3; width: 100%; } .tabs button { flex: 1; padding: 7px 6px; white-space: nowrap; font-size: 13.5px; } }
 </style>
 </head>
@@ -387,13 +397,22 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
 <script>
 (() => {
   const STAGES = [
-    { id: "design", label: "Designing", hint: "Working on the artwork", c: "--s-design", next: "Waiting on client" },
-    { id: "client", label: "Waiting on client", hint: "Approval or final quantity", c: "--s-client", next: "At the printer" },
-    { id: "print", label: "At the printer", hint: "Design sent, being printed", c: "--s-print", next: "Ready to deliver" },
-    { id: "ready", label: "Ready to deliver", hint: "Printed, waiting for pickup", c: "--s-ready", next: "Delivered" },
-    { id: "done", label: "Delivered", hint: "Handed over", c: "--s-done", next: null },
+    { id: "design", label: "Designing", c: "--s-design", next: "Waiting on client" },
+    { id: "client", label: "Waiting on client", c: "--s-client", next: "At the printer" },
+    { id: "print", label: "At the printer", c: "--s-print", next: "Ready to deliver" },
+    { id: "ready", label: "Ready to deliver", c: "--s-ready", next: "Delivered" },
+    { id: "done", label: "Delivered", c: "--s-done", next: null },
   ];
-  const HOLD = { id: "hold", label: "On hold", hint: "Paused", c: "--s-hold", next: null };
+  const HOLD = { id: "hold", label: "On hold", c: "--s-hold", next: null };
+  const STAGE_ICONS = {
+    design: `<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>`,
+    client: `<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M13 8v4l2.5 1.5"/>`,
+    print: `<path d="M6 9V3h12v6"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/>`,
+    ready: `<path d="m21 8-9-5-9 5v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>`,
+    done: `<path d="M2 5h12v12H2z"/><path d="M14 9h4l4 4v4h-8"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>`,
+    hold: `<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>`,
+  };
+  const stageIcon = id => `<svg class="sicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STAGE_ICONS[id] || ""}</svg>`;
   const ALL = [...STAGES, HOLD];
   const stageOf = id => ALL.find(s => s.id === id) || STAGES[0];
   const SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
@@ -434,6 +453,10 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     ],
     bigFrom: "3XL", big: 4,
   };
+  // One cost list per supplier. Only one supplier for now; add names here when there are more.
+  const SUPPLIERS = ["KOK WEI"];
+  const supplierOf = pl => (pl && pl.supplier) || SUPPLIERS[0];
+  const costsOnly = pl => { const { base, bigFrom, big, fabrics, collars, addons } = pl || {}; return { base: num(base), bigFrom, big: num(big), fabrics, collars, addons, supplier: supplierOf(pl) }; };
   const clone = o => JSON.parse(JSON.stringify(o));
   // older saved price lists: raglan was a sleeve option and the base price was blank
   function normalizePL(src) {
@@ -547,11 +570,10 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     return { ...c, cost, profit: c.sale - cost, agents };
   };
   const avgPrice = p => { const c = calc(p); return c.q ? c.sale / c.q : num(p.price); };
-  function specLine(p) {
-    if (!hasLines(p)) return p.shirt || "";
+  function cardInfo(p) {
+    if (!hasLines(p)) return [["Client", p.client], ["Material", p.shirt], ["Collar type", ""]];
     const pl = p.pl || state.priceList;
-    const collars = [...new Set(p.lines.map(l => pick(pl.collars, l.collar).name))].join(", ");
-    return [p.fabric ? pick(pl.fabrics, p.fabric).name : "", collars].filter(Boolean).join(" · ");
+    return [["Client", p.client], ["Material", p.fabric ? pick(pl.fabrics, p.fabric).name : ""], ["Collar type", [...new Set(p.lines.map(l => pick(pl.collars, l.collar).name))].join(", ")]];
   }
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const parseDay = s => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return y ? new Date(y, m - 1, d) : null; };
@@ -621,18 +643,14 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     const ps = state.projects;
     const active = ps.filter(p => p.stage !== "done" && p.stage !== "hold");
     const pcsInWork = active.reduce((a, p) => a + qtyOf(p), 0);
-    const late = active.filter(p => { const d = dueInfo(p); return d && d.cls === "bad"; }).length;
-    const t = ps.reduce((a, p) => { const c = calc(p); a.sale += c.sale; a.profit += c.profit; a.bal += Math.max(0, c.balance); return a; }, { sale: 0, profit: 0, bal: 0 });
-    const owing = ps.filter(p => calc(p).balance > 0).length;
+    const printing = ps.filter(p => p.stage === "print").map(p => p.name || p.code || "Untitled");
     $("#strip").innerHTML = `
-      <div class="stat"><div class="k">Active projects</div><div class="v">${active.length}</div><div class="sub">${late ? `<span class="neg">${late} overdue</span>` : "None overdue"} · ${ps.filter(p => p.stage === "done").length} delivered</div></div>
-      <div class="stat"><div class="k">Shirts in progress</div><div class="v">${pcsInWork.toLocaleString()} <span style="font-size:15px;font-weight:600">pcs</span></div><div class="sub">${ps.filter(p => p.stage === "print").length} jobs at the printer</div></div>
-      <div class="stat"><div class="k">Total sales</div><div class="v">${esc(money(t.sale))}</div><div class="sub">All projects booked</div></div>
-      <div class="stat"><div class="k">Profit</div><div class="v ${t.profit >= 0 ? "pos" : "neg"}">${esc(money(t.profit))}</div><div class="sub">${t.sale ? Math.round(t.profit / t.sale * 100) + "% margin" : "No sales yet"}</div></div>
-      <div class="stat"><div class="k">Still owed to you</div><div class="v">${esc(money(t.bal))}</div><div class="sub">${owing} client${owing === 1 ? "" : "s"} with balance</div></div>`;
+      <div class="stat"><div class="k">Active projects</div><div class="v">${active.length}</div></div>
+      <div class="stat"><div class="k">Shirts in progress</div><div class="v">${pcsInWork.toLocaleString()} <span style="font-size:15px;font-weight:600">pcs</span></div>${printing.length ? `<div class="sub">At the printer: <b>${esc(printing.join(", "))}</b></div>` : ""}</div>`;
   }
 
   /* ---------- board ---------- */
+  const openCards = new Set(); // cards expanded with the Details button
   function cardHTML(p) {
     const s = stageOf(p.stage), c = calc(p), d = dueInfo(p);
     const chips = [...(isDrop(p) ? [`<span class="chip drop">SELF SHIRT</span>`] : []), `<span class="chip">${c.q.toLocaleString()} pcs</span>`];
@@ -642,14 +660,15 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     if (d) chips.push(`<span class="chip ${d.cls}">${esc(d.text)}</span>`);
     if (c.sale > 0 && c.balance > 0) chips.push(`<span class="chip warn">Owes ${esc(money(c.balance))}</span>`);
     else if (c.sale > 0 && c.balance <= 0) chips.push(`<span class="chip ok">Paid</span>`);
-    return `<article class="card" style="--c:var(${s.c})" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.name)}">
+    const open = openCards.has(p.id);
+    return `<article class="card ${open ? "open" : ""}" style="--c:var(${s.c})" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.name)}">
       <div class="row1"><span class="code">${esc(p.code)}</span>${p.printer && p.stage === "print" ? `<span class="code">@ ${esc(p.printer)}</span>` : ""}</div>
       <div class="top"><div>
         <div class="name">${esc(p.name || "Untitled")}</div>
-        ${p.client ? `<div class="client">${esc(p.client)}</div>` : ""}
-        ${specLine(p) ? `<div class="client" style="font-size:12.5px">${esc(specLine(p))}</div>` : ""}
       </div>${(p.photos || []).length ? `<img class="thumb" data-ph="${esc(p.photos[0].id)}" alt="Design photo">` : ""}</div>
       <div class="chips">${chips.join("")}</div>
+      <div class="more" id="more-${esc(p.id)}"><dl>${cardInfo(p).map(([k, v]) => `<div><dt>${k}:</dt><dd>${esc(v || "—")}</dd></div>`).join("")}</dl></div>
+      <button class="expand" type="button" data-expand="${esc(p.id)}" aria-expanded="${open}" aria-controls="more-${esc(p.id)}">${open ? "Hide details" : "Details"}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       ${s.next ? `<button class="next" type="button" data-advance="${esc(p.id)}">Next: ${esc(s.next)} →</button>` : ""}
     </article>`;
   }
@@ -668,7 +687,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
       if (s.id === "done") { items = items.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))); if (items.length > 6) { more = `<div class="empty-col">+ ${items.length - 6} more in All jobs</div>`; items = items.slice(0, 6); } }
       const count = ps.filter(p => (p.stage || "design") === s.id).length;
       return `<section class="col" style="--c:var(${s.c})" aria-label="${esc(s.label)}">
-        <div class="colhead"><span class="swatch"></span><h3>${esc(s.label)}<span class="hint">${esc(s.hint)}</span></h3><span class="n">${count}</span></div>
+        <div class="colhead">${stageIcon(s.id)}<h3>${esc(s.label)}</h3><span class="n">${count}</span></div>
         <div class="cards">${items.map(cardHTML).join("") || `<div class="empty-col">Nothing here</div>`}${more}</div>
       </section>`;
     }).join("");
@@ -761,9 +780,9 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
       <section class="strip" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
         <div class="stat"><div class="k">Sales</div><div class="v">${esc(money(t.sale))}</div></div>
         <div class="stat"><div class="k">Costs</div><div class="v">${esc(money(t.cost))}</div></div>
-        <div class="stat"><div class="k">Profit</div><div class="v ${t.profit >= 0 ? "pos" : "neg"}">${esc(money(t.profit))}</div></div>
+        <div class="stat"><div class="k">Profit</div><div class="v ${t.profit >= 0 ? "pos" : "neg"}">${esc(money(t.profit))}</div>${t.sale ? `<div class="sub">${Math.round(t.profit / t.sale * 100)}% margin</div>` : ""}</div>
         <div class="stat"><div class="k">Collected</div><div class="v">${esc(money(t.paid))}</div></div>
-        <div class="stat"><div class="k">Owed</div><div class="v">${esc(money(t.bal))}</div></div>
+        <div class="stat"><div class="k">Still owed to you</div><div class="v">${esc(money(t.bal))}</div>${owing.length ? `<div class="sub">${owing.length} client${owing.length === 1 ? "" : "s"} with balance</div>` : ""}</div>
       </section>
       <div class="money-grid" style="margin-top:14px">
         <div class="panel chart"><h3>Last 6 months</h3><p class="lede">By the month each project was added.</p>
@@ -2227,7 +2246,7 @@ ${IMG_HELPER}`;
       $("#mt-buyers").textContent = (draft.buyers || []).length || ""; $("#mt-buyers").hidden = !(draft.buyers || []).length;
       $("#m-calc").innerHTML = [["Pieces", c.q.toLocaleString()], ["Sales", money(c.sale)], ["Cost", money(c.cost)], ["Profit", money(c.profit)], ["Balance", c.sale ? (c.balance > 0 ? money(c.balance) : "Paid") : "—"], ...(c.agents ? [["Agents", money(c.agents)]] : [])]
         .map(([k, v]) => `<div><div class="k">${k}</div><div class="v ${k === "Profit" ? (c.profit >= 0 ? "pos" : "neg") : ""}">${esc(v)}</div></div>`).join("");
-      const stale = stable(draft.pl) !== stable(state.priceList);
+      const stale = stable(costsOnly(draft.pl)) !== stable(costsOnly(state.priceList));
       $("#m-plnote").innerHTML = stale ? `<p class="note">This project uses the costs from when it was created. <button type="button" class="linkbtn" id="m-plupdate">Use current cost list</button></p>` : "";
     }
     drawLines();
@@ -2630,16 +2649,16 @@ ${IMG_HELPER}`;
   /* ---------- price list editor ---------- */
   const PL_SECTIONS = [["fabrics", "Fabrics", true], ["collars", "Collars", false], ["addons", "Add-ons", false]];
   function openPriceList() {
-    const draft = clone(state.priceList);
+    const draft = clone(state.priceList); let editing = false;
     const root = $("#modal-root"); const lastFocus = document.activeElement;
     root.innerHTML = `<div class="scrim" id="scrim"><form class="sheet" id="plform" role="dialog" aria-modal="true" aria-labelledby="pl-title" novalidate>
       <div class="sheet-head"><div><div class="code">YOUR COSTS</div><h2 id="pl-title">Cost list</h2></div><button type="button" class="x" id="pl-close" aria-label="Close">×</button></div>
       <div class="sheet-body" id="pl-body"></div>
-      <div class="sheet-foot"><button type="button" class="btn" id="pl-reset">Reset to defaults</button><span class="spacer"></span><button type="button" class="btn" id="pl-cancel">Cancel</button><button type="submit" class="btn primary">Save cost list</button></div>
+      <div class="sheet-foot"><button type="button" class="btn" id="pl-reset" hidden>Reset to defaults</button><span class="spacer"></span><button type="button" class="btn" id="pl-cancel">Close</button><button type="button" class="btn" id="pl-edit">Edit costs</button><button type="submit" class="btn primary" id="pl-save" hidden>Save cost list</button></div>
     </form></div>`;
     const body = $("#pl-body");
     function draw() {
-      body.innerHTML = `<p class="note" style="font-size:14px">What each shirt costs you: the base cost plus each option. Shirt types add these up into a cost per shirt, so profit works itself out. New projects use this list. Projects you already made keep their own costs.</p>
+      body.innerHTML = `<div class="field"><label for="pl-supplier">Supplier</label><select id="pl-supplier" data-top="supplier" class="inp">${SUPPLIERS.map(n => `<option ${n === supplierOf(draft) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><span class="help">These are this supplier's costs. ${editing ? "Changes apply to new projects only." : "They're locked so nobody changes them by accident."}</span></div>
         <div class="grid2">
           <div class="field"><label for="pl-base">Base cost (${esc(state.currency)})</label><input id="pl-base" data-top="base" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.base)}"><span class="help">Round neck + free fabric. Filled in for new projects.</span></div>
           <div class="field"><label for="pl-big">Big size extra cost (${esc(state.currency)})</label><div style="display:flex;gap:6px"><select id="pl-bigfrom" data-top="bigFrom" class="inp" style="max-width:110px" aria-label="From size">${SIZES.map(k => `<option ${k === draft.bigFrom ? "selected" : ""}>${k}</option>`).join("")}</select><input id="pl-big" data-top="big" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.big)}"></div><span class="help">This size and above, per shirt</span></div>
@@ -2653,8 +2672,11 @@ ${IMG_HELPER}`;
             <button type="button" class="x2" data-rm aria-label="Remove ${esc(it.name)}">×</button></div>`).join("")}
           <div><button type="button" class="linkbtn" data-addsec="${key}">+ Add ${title.toLowerCase().replace(/s$/, "")}</button></div>
         </fieldset>`).join("")}`;
+      if (!editing) { body.querySelectorAll("input, select:not(#pl-supplier)").forEach(x => (x.disabled = true)); body.querySelectorAll("[data-rm], [data-addsec]").forEach(x => (x.hidden = true)); }
+      $("#pl-reset").hidden = $("#pl-save").hidden = !editing; $("#pl-edit").hidden = editing; $("#pl-cancel").textContent = editing ? "Cancel" : "Close";
     }
     draw();
+    $("#pl-edit").onclick = () => { editing = true; draw(); $("#pl-base").focus(); };
     body.addEventListener("input", e => {
       const t = e.target;
       if (t.dataset.top) { draft[t.dataset.top] = t.dataset.top === "big" ? num(t.value) : t.value; return; }
@@ -2681,6 +2703,8 @@ ${IMG_HELPER}`;
     };
     $("#plform").addEventListener("submit", e => {
       e.preventDefault();
+      if (!editing) return;
+      draft.supplier = supplierOf(draft);
       PL_SECTIONS.forEach(([k]) => { draft[k] = draft[k].filter(it => String(it.name).trim()); if (!draft[k].length) draft[k] = clone(DEFAULT_PL[k]); });
       state.priceList = { ...draft, payment: state.priceList.payment, biz: state.priceList.biz, drive: state.priceList.drive }; state.priceListAt = new Date().toISOString();
       try { persist(); } catch (_) { toast("Couldn't save the cost list."); return; }
@@ -2700,6 +2724,13 @@ ${IMG_HELPER}`;
     if (e.target.closest("#new-btn, [data-new]")) { openModal(null, { kind: state.tab === "drops" ? "own" : "client" }); return; }
     if (e.target.closest("#export-btn")) { exportBackup(); return; }
     if (e.target.closest("[data-pricelist]")) { openPriceList(); return; }
+    const ex = e.target.closest("[data-expand]");
+    if (ex) {
+      const id = ex.dataset.expand, on = !openCards.has(id);
+      if (on) openCards.add(id); else openCards.delete(id);
+      ex.closest(".card").classList.toggle("open", on); ex.setAttribute("aria-expanded", String(on)); ex.firstChild.textContent = on ? "Hide details" : "Details";
+      return;
+    }
     const adv = e.target.closest("[data-advance]");
     if (adv) { e.stopPropagation(); const p = state.projects.find(x => x.id === adv.dataset.advance); const i = STAGES.findIndex(s => s.id === p.stage); if (p && i >= 0 && STAGES[i + 1]) { adv.disabled = true; try { await moveStage(p, STAGES[i + 1].id); } catch (_) { adv.disabled = false; toast("Couldn't move it. Try again."); } } return; }
     const f = e.target.closest("[data-filter]"); if (f) { state.stageFilter = f.dataset.filter; render(); return; }
