@@ -36,7 +36,7 @@
 ## Posting rhythm (owner, 24 Dec)
 - Several posts a day, grouped in phases by style: cinematic reels together, design carousels/posters together, votes together, order info together.
 - Start in the morning (just after 10:00) and leave exactly 2 hours between posts; make more posts when a day needs filling (owner, 25 Dec). The start minute varies by day.
-- Buffer holds 10 scheduled posts; the rest wait as Buffer drafts with status `queued` in the plan.
+
 - Data Science crest (`data-0`) has the same misspelled ring as UMS: whole-shirt views only.
 
 ## Goal (owner, 25 Dec 2026)
@@ -46,3 +46,5 @@
 - Keep posts clean (owner, 25 Dec): one short message per picture, few words, short captions. Do not repeat "MOQ 10 helai" or "konsultasi percuma". Set `"clean": 1` on every new `drop`, `ask` and `service.js` still. Say "cotton", not "kapas". Fabrics and add ons come from the owner's Instagram posts of 12 and 19 September.
 - The ASiD (UiTM) shirt has a retro collar. Never call it a polo.
 - Film reels: put text on the dark area above the collar, never over the shirt.
+- `share.js` holds layouts made to be sent to a friend (`chat`, `bingo`, `search`, `score`, `mag`, `cuts`, `wall`). One idea per picture. Chats are jokes with no names: never write a made-up customer message.
+- Buffer is on Essentials since 25 Dec: no 10-post limit. Schedule approved posts straight away, not as drafts.
