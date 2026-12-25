@@ -81,3 +81,6 @@ Every shirt reel should feel filmed: uneven wind, ripples, turning, moving light
 - `mood`: words only, on one of the backgrounds.
 Do not go back to the lightning-frame look (`dropr`, `flash`, `say`) for new reels: the owner is tired of it.
 A shirt next to a tilted one (UMS) should be tilted too.
+Shirts shown together must all be 3D with the same angle (owner, 26 Dec), never flat drawings beside 3D ones:
+- Tilted like UMS: `render.js` job with `template: cloth`, `image: out/cut/x-<name>-0.png`, `yaw [15,15]`, `roll -12`, `pitch -6`, `clear 1`, 1300 x 1300, then trim to `out/cut/<name>-tilt-0.png`. Scale the colours after, because the light turns whites cream.
+- Front-on like UTP and ASiD: rotate the tilted ones upright (`ums-up`, `data-up`, `agri-up`). One shirt per cell, front only.
