@@ -359,10 +359,10 @@ legend { font-family: var(--f-mono); font-size: 11px; letter-spacing: .09em; tex
 .vtitle .code { flex: 1 0 100%; } .vtitle h2 { font-size: 23px; line-height: 1.2; overflow-wrap: anywhere; }
 .vtools { display: flex; gap: 4px; align-items: center; flex: none; }
 .vbody { padding: 4px 20px 24px; }
-.vbody section { padding: 20px 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.vbody section { padding: 20px 0; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
 .vbody section + section { border-top: 1px solid var(--line); }
 .vbody h3 { margin: 0; font-family: var(--f-mono); font-size: 11px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
-.vbody section > .linkbtn, .tl-more { align-self: flex-start; padding: 4px 0; }
+.tl-more { align-self: flex-start; padding: 4px 0; }
 .vclient { display: flex; align-items: center; gap: 12px; } .vclient > div { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .vclient > .vicon { color: var(--muted); width: 20px; height: 20px; }
 .vclient b { font-size: 16px; } .vclient span { font-size: 14px; color: var(--muted); }
@@ -371,19 +371,25 @@ legend { font-family: var(--f-mono); font-size: 11px; letter-spacing: .09em; tex
 .prog button { border: 0; background: transparent; padding: 14px 2px 6px; font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--muted); position: relative; align-self: stretch; display: flex; justify-content: center; }
 .prog button::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 5px; border-radius: 9px; background: var(--line); }
 .prog button.on::before { background: var(--c); } .prog button:hover { color: var(--ink); } .prog button[aria-current] { color: var(--ink); }
-.facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
-.facts .wide { grid-column: 1 / -1; } .facts dt { font-size: 13px; color: var(--muted); margin-bottom: 3px; } .facts dd { margin: 0; font-size: 15.5px; font-weight: 600; overflow-wrap: anywhere; }
-.facts dd.soft { color: var(--muted); font-weight: 500; } .facts dd.bad { color: var(--bad); }
-.vchips, .vsizes { display: flex; flex-wrap: wrap; gap: 6px; } .vchips { margin-top: 5px !important; }
-.vchips span { background: var(--sunk); padding: 5px 12px; border-radius: 99px; font-size: 14px; } .vchips small { font-family: var(--f-mono); font-weight: 500; color: var(--muted); margin-left: 3px; }
-.vsizes { gap: 4px 16px; } .vsizes span { font-size: 14.5px; font-weight: 500; color: var(--muted); } .vsizes b { color: var(--ink); }
+.vrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .vrow .linkbtn { padding: 0; color: var(--muted); } .vrow .linkbtn:hover { color: var(--ink); }
+.vfields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.vf { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 15px; } .vf > label, .vl { font-size: 14px; font-weight: 600; }
+.vf > div:not([class]) { overflow-wrap: anywhere; }
+.vbox { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 48px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--line)); border-radius: 99px; background: transparent; color: var(--ink); text-align: left; font-size: 15px; font-weight: 500; }
+.vbox:hover { border-color: var(--muted); } .vbox:focus-within { border-color: var(--accent); }
+.vbox > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vbox > .vicon { width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.vbox select, .vbox input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 18px; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; outline: none; -webkit-appearance: none; appearance: none; }
+.vbox select { padding-right: 42px; text-overflow: ellipsis; cursor: pointer; } .vbox select option { background: var(--surface); color: var(--ink); }
+.vbox select ~ .vicon { margin-left: auto; }
+.vbox input[type="number"] { -moz-appearance: textfield; } .vbox input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; } .vbox input::placeholder { color: var(--muted); opacity: 1; }
+.vbox #v-due { opacity: 0; cursor: pointer; } #v-due-text { display: flex; align-items: center; gap: 9px; } #v-due-text .vicon { width: 18px; height: 18px; } #v-due-text > span { overflow: hidden; text-overflow: ellipsis; } #v-due-text.soft { color: var(--muted); } #v-due-text.bad { color: var(--bad); }
+.vtypes { display: flex; flex-wrap: wrap; gap: 8px; }
+.vtypes button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--line)); border-radius: 99px; background: transparent; color: var(--ink); padding: 7px 15px; font-size: 14.5px; font-weight: 600; }
+.vtypes button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); } .vtypes button:disabled { cursor: default; }
+.vtypes .vicon { width: 15px; height: 15px; } .vtypes small { font-size: 12.5px; font-weight: 500; opacity: .7; } .vtypes .add { color: var(--muted); border-style: dashed; }
+.vsizes { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); } .vsizes b { color: var(--ink); }
 .vphotos { margin: 0; }
-.vdue { position: relative; width: fit-content; max-width: 100%; border-radius: 6px; } .vdue > span { display: flex; align-items: center; gap: 7px; } .vdue .vicon:last-child { width: 14px; height: 14px; }
-.vdue input { position: absolute; inset: -8px 0; width: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; -webkit-appearance: none; appearance: none; }
-.vdue:hover { color: var(--accent); } .vdue:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; }
-.vtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
-.vtiles button { border: 0; background: var(--sunk); border-radius: 9px; padding: 11px 13px; text-align: left; display: flex; flex-direction: column; gap: 2px; color: var(--ink); } .vtiles button:hover { background: color-mix(in srgb, var(--accent) 14%, var(--sunk)); }
-.vtiles span { font-size: 13px; color: var(--muted); } .vtiles b { font-size: 14.5px; }
 .vnote { display: flex; gap: 8px; align-items: flex-end; } .vnote textarea { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); resize: none; font: inherit; line-height: 1.4; max-height: 220px; }
 .tl { list-style: none; margin: 4px 0 6px; padding: 0; }
 .tl li { position: relative; padding: 0 0 16px 22px; display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; }
@@ -393,7 +399,7 @@ legend { font-family: var(--f-mono); font-size: 11px; letter-spacing: .09em; tex
 .tl time { font-size: 12.5px; color: var(--muted); display: flex; gap: 10px; align-items: center; } .tl time .linkbtn { font-size: 12.5px; padding: 0; color: var(--muted); } .tl time .linkbtn.danger { color: var(--bad); }
 .spec-new > div { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto auto; gap: 6px; }
 .toggle:disabled { cursor: default; opacity: .8; }
-@media (max-width: 560px) { .spec-new > div { grid-template-columns: 1fr 1fr; } .vtitle h2 { font-size: 20px; } .prog button { font-size: 12px; } .vbody { padding-inline: 16px; } .vhead { padding-inline: 16px; } }
+@media (max-width: 560px) { .spec-new > div { grid-template-columns: 1fr 1fr; } .vtitle h2 { font-size: 20px; } .prog button { font-size: 12px; } .vbody { padding-inline: 16px; } .vhead { padding-inline: 16px; } .vfields { gap: 14px 10px; } .vbox { padding: 0 14px; } .vbox select, .vbox input { padding-left: 14px; } .vbox select { padding-right: 34px; } .vbox input::placeholder { font-size: 14px; } .vbox > span { font-size: 14.5px; } }
 .err { color: var(--bad); font-size: 13px; }
 
 .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; z-index: 80; box-shadow: var(--shadow); }
@@ -2143,6 +2149,8 @@ ${IMG_HELPER}`;
     chat: `<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/>`,
     cal: `<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>`,
     down: `<path d="m6 9 6 6 6-6"/>`,
+    right: `<path d="m9 6 6 6-6 6"/>`,
+    tick: `<path d="m5 12.5 4.5 4.5L19 7.5"/>`,
   };
   const vicon = k => `<svg class="vicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${VI[k]}</svg>`;
   const fmtWhen = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }); };
@@ -2164,7 +2172,7 @@ ${IMG_HELPER}`;
     return [...(p.history || []).map((h, i) => ({ at: h.at, stage: h.stage, first: i === 0 && h.at === p.createdAt })), ...(p.log || []).filter(n => !n.del).map(n => ({ at: n.at, text: n.text, id: n.id }))]
       .sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
   }
-  const pv = { id: null, all: false, close: null };
+  const pv = { id: null, all: false, types: false, close: null };
   async function patchProject(id, patch) {
     const cur = state.projects.find(x => x.id === id); if (!cur) return;
     const { id: _, ...rest } = cur;
@@ -2181,33 +2189,54 @@ ${IMG_HELPER}`;
     return `${shown.length || oldRow ? `<ul class="tl">${shown.map(row).join("")}${oldRow}</ul>` : ""}
       ${total ? `<button type="button" class="linkbtn tl-more" data-vact="history" aria-expanded="${pv.all}">${pv.all ? "Hide history" : `Show history (${total})`}</button>` : ""}`;
   }
+  // Ticks or unticks a shirt type on a project. Returns a message if it can't.
+  const lineUsed = l => SIZES.some(k => num((l.sizes || {})[k])) || num(l.pieces) || num(l.sell) || (l.addons || []).length || l.label;
+  function applyType(d, id) {
+    const mine = d.lines.filter(l => l.collar === id && !l.def);
+    if (!mine.length) {
+      const blank = d.lines.find(l => l.def);
+      if (blank) { blank.collar = id; delete blank.def; } else d.lines.push({ ...newLine(d.pl || state.priceList), collar: id });
+    } else if (mine.some(lineUsed)) return "This type already has pieces or a price. Remove it in the Order tab.";
+    else if (d.lines.length === mine.length) return "Pick another shirt type first.";
+    else d.lines = d.lines.filter(l => !mine.includes(l));
+    return "";
+  }
+  const supplierList = cur => [...new Set([...SUPPLIERS, ...state.projects.map(x => supplierName(x.printer)), cur].filter(Boolean))];
+  const canSetPieces = p => hasLines(p) && p.lines.length === 1 && !p.lines[0].auto && !buyersOf(p).length && !lineCalc(p, p.lines[0]).bySize;
   function viewHTML(p) {
-    const c = calc(p), bc = buyerCalc(p), s = stageOf(p.stage), own = isDrop(p), pl = p.pl || state.priceList;
-    const wa = waLink(p.contact), types = typesOf(p), sizes = viewSizes(p), at = STAGES.findIndex(x => x.id === s.id), d = dueInfo(p);
-    const fact = (k, v, soft) => `<div><dt>${k}</dt><dd class="${soft ? "soft" : ""}">${v}</dd></div>`;
-    const agents = agentsOf(p).length;
-    const tiles = [["order", "Order", c.q ? `${c.q.toLocaleString()} pcs` : "Sizes and prices"], ["money", "Money", c.sale > 0 ? (c.balance > 0 ? `Owes ${money(c.balance)}` : "Paid") : "No price yet"],
-      ...(own || bc.n ? [["buyers", "Buyers", bc.n ? `${bc.n} buyers` : "None yet"]] : []), ...(own || agents ? [["agents", "Agents", agents ? `${agents} agents` : "None yet"]] : []),
-      ...(own ? [["google", "Google Form", p.gs && p.gs.url ? (p.gs.accepting === false ? "Orders closed" : "Connected") : "Not set up"]] : [])];
+    const c = calc(p), bc = buyerCalc(p), s = stageOf(p.stage), own = isDrop(p), pl = p.pl || state.priceList, lines = hasLines(p);
+    const wa = waLink(p.contact), sizes = viewSizes(p), at = STAGES.findIndex(x => x.id === s.id), d = dueInfo(p), agents = agentsOf(p).length;
+    const sup = supplierFor(p), counts = new Map(typesOf(p)), on = new Set(lines ? p.lines.map(l => l.collar) : []);
+    const fabName = f => (pl.fabrics.filter(x => x.name === f.name).length > 1 ? fabricLabel(f) : f.name);
+    const field = (id, label, inner) => `<div class="vf"><label for="${id}">${label}</label><div class="vbox">${inner}</div></div>`;
+    const pickBox = (id, label, opts) => field(id, label, `<select id="${id}">${opts}<option value="__new">Other…</option></select>${vicon("down")}`);
+    const go = (tab, label, v) => `<div class="vf"><span class="vl">${label}</span><button type="button" class="vbox" data-vtab="${tab}"><span>${esc(v)}</span>${vicon("right")}</button></div>`;
+    const types = lines ? pl.collars.filter(x => on.has(x.id) || pv.types) : [];
+    const chip = x => { const n = counts.get(x.name), t = `${esc(x.name)}${on.size > 1 && n && on.has(x.id) ? ` <small>${n}</small>` : ""}`; return `<button type="button" data-vtype="${esc(x.id)}" aria-pressed="${on.has(x.id)}" ${bc.n ? "disabled" : ""}>${on.has(x.id) ? vicon("tick") : ""}${t}</button>`; };
     return `<div class="sheet-head vhead"><div class="vtitle"><div class="code">${esc(p.code || "")}${own ? " · Self shirt project" : ""}</div><h2 id="m-title">${esc(p.name || "Untitled")}</h2><span class="pill" style="--c:var(${s.c})">${esc(s.label)}</span></div>
         <div class="vtools"><button type="button" class="btn small" id="v-edit" data-vact="edit">Edit project</button><button type="button" class="x" id="v-close" aria-label="Close">×</button></div></div>
       <div class="vbody">
-        <section><h3>Client information</h3><div class="vclient">${vicon("user")}<div><b>${esc(p.client || (own ? "Your own shirts" : "No client yet"))}</b>${p.contact ? `<span>${esc(p.contact)}</span>` : ""}</div>${wa ? `<a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${vicon("chat")}WhatsApp</a>` : ""}</div></section>
-        <section><h3>Project progress</h3><div class="prog" role="group" aria-label="Project status">${STAGES.map((x, i) => `<button type="button" data-vstage="${x.id}" class="${i <= at ? "on" : ""}" style="--c:var(${s.c})" ${x.id === s.id ? `aria-current="step"` : ""}>${esc(x.label)}</button>`).join("")}</div>
-          ${s.id === "hold" ? `<p class="note">On hold. Tap a stage to carry on.</p>` : s.id === "done" ? "" : `<button type="button" class="linkbtn" data-vstage="hold">Put on hold</button>`}</section>
-        <section><h3>Project specifications</h3><dl class="facts">
-          ${hasLines(p) ? fact("Fabric", esc(fabricLabel(pick(pl.fabrics, p.fabric)))) : ""}
-          ${c.q ? fact("Total pieces", `${c.q.toLocaleString()} pcs`) : fact("Total pieces", "Pending confirmation", true)}
-          ${types.length ? `<div class="wide"><dt>Shirt types</dt><dd class="vchips">${types.map(([n, q]) => `<span>${esc(n)}${types.length > 1 && q ? ` <small>${q} pcs</small>` : ""}</span>`).join("")}</dd></div>` : ""}
-          ${sizes.length ? `<div class="wide"><dt>Sizes</dt><dd class="vsizes">${sizes.map(([k, n]) => `<span>${k} <b>${n}</b></span>`).join("")}</dd></div>` : ""}
-          ${p.shirt ? `<div class="wide"><dt>Design</dt><dd>${esc(p.shirt)}</dd></div>` : ""}</dl>
+        <section><div class="vclient">${vicon("user")}<div><b>${esc(p.client || (own ? "Your own shirts" : "No client yet"))}</b>${p.contact ? `<span>${esc(p.contact)}</span>` : ""}</div>${wa ? `<a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${vicon("chat")}WhatsApp</a>` : ""}</div></section>
+        <section><div class="vrow"><h3>Project progress</h3>${s.id === "done" ? "" : s.id === "hold" ? `<span class="note">Tap a stage to carry on</span>` : `<button type="button" class="linkbtn" data-vstage="hold">Put on hold</button>`}</div>
+          <div class="prog" role="group" aria-label="Project status">${STAGES.map((x, i) => `<button type="button" data-vstage="${x.id}" class="${i <= at ? "on" : ""}" style="--c:var(${s.c})" ${x.id === s.id ? `aria-current="step"` : ""}>${esc(x.label)}</button>`).join("")}</div>
+          <div class="vfields">
+            ${pickBox("v-supplier", "Supplier", supplierList(sup).map(n => `<option ${n === sup ? "selected" : ""}>${esc(n)}</option>`).join(""))}
+            ${field("v-due", "Deadline", `<span id="v-due-text" class="${p.due ? (d && d.cls === "bad" ? "bad" : "") : "soft"}">${vicon("cal")}<span>${p.due ? esc(fmtStamp(p.due + "T00:00:00")) : "Set deadline"}</span></span>${vicon("down")}<input type="date" id="v-due" value="${esc(p.due || "")}">`)}
+            ${lines ? pickBox("v-fabric", "Fabric", pl.fabrics.map(f => `<option value="${esc(f.id)}" ${f.id === p.fabric ? "selected" : ""}>${esc(fabName(f))}</option>`).join("")) : ""}
+            ${canSetPieces(p) ? field("v-qty", "Total pieces", `<input id="v-qty" type="number" min="0" inputmode="numeric" value="${c.q || ""}" placeholder="Pending confirmation">`) : go("order", "Total pieces", c.q ? c.q.toLocaleString() : "Pending confirmation")}
+          </div>
+          ${lines ? `<div class="vf"><span class="vl">Shirt types</span><div class="vtypes">${types.map(chip).join("")}${bc.n ? "" : `<button type="button" class="add" data-vact="types" aria-expanded="${pv.types}">${pv.types ? "Done" : "+ Add"}</button>`}</div></div>` : ""}
+          ${sizes.length ? `<div class="vf"><span class="vl">Sizes</span><div class="vsizes">${sizes.map(([k, n]) => `<span>${k} <b>${n}</b></span>`).join("")}</div></div>` : ""}
+          ${p.shirt ? `<div class="vf"><span class="vl">Design</span><div>${esc(p.shirt)}</div></div>` : ""}
           ${(p.photos || []).length ? `<div class="photos vphotos">${p.photos.map((ph, i) => `<button type="button" class="ph" data-dview="${esc(p.id)}" data-i="${i}" aria-label="Open photo ${i + 1}"><img data-ph="${esc(ph.id)}" alt=""></button>`).join("")}</div>` : ""}</section>
-        <section><h3>Production &amp; delivery</h3><dl class="facts">
-          ${fact("Supplier", esc(supplierFor(p)))}
-          <div><dt><label for="v-due">Deadline</label></dt><dd class="vdue ${p.due ? (d && d.cls === "bad" ? "bad" : "") : "soft"}"><span id="v-due-text">${vicon("cal")}<span>${p.due ? esc(fmtStamp(p.due + "T00:00:00")) : "Set deadline"}</span>${vicon("down")}</span><input type="date" id="v-due" value="${esc(p.due || "")}"></dd></div></dl></section>
-        <section><h3>Order &amp; payment</h3><div class="vtiles">${tiles.map(([k, l, v]) => `<button type="button" data-vtab="${k}"><span>${l}</span><b>${esc(v)}</b></button>`).join("")}</div>
-          <div class="share-row"><button type="button" class="btn small" data-vact="print">Copy order for printer</button><button type="button" class="btn small" data-vact="quote">Copy quote for client</button>${bc.n ? "" : `<button type="button" class="btn small" data-vact="invoice">Generate invoice</button>`}</div></section>
-        <section><h3>Project activity</h3><form class="vnote" id="v-noteform"><textarea id="v-note" rows="1" placeholder="Add a note or update" aria-label="Add a note or update"></textarea><button type="submit" class="btn small primary">Add</button></form>
+        <section><div class="vfields">
+            ${go("order", "Order", "Sizes and prices")}
+            ${go("money", "Payment", c.sale > 0 ? (c.balance > 0 ? `Owes ${money(c.balance)}` : "Paid") : "No price yet")}
+            ${own || bc.n ? go("buyers", "Buyers", bc.n ? String(bc.n) : "None yet") : ""}${own || agents ? go("agents", "Agents", agents ? String(agents) : "None yet") : ""}
+            ${own ? go("google", "Google Form", p.gs && p.gs.url ? (p.gs.accepting === false ? "Orders closed" : "Connected") : "Not set up") : ""}
+            <div class="vf"><label for="v-send">Send</label><div class="vbox"><select id="v-send"><option value="">Quote, order or invoice</option><option value="quote">Copy quote for client</option><option value="print">Copy order for printer</option>${bc.n ? "" : `<option value="invoice">Generate invoice</option>`}</select>${vicon("down")}</div></div>
+          </div></section>
+        <section><form class="vnote" id="v-noteform"><textarea id="v-note" rows="1" placeholder="Add a note or update" aria-label="Add a note or update"></textarea><button type="submit" class="btn small primary">Add</button></form>
           <div id="v-activity">${activityHTML(p)}</div></section>
       </div>`;
   }
@@ -2215,17 +2244,18 @@ ${IMG_HELPER}`;
   function refreshView(force) {
     const box = document.getElementById("vsheet"); if (!box) return;
     const p = state.projects.find(x => x.id === pv.id); if (!p) { pv.close(); return; }
+    if (!force && pv.pressing) { clearTimeout(pv.wait); pv.wait = setTimeout(refreshView, 60); return; } // let a tap finish before redrawing
     const a = document.activeElement, inside = a && box.contains(a);
     if (!force && inside && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
     const typed = $("#v-note") ? $("#v-note").value : "";
-    const key = inside ? (a.id ? "#" + a.id : a.dataset.vstage ? `[data-vstage="${a.dataset.vstage}"]` : a.dataset.vact ? `[data-vact="${a.dataset.vact}"]` : "") : "";
+    const key = inside ? (a.id ? "#" + a.id : a.dataset.vstage ? `[data-vstage="${a.dataset.vstage}"]` : a.dataset.vact ? `[data-vact="${a.dataset.vact}"]` : a.dataset.vtype ? `[data-vtype="${a.dataset.vtype}"]` : "") : "";
     box.innerHTML = viewHTML(p); hydratePhotos(box);
     $("#v-note").value = typed;
     const f = key && box.querySelector(key); if (f) f.focus({ preventScroll: true }); else if (inside) $("#v-close").focus({ preventScroll: true });
   }
   function openView(p) {
     const root = $("#modal-root"), lastFocus = document.activeElement, id = p.id;
-    pv.id = id; pv.all = false;
+    pv.id = id; pv.all = false; pv.types = false;
     root.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" id="vsheet" role="dialog" aria-modal="true" aria-labelledby="m-title"></div></div>`;
     const box = $("#vsheet");
     const close = () => { pv.id = null; root.innerHTML = ""; document.removeEventListener("keydown", onKey); if (lastFocus && lastFocus.isConnected) lastFocus.focus(); };
@@ -2247,18 +2277,45 @@ ${IMG_HELPER}`;
         if (!b.classList.contains("armed")) { b.classList.add("armed", "danger"); b.textContent = "Tap again to delete"; return; }
         try { await patchProject(id, { log: (now().log || []).map(n => (n.id === b.dataset.delnote ? { id: n.id, at: n.at, text: "", del: true } : n)) }); } catch (_) { fail(); } return;
       }
+      if (b.dataset.vtype) {
+        const cur = clone(now()), msg = applyType(cur, b.dataset.vtype); if (msg) { toast(msg); return; }
+        try { await patchProject(id, { lines: cur.lines }); } catch (_) { fail(); } return;
+      }
       const act = b.dataset.vact;
       if (act === "edit") edit("details");
+      else if (act === "types") { pv.types = !pv.types; refreshView(true); }
       else if (act === "history") { pv.all = !pv.all; $("#v-activity").innerHTML = activityHTML(now()); box.querySelector('[data-vact="history"]').focus({ preventScroll: true }); }
-      else if (act === "print" || act === "quote") copyText(orderText(now(), act === "quote")).then(() => toast("Copied. Paste it in WhatsApp"));
-      else if (act === "invoice") openInvoice(clone(now()));
     });
     box.addEventListener("change", async e => {
-      if (e.target.id !== "v-due") return;
-      const v = e.target.value; if (v && +v.slice(0, 4) < 2000) return; // still typing the year
-      try { await patchProject(id, { due: v }); $("#v-due-text").children[1].textContent = v ? fmtStamp(v + "T00:00:00") : "Set deadline"; toast(v ? "Deadline updated" : "Deadline cleared"); } catch (_) { fail(); }
+      const t = e.target;
+      if (t.id === "v-send") {
+        const how = t.value; t.value = "";
+        if (how === "invoice") openInvoice(clone(now()));
+        else if (how) copyText(orderText(now(), how === "quote")).then(() => toast("Copied. Paste it in WhatsApp"));
+        return;
+      }
+      if (t.id === "v-supplier" || t.id === "v-fabric") {
+        if (t.value === "__new") { edit("details"); return; }
+        try { await patchProject(id, t.id === "v-fabric" ? { fabric: t.value } : { printer: t.value }); toast(t.id === "v-fabric" ? "Fabric updated" : "Supplier updated"); } catch (_) { fail(); }
+        return;
+      }
+      if (t.id === "v-qty") {
+        const cur = clone(now()); if (!canSetPieces(cur)) { refreshView(true); return; }
+        cur.lines[0].pieces = num(t.value) > 0 ? String(Math.round(num(t.value))) : "";
+        try { await patchProject(id, { lines: cur.lines }); toast("Total pieces updated"); } catch (_) { fail(); }
+        return;
+      }
+      if (t.id !== "v-due") return;
+      const v = t.value; if (v && +v.slice(0, 4) < 2000) return; // still typing the year
+      try { await patchProject(id, { due: v }); $("#v-due-text").children[1].textContent = v ? fmtStamp(v + "T00:00:00") : "Set deadline"; $("#v-due-text").className = v ? "" : "soft"; toast(v ? "Deadline updated" : "Deadline cleared"); } catch (_) { fail(); }
     });
-    box.addEventListener("focusout", e => { if (e.target.id === "v-due") setTimeout(() => refreshView(), 0); });
+    box.addEventListener("pointerdown", () => {
+      pv.pressing = true;
+      const up = () => { setTimeout(() => (pv.pressing = false), 30); removeEventListener("pointerup", up, true); removeEventListener("pointercancel", up, true); };
+      addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true);
+    }, true);
+    box.addEventListener("focusout", e => { if (e.target.id === "v-due" || e.target.id === "v-qty") setTimeout(() => refreshView(), 0); });
+    box.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "v-qty") e.target.blur(); });
     box.addEventListener("input", e => { if (e.target.id === "v-note") { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + 2 + "px"; } });
     box.addEventListener("submit", async e => {
       e.preventDefault();
@@ -2396,7 +2453,6 @@ ${IMG_HELPER}`;
         <div class="line-sum" data-sum></div>
       </div>`).join("");
     }
-    const lineUsed = l => SIZES.some(k => num((l.sizes || {})[k])) || num(l.pieces) || num(l.sell) || (l.addons || []).length || l.label;
     function drawSpec() {
       const fromBuyers = buyersOf(draft).length > 0, on = new Set(draft.lines.filter(l => !l.def).map(l => l.collar));
       $("#f-types").innerHTML = draft.pl.collars.map(c => `<button type="button" class="toggle" data-type="${esc(c.id)}" aria-pressed="${on.has(c.id)}" ${fromBuyers ? "disabled" : ""}>${esc(c.name)}</button>`).join("") + (fromBuyers ? "" : `<button type="button" class="toggle" data-type="__new">+ Other</button>`);
@@ -2404,16 +2460,7 @@ ${IMG_HELPER}`;
       q.disabled = !only; if (document.activeElement !== q) q.value = calc(draft).q || "";
       $("#f-qty-help").textContent = only ? "" : fromBuyers ? "Adds up the buyer orders" : "Adds up the Order tab";
     }
-    function toggleType(id) {
-      const mine = draft.lines.filter(l => l.collar === id && !l.def);
-      if (!mine.length) {
-        const blank = draft.lines.find(l => l.def);
-        if (blank) { blank.collar = id; delete blank.def; } else draft.lines.push({ ...newLine(draft.pl), collar: id });
-      } else if (mine.some(lineUsed)) { toast("This type already has pieces or a price. Remove it in the Order tab."); return; }
-      else if (draft.lines.length === mine.length) { toast("Pick another shirt type first."); return; }
-      else draft.lines = draft.lines.filter(l => !mine.includes(l));
-      drawLines();
-    }
+    function toggleType(id) { const msg = applyType(draft, id); if (msg) toast(msg); else drawLines(); }
     let adding = "";
     function askNew(kind) { adding = kind; $("#sn-label").textContent = kind === "fabric" ? "New fabric" : "New shirt type"; $("#sn-name").value = ""; $("#sn-price").value = ""; $("#spec-new").hidden = false; $("#sn-name").focus(); }
     function endNew() { $("#spec-new").hidden = true; $("#f-fabric").innerHTML = fabricOpts(); }
@@ -3338,6 +3385,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
     };
     navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadOld) { ready = true; tryReload(); } });
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+      if (!reg) return;
       const check = () => { if (document.visibilityState === "visible") { reg.update().catch(() => {}); tryReload(); } };
       document.addEventListener("visibilitychange", check);
       setInterval(check, 60000); setInterval(tryReload, 3000);
