@@ -4,7 +4,7 @@
 - Never publish base costs, margins, commission, agent codes, or buyers' names and numbers. This repository is public.
 - Use only facts the owner gave: no made-up reviews, order counts, prices or deadlines.
 - The 117 orders figure is NOT for UM Legacy (owner, 24 Dec 2026). Do not use it until the owner says which shirt it is.
-- Captions are casual Malay ("korang", "kami") with English where students use it. At most 5 hashtags.
+- Captions: follow "Caption voice" below. At most 5 hashtags.
 - No bought followers, follow/unfollow bots or mass DMs.
 - After any change: build, look at the output, then run `studio.py check`.
 - Do not repeat a shirt within a post, and rotate designs between posts (owner's request).
@@ -19,7 +19,7 @@
 - Leave out PASUM (another brand's hem tag) and UM LE (low-resolution file) unless the owner sends new files.
 - `plan.json` is not in git: the repo is public and it holds captions for unapproved client designs. `review.py` puts the current `plan.json` in the private artifact; restore from there if the container was reset.
 - House style from now on (the owner's references, 24 Dec 2026): framed rounded card, huge white slanted title crossing the frame, script word over it, front and back of the shirt together, angled shards and halftone, vertical text down the sides, colour chips, bottom row with MOQ and DM. Templates `drop`, `vote`; reel scenes `flash`, `dropr`, `grid`, `say`. Also liked: real shirts photographed flat or worn, short feedback clips, dark fabric close-ups with a small logo. Use the style only, never other brands' logos, slogans, claims or designs.
-- Reels should follow the owner's reference video (confirmed 24 Dec 2026): dark, slow push-ins, moving light, small logo, quick cuts. Scenes `film`, `cross`, `board`. Fabric movement and people come only from the owner's real clips, never faked.
+- Reels should follow the owner's reference video (confirmed 24 Dec 2026): dark, slow push-ins, moving light, small logo, quick cuts. Scenes `film`, `cross`, `board`. People come only from the owner's real clips. Since 25 Dec 2026 the owner wants fabric movement in shirt reels: use `cloth` and `live` (below).
 - When a scheduled post is remade, the old one stays in Buffer until the owner approves the new one; then replace it. If the owner asked for the change on the page, take the old one out of the queue at once.
 - Read the page's answers at the start of every turn: the owner often answers without saying "done".
 - Never show the designs listed in `hold` in `plan.json`: they are unpublished. Check every shirt in a post against it, approved posts included.
@@ -62,3 +62,22 @@ The owner sent more of their own designs. `shirts/real/*.jpg` are photos of fini
 Not in use until the owner sends clean files: the UTM / ASIMED mosque muslimah shirt (misspelt text in the picture) and the Da Vinci Club shirt (the UMS logo is overprinted).
 
 The owner confirmed (25 Dec 2026) that the UNIMAS striped shirt with the JEDX logo can be shown.
+
+## Caption voice (owner, 25 Dec 2026; for every future caption)
+Write as a Gen Z social media manager for a custom shirt brand, texting a close friend, not advertising:
+- All lowercase. Short, punchy sentences. No full stops at the end of sentences.
+- Casual, self-aware, slightly unhinged. Mix Malay and English from time to time.
+- Subtle current phrasing ("lowkey", "real", "rent-free", "not me doing x", "it's giving"). Never "lit", "fam", "fleek", "yeet", "slay" or "bussin".
+- 1 or 2 ironic or expressive emojis at most (💀 😭 ✨ 👀). Never 🚀 or 🔥.
+- Subtle, low-pressure call to action ("dm je if u care", "and run").
+- The fact rules above still apply: no invented claims, even as a joke.
+Posts approved with the old captions keep them unless the owner agrees to change them.
+
+## Moving shirts in reels (owner, 25 Dec 2026)
+Every shirt reel should feel filmed: uneven wind, ripples, turning, moving light and shadow, slow camera, motion blur, soft background. 6 to 8 seconds for a single-shirt reel. Never change the design. `cloth.js`:
+- `cloth`: the owner's picture on a moving 3D body (WebGL, no AI video). Pictures are `out/cut/x-*.png`, made by `skin.py` (after `warp3d.py`, `cutout_feed.py`, `cutout_new.py`). Backgrounds: `wall` (leaf shadows), `sky`, `net` (goal net), `spot` (one bold wall, spotlight), `cd`, `paper`, `aura`, `pitch`, `studio`; textures come from `backdrops.py`. Give each shirt in a reel its own background, and all of them the same `zoom` so the sizes match. Turn right round only with shirts made by `warp3d.py`.
+- `live`: a real photo filmed by a moving hand-held camera, with a breeze. Needs `<photo>-map.png` from `photo_layers.py`. Cut fast (0.7 to 0.9 s) with `whip`.
+- Background ideas come from Pinterest (allowed in this environment since 25 Dec 2026): look for the idea, never copy a picture.
+- `mood`: words only, on one of the backgrounds.
+Do not go back to the lightning-frame look (`dropr`, `flash`, `say`) for new reels: the owner is tired of it.
+A shirt next to a tilted one (UMS) should be tilted too.

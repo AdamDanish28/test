@@ -26,6 +26,7 @@ const fonts = `@font-face{font-family:Oswald;src:url(${font('oswald.woff2')});fo
       await page.evaluate(() => document.querySelectorAll('h1').forEach(h => { let z = parseFloat(getComputedStyle(h).fontSize); const wide = () => [...h.querySelectorAll('[data-fit]')].some(e => e.getBoundingClientRect().right > innerWidth - 60); while (z > 70 && wide()) h.style.fontSize = (z -= 3) + 'px'; }));
       const over = await page.evaluate(() => [...document.querySelectorAll('[data-fit]')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 40 || r.right > innerWidth - 40 || r.top < 0 || r.bottom > innerHeight; }).map(e => e.textContent));
       if (over.length) { console.error(`${j.out}: text runs off the canvas: ${over}`); process.exitCode = 1; }
+      if (!j.frames && await page.evaluate(() => !!window.seek)) await page.evaluate(() => window.seek(0));
       if (!j.frames) await page.screenshot({ path: j.out, omitBackground: !!j.clear });
       else {
         fs.mkdirSync(j.out, { recursive: true });
