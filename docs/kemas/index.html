@@ -460,42 +460,43 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   const ALL = [...STAGES, HOLD];
   const stageOf = id => ALL.find(s => s.id === id) || STAGES[0];
   const SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
+  // This file is public: names only, never prices. The real costs live in the saved data and the private sync file.
   const DEFAULT_PL = {
-    base: 14,
+    base: "",
     fabrics: [
       { id: "mini-eyelet", name: "Mini Eyelet", note: "160 gsm", price: 0 },
       { id: "interlock", name: "Interlock", note: "160 gsm", price: 0 },
       { id: "eyelet", name: "Eyelet", note: "160 gsm", price: 0 },
-      { id: "diamond", name: "Diamond", note: "150–155 gsm", price: 2 },
-      { id: "sparkling-eyelet", name: "Sparkling Eyelet", note: "160 gsm", price: 2 },
-      { id: "rjpk", name: "RJPK", note: "175 gsm", price: 2 },
-      { id: "mini-square", name: "Mini Square", note: "120 gsm", price: 2 },
-      { id: "premium-mini-square", name: "Premium Mini Square", note: "120 gsm", price: 2 },
-      { id: "ultron", name: "Ultron", note: "140 gsm", price: 2 },
-      { id: "lycra-220", name: "Lycra", note: "220 gsm", price: 4 },
-      { id: "lycra-260", name: "Lycra", note: "260 gsm", price: 6 },
-      { id: "lycra-280", name: "Lycra", note: "280 gsm", price: 10 },
+      { id: "diamond", name: "Diamond", note: "150–155 gsm", price: 0 },
+      { id: "sparkling-eyelet", name: "Sparkling Eyelet", note: "160 gsm", price: 0 },
+      { id: "rjpk", name: "RJPK", note: "175 gsm", price: 0 },
+      { id: "mini-square", name: "Mini Square", note: "120 gsm", price: 0 },
+      { id: "premium-mini-square", name: "Premium Mini Square", note: "120 gsm", price: 0 },
+      { id: "ultron", name: "Ultron", note: "140 gsm", price: 0 },
+      { id: "lycra-220", name: "Lycra", note: "220 gsm", price: 0 },
+      { id: "lycra-260", name: "Lycra", note: "260 gsm", price: 0 },
+      { id: "lycra-280", name: "Lycra", note: "280 gsm", price: 0 },
     ],
     collars: [
       { id: "round", name: "Round neck", price: 0 },
-      { id: "vneck", name: "V-neck", price: 1 },
-      { id: "polo", name: "Polo", price: 3 },
-      { id: "nfl", name: "NFL", price: 4 },
-      { id: "retro", name: "Retro", price: 5 },
-      { id: "mandarin", name: "Mandarin", price: 5 },
-      { id: "raglan-round", name: "Raglan round neck", price: 3 },
-      { id: "raglan-collar", name: "Raglan collar", price: 5 },
+      { id: "vneck", name: "V-neck", price: 0 },
+      { id: "polo", name: "Polo", price: 0 },
+      { id: "nfl", name: "NFL", price: 0 },
+      { id: "retro", name: "Retro", price: 0 },
+      { id: "mandarin", name: "Mandarin", price: 0 },
+      { id: "raglan-round", name: "Raglan round neck", price: 0 },
+      { id: "raglan-collar", name: "Raglan collar", price: 0 },
     ],
     addons: [
-      { id: "muslimah", name: "Muslimah", price: 8 },
-      { id: "oversize", name: "Oversize", price: 8 },
-      { id: "backtape", name: "Backtape with printing", price: 2 },
-      { id: "numbering", name: "Numbering or naming", price: 3 },
-      { id: "dtf-label", name: "DTF label tag", price: 1 },
-      { id: "pen-pocket", name: "Pen pocket", price: 2 },
-      { id: "long-sleeve", name: "Long sleeve", price: 2 },
+      { id: "muslimah", name: "Muslimah", price: 0 },
+      { id: "oversize", name: "Oversize", price: 0 },
+      { id: "backtape", name: "Backtape with printing", price: 0 },
+      { id: "numbering", name: "Numbering or naming", price: 0 },
+      { id: "dtf-label", name: "DTF label tag", price: 0 },
+      { id: "pen-pocket", name: "Pen pocket", price: 0 },
+      { id: "long-sleeve", name: "Long sleeve", price: 0 },
     ],
-    bigFrom: "3XL", big: 4,
+    bigFrom: "3XL", big: 0,
   };
   // One cost list per supplier. Only one supplier for now; add names here when there are more.
   const SUPPLIERS = ["KOK WEI"];
@@ -505,14 +506,14 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   // older saved price lists: raglan was a sleeve option and the base price was blank
   function normalizePL(src) {
     const pl = clone(src || DEFAULT_PL);
-    if (pl.base === "" || pl.base == null) pl.base = DEFAULT_PL.base;
+    if (pl.base == null) pl.base = "";
     if (Array.isArray(pl.sleeves)) {
       pl.collars = pl.collars || [];
       pl.sleeves.filter(x => num(x.price) > 0).forEach(x => { if (!pl.collars.some(c => c.id === x.id)) pl.collars.push({ id: x.id, name: x.name, price: x.price }); });
       delete pl.sleeves;
     }
     ["fabrics", "collars", "addons"].forEach(k => { if (!Array.isArray(pl[k]) || !pl[k].length) pl[k] = clone(DEFAULT_PL[k]); });
-    if (!pl.lsAdded) { if (!pl.addons.some(a => /long/i.test(a.name))) pl.addons.push({ id: "long-sleeve", name: "Long sleeve", price: 2 }); pl.lsAdded = true; }
+    if (!pl.lsAdded) { if (!pl.addons.some(a => /long/i.test(a.name))) pl.addons.push({ id: "long-sleeve", name: "Long sleeve", price: 0 }); pl.lsAdded = true; }
     return pl;
   }
   const pick = (list, id) => (list || []).find(x => x.id === id) || (list || [])[0] || { id: "", name: "", price: 0 };
@@ -545,7 +546,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     if (!p || p.v === 2 || !Array.isArray(p.lines) || !p.lines.length) return p;
     const q = JSON.parse(JSON.stringify(p));
     q.lines.forEach(l => { if (l.sell == null || l.sell === "") { const u = unitOf(q, l); l.sell = u ? String(u) : ""; } });
-    q.base = num(q.cost) || num((q.pl || state.priceList || {}).base) || 14;
+    q.base = num(q.cost) || num((q.pl || state.priceList || {}).base);
     delete q.cost; q.v = 2;
     return q;
   }
@@ -641,6 +642,19 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   function persistLocal() {
     try { localStorage.setItem(KEY, JSON.stringify({ projects: state.projects, deleted: state.deleted, currency: state.currency, currencyAt: state.currencyAt, priceList: state.priceList, priceListAt: state.priceListAt, savedAt: new Date().toISOString() })); }
     catch (e) { const err = new Error("save failed"); err.code = "quota_exceeded"; throw err; }
+  }
+  const COST_KEYS = ["base", "bigFrom", "big", "fabrics", "collars", "addons", "supplier"];
+  const noCosts = pl => !pl || (!num(pl.base) && ![...(pl.fabrics || []), ...(pl.collars || []), ...(pl.addons || [])].some(x => num(x.price) && !x.custom));
+  const withCosts = (pl, from) => { const out = { ...pl }; COST_KEYS.forEach(k => { if (from[k] !== undefined) out[k] = clone(from[k]); }); ["fabrics", "collars"].forEach(k => { out[k] = (out[k] || []).filter(x => !x.custom); }); return out; };
+  // The app no longer ships with prices, so make sure this device's own copy is kept and synced.
+  function keepCosts() {
+    if (noCosts(state.priceList)) {
+      const p = [...state.projects].sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))).find(x => x.pl && !noCosts(x.pl));
+      if (!p) return;
+      state.priceList = withCosts(state.priceList, p.pl);
+    } else if (state.priceListAt) return;
+    if (!state.priceListAt) state.priceListAt = "2000-01-01T00:00:00.000Z"; // very old, so a list someone edited always wins
+    try { persistLocal(); } catch (_) {}
   }
   function persist() { persistLocal(); scheduleSync(); scheduleDrive(); }
   async function saveProject(id, data) {
@@ -2380,7 +2394,7 @@ ${IMG_HELPER}`;
         <fieldset data-pane="order"><legend>Order</legend>
           <p class="note" style="margin:0 0 10px">The base cost and the +RM options are <b>your costs</b> from your cost list. Put what the customer pays in each shirt type's selling price.</p>
           <div class="grid2">
-            <div class="field"><label for="f-base">Base cost per shirt (${esc(state.currency)})</label><input id="f-base" name="base" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.base)}"><span class="help">What you pay for round neck + free fabric. Usually ${esc(money(num(state.priceList.base)))}</span></div>
+            <div class="field"><label for="f-base">Base cost per shirt (${esc(state.currency)})</label><input id="f-base" name="base" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.base)}"><span class="help">What you pay for round neck + free fabric. ${num(state.priceList.base) ? `Usually ${esc(money(num(state.priceList.base)))}` : ""}</span></div>
             <div class="field"><label for="f-bigsell">Customer pays extra for ${esc(draft.pl.bigFrom || "3XL")} and above (${esc(state.currency)})</label><input id="f-bigsell" name="bigSell" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.bigSell != null && draft.bigSell !== "" ? draft.bigSell : bigSellOf(draft))}"><span class="help">Added to the selling price of each big shirt. 0 = no extra charge</span></div>
           </div>
           <div class="lines" id="m-lines" style="margin-top:12px"></div>
@@ -2914,12 +2928,12 @@ ${IMG_HELPER}`;
   /* ---------- price list editor ---------- */
   const PL_SECTIONS = [["fabrics", "Fabrics", true], ["collars", "Collars", false], ["addons", "Add-ons", false]];
   function openPriceList() {
-    const draft = clone(state.priceList); let editing = false;
+    const draft = clone(state.priceList); let editing = noCosts(state.priceList);
     const root = $("#modal-root"); const lastFocus = document.activeElement;
     root.innerHTML = `<div class="scrim" id="scrim"><form class="sheet" id="plform" role="dialog" aria-modal="true" aria-labelledby="pl-title" novalidate>
       <div class="sheet-head"><div><div class="code">YOUR COSTS</div><h2 id="pl-title">Cost list</h2></div><button type="button" class="x" id="pl-close" aria-label="Close">×</button></div>
       <div class="sheet-body" id="pl-body"></div>
-      <div class="sheet-foot"><button type="button" class="btn" id="pl-reset" hidden>Reset to defaults</button><span class="spacer"></span><button type="button" class="btn" id="pl-cancel">Close</button><button type="button" class="btn" id="pl-edit">Edit costs</button><button type="submit" class="btn primary" id="pl-save" hidden>Save cost list</button></div>
+      <div class="sheet-foot"><span class="spacer"></span><button type="button" class="btn" id="pl-cancel">Close</button><button type="button" class="btn" id="pl-edit">Edit costs</button><button type="submit" class="btn primary" id="pl-save" hidden>Save cost list</button></div>
     </form></div>`;
     const body = $("#pl-body");
     function draw() {
@@ -2938,7 +2952,7 @@ ${IMG_HELPER}`;
           <div><button type="button" class="linkbtn" data-addsec="${key}">+ Add ${title.toLowerCase().replace(/s$/, "")}</button></div>
         </fieldset>`).join("")}`;
       if (!editing) { body.querySelectorAll("input, select:not(#pl-supplier)").forEach(x => (x.disabled = true)); body.querySelectorAll("[data-rm], [data-addsec]").forEach(x => (x.hidden = true)); }
-      $("#pl-reset").hidden = $("#pl-save").hidden = !editing; $("#pl-edit").hidden = editing; $("#pl-cancel").textContent = editing ? "Cancel" : "Close";
+      $("#pl-save").hidden = !editing; $("#pl-edit").hidden = editing; $("#pl-cancel").textContent = editing ? "Cancel" : "Close";
     }
     draw();
     $("#pl-edit").onclick = () => { editing = true; draw(); $("#pl-base").focus(); };
@@ -2961,11 +2975,6 @@ ${IMG_HELPER}`;
     document.addEventListener("keydown", onKey);
     $("#pl-close").onclick = close; $("#pl-cancel").onclick = close;
     $("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") close(); });
-    const reset = $("#pl-reset");
-    reset.onclick = () => {
-      if (!reset.classList.contains("armed")) { reset.classList.add("armed", "danger"); reset.textContent = "Tap again to reset"; return; }
-      Object.assign(draft, clone(DEFAULT_PL), { base: draft.base }); reset.classList.remove("armed", "danger"); reset.textContent = "Reset to defaults"; draw();
-    };
     $("#plform").addEventListener("submit", e => {
       e.preventDefault();
       if (!editing) return;
@@ -3202,8 +3211,10 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
     const projects = [...byId.values()].filter(p => !(deleted[p.id] && deleted[p.id] >= String(p.updatedAt || "")));
     const useB = String(b.currencyAt || "") > String(a.currencyAt || "");
     const plB = String(b.priceListAt || "") > String(a.priceListAt || "");
+    let priceList = plB ? b.priceList : a.priceList; const other = plB ? a.priceList : b.priceList;
+    if (priceList && other && noCosts(priceList) && !noCosts(other)) priceList = withCosts(priceList, other); // a new device must never blank the costs
     return { app: "kemas-apparel", version: 1, projects, deleted, currency: (useB ? b.currency : a.currency) || a.currency || b.currency || "RM", currencyAt: useB ? b.currencyAt : a.currencyAt,
-      priceList: plB ? b.priceList : a.priceList, priceListAt: plB ? b.priceListAt : a.priceListAt };
+      priceList, priceListAt: plB ? b.priceListAt : a.priceListAt };
   }
 
   async function findOrCreateGist() {
@@ -3277,6 +3288,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
       if (sig(merged) !== sig(local)) {
         state.projects = merged.projects.map(migrateProject); state.deleted = merged.deleted; state.currency = merged.currency; state.currencyAt = merged.currencyAt;
         if (merged.priceListAt && merged.priceList) { state.priceList = normalizePL(merged.priceList); state.priceListAt = merged.priceListAt; }
+        keepCosts();
         persistLocal(); render();
       }
       if (sig(merged) !== sig(remote)) {
@@ -3398,6 +3410,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
       if (raw) { const d = JSON.parse(raw); state.projects = Array.isArray(d.projects) ? d.projects : []; state.deleted = d.deleted || {}; state.currencyAt = d.currencyAt || ""; if (d.priceList) { state.priceList = normalizePL(d.priceList); state.priceListAt = d.priceListAt || ""; } if (d.currency) state.currency = String(d.currency); }
     } catch (_) { banner("This browser is blocking storage, so projects can't be saved. Turn off Private Browsing and reopen the app.", "warn"); }
     state.projects = state.projects.map(migrateProject);
+    keepCosts();
     state.loaded = true; state.mode = "local";
     render();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
