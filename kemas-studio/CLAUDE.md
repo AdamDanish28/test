@@ -38,3 +38,8 @@
 - Start in the morning (just after 10:00) and leave exactly 2 hours between posts; make more posts when a day needs filling (owner, 25 Dec). The start minute varies by day.
 - Buffer holds 10 scheduled posts; the rest wait as Buffer drafts with status `queued` in the plan.
 - Data Science crest (`data-0`) has the same misspelled ring as UMS: whole-shirt views only.
+
+## Goal (owner, 25 Dec 2026)
+- 200 followers by 31 December 2026 (was 2,000). Make as much effort as possible; the owner will send more materials.
+- Reach came from shares, not from design close-ups. Favour posts people send to a friend: name several universities, ask people to tag someone from that uni, save-able checklists.
+- Film reels: put text on the dark area above the collar, never over the shirt.
