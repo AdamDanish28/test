@@ -3328,6 +3328,21 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
   try { const t = localStorage.getItem("kemas-tab"); if (["board", "drops", "jobs", "money", "designs"].includes(t)) state.tab = t; } catch (_) {}
   render();
 
+  // Load a new version of the app by itself, but never while a project or form is open.
+  function keepUpdated() {
+    if (!("serviceWorker" in navigator)) return;
+    const hadOld = !!navigator.serviceWorker.controller; let ready = false;
+    const tryReload = () => {
+      const a = document.activeElement;
+      if (ready && !$("#modal-root").firstChild && !document.querySelector(".viewer") && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { ready = false; location.reload(); }
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadOld) { ready = true; tryReload(); } });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+      const check = () => { if (document.visibilityState === "visible") { reg.update().catch(() => {}); tryReload(); } };
+      document.addEventListener("visibilitychange", check);
+      setInterval(check, 60000); setInterval(tryReload, 3000);
+    }).catch(() => {});
+  }
   function boot() {
     state.priceList = normalizePL(DEFAULT_PL);
     try {
@@ -3341,7 +3356,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
     setSync(sync.token ? "idle" : "off");
     syncNow();
     setTimeout(pushDesigns, 4000);
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    keepUpdated();
   }
   boot();
 })();

@@ -1,9 +1,9 @@
 // KEMAS APPAREL service worker: lets the app open offline
-const CACHE = 'kemas-shell-v29';
+const CACHE = 'kemas-shell-v30';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'logo-black.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(
@@ -21,8 +21,9 @@ self.addEventListener('fetch', e => {
     }
     return;
   }
+  // GitHub Pages lets browsers keep files for 10 minutes; always ask if there's a newer one
   e.respondWith(
-    fetch(e.request).then(res => {
+    fetch(e.request.mode === 'navigate' ? e.request.url : e.request, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
       return res;
