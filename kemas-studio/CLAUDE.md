@@ -60,3 +60,5 @@ The owner wants every shirt in reels and videos to look 3D; flat drawings are fi
 ## Real photos and new designs (26 Dec 2026)
 The owner sent more of their own designs. `shirts/real/*.jpg` are photos of finished shirts on a mannequin (UMS short and long sleeve, UniSZA long sleeve, UNIMAS striped front); use them with the `real` scene (reel) and the `pair` / `photo` slides. Crop out the biscuit tin under the mannequin and any person in the background. Mockups: `cutout_new.py` writes `burung-duo`, `burung-film` (UNIMAS hornbill) and `krim-0/1/duo` (UNIMAS cream; low resolution, no close-ups, the tagline is unreadable). `bands` is an A/B/C poster.
 Not in use until the owner sends clean files: the UTM / ASIMED mosque muslimah shirt (misspelt text in the picture) and the Da Vinci Club shirt (the UMS logo is overprinted).
+
+The owner confirmed (25 Dec 2026) that the UNIMAS striped shirt with the JEDX logo can be shown.
