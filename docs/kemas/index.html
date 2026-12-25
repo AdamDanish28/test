@@ -398,6 +398,7 @@ legend { font-family: var(--f-mono); font-size: 11px; letter-spacing: .09em; tex
 .tl-text { white-space: pre-wrap; overflow-wrap: anywhere; } .tl-stage b { color: var(--c); }
 .tl time { font-size: 12.5px; color: var(--muted); display: flex; gap: 10px; align-items: center; } .tl time .linkbtn { font-size: 12.5px; padding: 0; color: var(--muted); } .tl time .linkbtn.danger { color: var(--bad); }
 .spec-new > div { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto auto; gap: 6px; }
+.sup-new input, .sup-new select { margin-bottom: 4px; }
 .toggle:disabled { cursor: default; opacity: .8; }
 @media (max-width: 560px) { .spec-new > div { grid-template-columns: 1fr 1fr; } .vtitle h2 { font-size: 20px; } .prog button { font-size: 12px; } .vbody { padding-inline: 16px; } .vhead { padding-inline: 16px; } .vfields { gap: 14px 10px; } .vbox { padding: 0 14px; } .vbox select, .vbox input { padding-left: 14px; } .vbox select { padding-right: 34px; } .vbox input::placeholder { font-size: 14px; } .vbox > span { font-size: 14.5px; } }
 .err { color: var(--bad); font-size: 13px; }
@@ -498,8 +499,37 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     ],
     bigFrom: "3XL", big: 0,
   };
-  // One cost list per supplier. Only one supplier for now; add names here when there are more.
-  const SUPPLIERS = ["KOK WEI"];
+  // Suppliers either have a cost list, or quote one full price per shirt for each job ("flat").
+  // The first one's list is the main cost list; ones you add are saved in priceList.suppliers.
+  const SUPPLIERS = ["KOK WEI"], FLAT_SUPPLIERS = ["ARIFFIN"];
+  const sameName = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+  const savedSuppliers = () => [...SUPPLIERS.map(name => ({ name })), ...FLAT_SUPPLIERS.map(name => ({ name, flat: true })), ...((state.priceList && state.priceList.suppliers) || [])];
+  const supplierInfo = name => savedSuppliers().find(x => sameName(x.name, name)) || { name };
+  // the cost list a project with this supplier starts from
+  function plFor(name) {
+    const { suppliers, ...pl } = clone(state.priceList), info = supplierInfo(name);
+    return info.costs ? { ...pl, ...clone(info.costs), supplier: info.name } : pl;
+  }
+  function addSupplier(name, flat) {
+    const { base, bigFrom, big, fabrics, collars, addons } = clone(state.priceList), zero = l => l.filter(x => !x.custom).map(x => ({ ...x, price: 0 }));
+    const it = { name, ...(flat ? { flat: true } : { costs: { base: "", bigFrom, big: 0, fabrics: zero(fabrics), collars: zero(collars), addons: zero(addons) } }) };
+    state.priceList = { ...state.priceList, suppliers: [...(state.priceList.suppliers || []), it] }; state.priceListAt = new Date().toISOString(); persist();
+  }
+  // Moves a project to another supplier and to that supplier's way of pricing.
+  function applySupplier(d, name) {
+    const info = supplierInfo(name), wasFlat = !!d.flat, old = d.pl || clone(state.priceList), typed = num(d.base) && num(d.base) !== num(old.base) ? d.base : "";
+    d.printer = info.name;
+    if (info.flat) { if (!wasFlat) { d.flat = true; d.base = typed; } return; }
+    const next = plFor(info.name), swap = supplierOf(old) !== supplierOf(next);
+    d.flat = false;
+    if (swap) {
+      if (d.bigSell == null || String(d.bigSell).trim() === "") d.bigSell = bigSellOf(d); // what the client pays must not move
+      const keep = (k, id) => { const it = (old[k] || []).find(x => x.id === id); if (it && !next[k].some(x => x.id === id)) next[k].push({ ...it, custom: true }); };
+      keep("fabrics", d.fabric); (d.lines || []).forEach(l => { keep("collars", l.collar); (l.addons || []).forEach(a => keep("addons", a)); });
+      d.pl = next;
+    }
+    if (wasFlat || swap) d.base = (d.pl || next).base;
+  }
   const supplierOf = pl => (pl && pl.supplier) || SUPPLIERS[0];
   const costsOnly = pl => { const { base, bigFrom, big, fabrics, collars, addons } = pl || {}; const std = l => (l || []).filter(x => !x.custom); return { base: num(base), bigFrom, big: num(big), fabrics: std(fabrics), collars: std(collars), addons, supplier: supplierOf(pl) }; };
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -522,6 +552,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   const newLine = pl => ({ id: "l" + Math.random().toString(36).slice(2, 8), label: "", collar: pl.collars[0] ? pl.collars[0].id : "", addons: [], sizes: {}, pieces: "", sell: "" });
   const bigIdx = pl => { const i = SIZES.indexOf(pl.bigFrom || "3XL"); return i < 0 ? SIZES.length : i; };
   function unitOf(p, line) {
+    if (p.flat) return num(p.base); // one full price, options included
     const pl = p.pl || state.priceList;
     return num(p.base) + num(pick(pl.fabrics, p.fabric).price) + num(pick(pl.collars, line.collar).price) + (pl.sleeves && line.sleeve ? num(pick(pl.sleeves, line.sleeve).price) : 0)
       + (line.addons || []).reduce((a, id) => a + num(((pl.addons || []).find(x => x.id === id) || {}).price), 0);
@@ -531,7 +562,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   function bigSellOf(p) { return p.bigSell != null && String(p.bigSell).trim() !== "" ? num(p.bigSell) : num((p.pl || state.priceList || {}).big); }
   const priceSetup = d => ({ ...(d.form || {}), bigSell: bigSellOf(d), bigFrom: (d.pl || state.priceList || {}).bigFrom || "3XL" });
   function lineCalc(p, line) {
-    const pl = p.pl || state.priceList, bi = bigIdx(pl), unit = unitOf(p, line);
+    const pl = p.pl || state.priceList, bi = bigIdx(pl), unit = unitOf(p, line), bigCost = p.flat ? 0 : num(pl.big);
     const sizes = line.sizes || {};
     let pcs = 0, bigPcs = 0;
     SIZES.forEach((k, i) => { const n = num(sizes[k]); pcs += n; if (i >= bi) bigPcs += n; });
@@ -539,7 +570,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     if (!bySize) pcs = num(line.pieces);
     const sell = num(line.sell);
     const bs = bigSellOf(p);
-    return { unit, bigUnit: unit + num(pl.big), pcs, bigPcs, bySize, cost: pcs * unit + bigPcs * num(pl.big), sell, bigSell: sell ? sell + bs : 0, sale: pcs * sell + (sell ? bigPcs * bs : 0) };
+    return { unit, bigUnit: unit + bigCost, pcs, bigPcs, bySize, cost: pcs * unit + bigPcs * bigCost, sell, bigSell: sell ? sell + bs : 0, sale: pcs * sell + (sell ? bigPcs * bs : 0) };
   }
   // v2: "base" and the cost list are what a shirt costs Kemas; each shirt type has its own selling price
   function migrateProject(p) {
@@ -649,7 +680,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
   // The app no longer ships with prices, so make sure this device's own copy is kept and synced.
   function keepCosts() {
     if (noCosts(state.priceList)) {
-      const p = [...state.projects].sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))).find(x => x.pl && !noCosts(x.pl));
+      const p = [...state.projects].sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))).find(x => x.pl && !noCosts(x.pl) && supplierOf(x.pl) === SUPPLIERS[0]);
       if (!p) return;
       state.priceList = withCosts(state.priceList, p.pl);
     } else if (state.priceListAt) return;
@@ -716,6 +747,7 @@ html { -webkit-text-size-adjust: 100%; } * { -webkit-tap-highlight-color: transp
     if (bcx.n) chips.push(`<span class="chip">${bcx.n} buyers</span>`);
     if (bcx.check) chips.push(`<span class="chip warn">${bcx.check} to check</span>`);
     if (d) chips.push(`<span class="chip ${d.cls}">${esc(d.text)}</span>`);
+    if (noSupplierPrice(p) && c.q) chips.push(`<span class="chip warn">No supplier price</span>`);
     if (c.sale > 0 && c.balance > 0) chips.push(`<span class="chip warn">Owes ${esc(money(c.balance))}</span>`);
     else if (c.sale > 0 && c.balance <= 0) chips.push(`<span class="chip ok">Paid</span>`);
     const open = openCards.has(p.id);
@@ -2170,7 +2202,7 @@ ${IMG_HELPER}`;
   const fmtWhen = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }); };
   const newNote = text => ({ id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), text });
   // supplier names are matched without caring about capitals, so "kok wei" is KOK WEI
-  const supplierName = n => { const t = String(n || "").trim(); return SUPPLIERS.find(s => s.toLowerCase() === t.toLowerCase()) || t; };
+  const supplierName = n => (String(n || "").trim() ? String(supplierInfo(n).name).trim() : "");
   const supplierFor = p => supplierName(p.printer) || supplierOf(p.pl || state.priceList);
   function typesOf(p) {
     if (!hasLines(p)) return [];
@@ -2215,7 +2247,9 @@ ${IMG_HELPER}`;
     else d.lines = d.lines.filter(l => !mine.includes(l));
     return "";
   }
-  const supplierList = cur => [...new Set([...SUPPLIERS, ...state.projects.map(x => supplierName(x.printer)), cur].filter(Boolean))];
+  const supplierList = cur => [...new Set([...savedSuppliers().map(x => x.name), ...state.projects.map(x => supplierName(x.printer)), cur].filter(Boolean))];
+  const flatPrice = p => supplierInfo(supplierFor(p)).flat || p.flat; // ask for one full price
+  const noSupplierPrice = p => flatPrice(p) && !(p.flat && num(p.base));
   const canSetPieces = p => hasLines(p) && p.lines.length === 1 && !p.lines[0].auto && !buyersOf(p).length && !lineCalc(p, p.lines[0]).bySize;
   function viewHTML(p) {
     const c = calc(p), bc = buyerCalc(p), s = stageOf(p.stage), own = isDrop(p), pl = p.pl || state.priceList, lines = hasLines(p);
@@ -2236,6 +2270,7 @@ ${IMG_HELPER}`;
           <div class="vfields">
             ${pickBox("v-supplier", "Supplier", supplierList(sup).map(n => `<option ${n === sup ? "selected" : ""}>${esc(n)}</option>`).join(""))}
             ${field("v-due", "Deadline", `<span id="v-due-text" class="${p.due ? (d && d.cls === "bad" ? "bad" : "") : "soft"}">${vicon("cal")}<span>${p.due ? esc(fmtStamp(p.due + "T00:00:00")) : "Set deadline"}</span></span>${vicon("down")}<input type="date" id="v-due" value="${esc(p.due || "")}">`)}
+            ${lines && flatPrice(p) ? field("v-flat", `${esc(sup)} price per shirt (${esc(state.currency)})`, `<input id="v-flat" type="number" min="0" step="0.01" inputmode="decimal" value="${p.flat && num(p.base) ? esc(p.base) : ""}" placeholder="Not set yet">`) : ""}
             ${lines ? pickBox("v-fabric", "Fabric", pl.fabrics.map(f => `<option value="${esc(f.id)}" ${f.id === p.fabric ? "selected" : ""}>${esc(fabName(f))}</option>`).join("")) : ""}
             ${canSetPieces(p) ? field("v-qty", "Total pieces", `<input id="v-qty" type="number" min="0" inputmode="numeric" value="${c.q || ""}" placeholder="Pending confirmation">`) : go("order", "Total pieces", c.q ? c.q.toLocaleString() : "Pending confirmation")}
           </div>
@@ -2310,7 +2345,13 @@ ${IMG_HELPER}`;
       }
       if (t.id === "v-supplier" || t.id === "v-fabric") {
         if (t.value === "__new") { edit("details"); return; }
-        try { await patchProject(id, t.id === "v-fabric" ? { fabric: t.value } : { printer: t.value }); toast(t.id === "v-fabric" ? "Fabric updated" : "Supplier updated"); } catch (_) { fail(); }
+        const cur = clone(now()), { id: _i, ...d } = cur;
+        if (t.id === "v-fabric") d.fabric = t.value; else if (hasLines(d)) applySupplier(d, t.value); else d.printer = t.value;
+        try { await patchProject(id, d); toast(t.id === "v-fabric" ? "Fabric updated" : noSupplierPrice(d) ? `Now type ${t.value}'s full price per shirt` : "Supplier updated"); } catch (_) { fail(); }
+        return;
+      }
+      if (t.id === "v-flat") {
+        try { await patchProject(id, { flat: true, printer: supplierFor(now()), base: num(t.value) > 0 ? String(num(t.value)) : "" }); toast("Supplier price updated"); } catch (_) { fail(); }
         return;
       }
       if (t.id === "v-qty") {
@@ -2328,8 +2369,8 @@ ${IMG_HELPER}`;
       const up = () => { setTimeout(() => (pv.pressing = false), 30); removeEventListener("pointerup", up, true); removeEventListener("pointercancel", up, true); };
       addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true);
     }, true);
-    box.addEventListener("focusout", e => { if (e.target.id === "v-due" || e.target.id === "v-qty") setTimeout(() => refreshView(), 0); });
-    box.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "v-qty") e.target.blur(); });
+    box.addEventListener("focusout", e => { if (/^v-(due|qty|flat)$/.test(e.target.id)) setTimeout(() => refreshView(), 0); });
+    box.addEventListener("keydown", e => { if (e.key === "Enter" && /^v-(qty|flat)$/.test(e.target.id)) e.target.blur(); });
     box.addEventListener("input", e => { if (e.target.id === "v-note") { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + 2 + "px"; } });
     box.addEventListener("submit", async e => {
       e.preventDefault();
@@ -2343,7 +2384,7 @@ ${IMG_HELPER}`;
     const draft = p ? migrateProject(clone(p)) : { v: 2, kind: (opts && opts.kind) || "client", code: nextCode(), name: "", client: "", contact: "", stage: "design", due: "", printer: "", shirt: "", extra: "", paid: "", adjust: "", notes: "", history: [] };
     if (!hasLines(draft)) {
       // new project, or an older one saved before shirt types existed
-      draft.pl = clone(state.priceList);
+      draft.pl = plFor(SUPPLIERS[0]);
       const line = newLine(draft.pl);
       if (isNew) line.def = true; // no shirt type picked yet
       if (!isNew) { line.sizes = { ...(draft.sizes || {}) }; if (!SIZES.some(k => num(line.sizes[k]))) line.pieces = draft.qty || ""; line.sell = draft.price || ""; }
@@ -2354,12 +2395,12 @@ ${IMG_HELPER}`;
     }
     draft.pl = draft.pl || clone(state.priceList);
     draft.printer = supplierFor(draft);
-    const suppliers = [...new Set([...SUPPLIERS, ...state.projects.map(x => supplierName(x.printer)), draft.printer].filter(Boolean))];
+    const supplierOpts = () => supplierList(draft.printer).map(n => `<option ${n === draft.printer ? "selected" : ""}>${esc(n)}</option>`).join("") + `<option value="__new">Add a supplier…</option>`;
     const root = $("#modal-root");
     const lastFocus = document.activeElement;
-    const fabricOpts = () => opt(draft.pl.fabrics, draft.fabric, x => `${fabricLabel(x)} (${plus(x.price)})`) + `<option value="__new">Other fabric…</option>`;
+    const fabricOpts = () => opt(draft.pl.fabrics, draft.fabric, x => fabricLabel(x) + (flatPrice(draft) ? "" : ` (${plus(x.price)})`)) + `<option value="__new">Other fabric…</option>`;
     const opt = (list, sel, lab) => list.map(x => `<option value="${esc(x.id)}" ${x.id === sel ? "selected" : ""}>${esc(lab(x))}</option>`).join("");
-    const nameWithPrice = x => `${x.name} (${plus(x.price)})`;
+    const nameWithPrice = x => x.name + (flatPrice(draft) ? "" : ` (${plus(x.price)})`);
     root.innerHTML = `<div class="scrim" id="scrim"><form class="sheet" id="pform" role="dialog" aria-modal="true" aria-labelledby="m-title" novalidate>
       <div class="sheet-head"><div><div class="code">${esc(draft.code)}</div><h2 id="m-title">${isNew ? "New project" : esc(draft.name || "Project")}</h2><div class="m-sum" id="m-sum"></div></div><button type="button" class="x" id="m-close" aria-label="Close">×</button></div>
       <nav class="mtabs" role="tablist" aria-label="Project sections" id="m-tabs">
@@ -2385,16 +2426,19 @@ ${IMG_HELPER}`;
           <div class="field full"><label for="f-shirt">Design</label><input id="f-shirt" name="shirt" value="${esc(draft.shirt)}" placeholder="e.g. Black and gold, logo front, sponsor on back"></div>
         </div></fieldset>
         <fieldset data-pane="details"><legend>Production &amp; delivery</legend><div class="grid2">
-          <div class="field"><label for="f-supplier">Supplier</label><select id="f-supplier">${suppliers.map(n => `<option ${n === draft.printer ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__new">Other supplier…</option></select><input id="f-printer" name="printer" value="${esc(draft.printer)}" placeholder="Supplier name" aria-label="Supplier name" hidden></div>
+          <div class="field"><label for="f-supplier">Supplier</label><select id="f-supplier">${supplierOpts()}</select><input id="f-printer" name="printer" value="${esc(draft.printer)}" type="hidden"></div>
           <div class="field"><label for="f-due">Deadline</label><input id="f-due" name="due" type="date" value="${esc(draft.due)}"></div>
+          <div class="field full sup-new" id="sup-new" hidden><label for="sp-name">New supplier</label><input id="sp-name" placeholder="Supplier name">
+            <select id="sp-how" aria-label="How they charge"><option value="flat">One full price per shirt, different each job</option><option value="list">Fixed cost list, like ${esc(SUPPLIERS[0])}</option></select>
+            <div class="share-row"><button type="button" class="btn small primary" id="sp-add">Add supplier</button><button type="button" class="btn small" id="sp-cancel">Cancel</button></div></div>
+          <div class="field full" id="flat-box" hidden><label for="f-flat" id="f-flat-label"></label><input id="f-flat" type="number" min="0" step="0.01" inputmode="decimal" value="${draft.flat ? esc(draft.base) : ""}" placeholder="Not set yet"><span class="help">Full price for this job. Nothing is added for collar, fabric or big sizes.</span></div>
         </div></fieldset>
         ${isNew ? `<fieldset data-pane="details"><legend>Stage</legend><div class="stages" id="m-stages">${ALL.map(s => `<button type="button" style="--c:var(${s.c})" data-stage="${s.id}" aria-pressed="${draft.stage === s.id}">${esc(s.label)}</button>`).join("")}</div></fieldset>` : ""}
         <fieldset data-pane="details"><legend>Type</legend><div class="toggles" id="m-kind"><button type="button" class="toggle" data-kind="client" aria-pressed="${!isDrop(draft)}">Client order (I'm supplying)</button><button type="button" class="toggle" data-kind="own" aria-pressed="${isDrop(draft)}">Self shirt project (my own shirts)</button></div></fieldset>
         ${isNew ? `<fieldset data-pane="details"><legend>Note</legend><div class="field"><textarea id="f-notes" aria-label="Note" placeholder="Anything the client asked for…"></textarea></div></fieldset>` : ""}
         <fieldset data-pane="order"><legend>Order</legend>
-          <p class="note" style="margin:0 0 10px">The base cost and the +RM options are <b>your costs</b> from your cost list. Put what the customer pays in each shirt type's selling price.</p>
           <div class="grid2">
-            <div class="field"><label for="f-base">Base cost per shirt (${esc(state.currency)})</label><input id="f-base" name="base" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.base)}"><span class="help">What you pay for round neck + free fabric. ${num(state.priceList.base) ? `Usually ${esc(money(num(state.priceList.base)))}` : ""}</span></div>
+            <div class="field" id="base-box"><label for="f-base">Base cost per shirt (${esc(state.currency)})</label><input id="f-base" name="base" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.base)}"><span class="help">What you pay for round neck + free fabric. ${num(state.priceList.base) ? `Usually ${esc(money(num(state.priceList.base)))}` : ""}</span></div>
             <div class="field"><label for="f-bigsell">Customer pays extra for ${esc(draft.pl.bigFrom || "3XL")} and above (${esc(state.currency)})</label><input id="f-bigsell" name="bigSell" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.bigSell != null && draft.bigSell !== "" ? draft.bigSell : bigSellOf(draft))}"><span class="help">Added to the selling price of each big shirt. 0 = no extra charge</span></div>
           </div>
           <div class="lines" id="m-lines" style="margin-top:12px"></div>
@@ -2455,13 +2499,13 @@ ${IMG_HELPER}`;
           <div class="field"><label for="ln-${l.id}-collar">Collar</label><select id="ln-${l.id}-collar" data-k="collar">${opt(pl.collars, l.collar, nameWithPrice)}</select></div>
           ${pl.sleeves && pl.sleeves.length ? `<div class="field"><label for="ln-${l.id}-sleeve">Sleeve</label><select id="ln-${l.id}-sleeve" data-k="sleeve">${opt(pl.sleeves, l.sleeve, nameWithPrice)}</select></div>` : ""}
         </div>
-        <div><div class="sub-label">Add-ons</div><div class="toggles">${(pl.addons || []).map(a => `<button type="button" class="toggle" data-addon="${esc(a.id)}" aria-pressed="${(l.addons || []).includes(a.id)}">${esc(a.name)}<small>${esc(plus(a.price))}</small></button>`).join("")}</div></div>
+        <div><div class="sub-label">Add-ons</div><div class="toggles">${(pl.addons || []).map(a => `<button type="button" class="toggle" data-addon="${esc(a.id)}" aria-pressed="${(l.addons || []).includes(a.id)}">${esc(a.name)}${flatPrice(draft) ? "" : `<small>${esc(plus(a.price))}</small>`}</button>`).join("")}</div></div>
         <div><div class="sub-label">Sizes</div>
-          <div class="sizes">${SIZES.map((k, si) => `<div class="size"><label for="ln-${l.id}-${k}" class="${si >= bi() && num(pl.big) ? "big" : ""}">${k}</label><input id="ln-${l.id}-${k}" data-size="${k}" type="number" min="0" inputmode="numeric" value="${esc((l.sizes || {})[k] || "")}" ${l.auto ? "disabled" : ""}></div>`).join("")}</div>
-          ${num(pl.big) ? `<div class="help" style="font-size:12px;color:var(--warn);margin-top:4px">${esc(pl.bigFrom)} and above cost you ${esc(plus(pl.big))} more per shirt</div>` : ""}
+          <div class="sizes">${SIZES.map((k, si) => `<div class="size"><label for="ln-${l.id}-${k}" class="${si >= bi() && num(pl.big) && !flatPrice(draft) ? "big" : ""}">${k}</label><input id="ln-${l.id}-${k}" data-size="${k}" type="number" min="0" inputmode="numeric" value="${esc((l.sizes || {})[k] || "")}" ${l.auto ? "disabled" : ""}></div>`).join("")}</div>
+          ${num(pl.big) && !flatPrice(draft) ? `<div class="help" style="font-size:12px;color:var(--warn);margin-top:4px">${esc(pl.bigFrom)} and above cost you ${esc(plus(pl.big))} more per shirt</div>` : ""}
         </div>
         <div class="grid2">
-          <div class="field" ${buyersOf(draft).length ? "hidden" : ""}><label for="ln-${l.id}-sell">Selling price per shirt (${esc(state.currency)})</label><input id="ln-${l.id}-sell" data-k="sell" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(l.sell)}"><span class="help">What the customer pays</span></div>
+          <div class="field" ${buyersOf(draft).length ? "hidden" : ""}><label for="ln-${l.id}-sell">${isDrop(draft) ? "Selling price per shirt" : "Price the client pays you, per shirt"} (${esc(state.currency)})</label><input id="ln-${l.id}-sell" data-k="sell" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(l.sell)}"><span class="help">${isDrop(draft) ? "What the customer pays" : "Not what they charge other people"}</span></div>
           <div class="field" ${l.auto ? "hidden" : ""}><label for="ln-${l.id}-pcs">Or total pieces</label><input id="ln-${l.id}-pcs" data-k="pieces" type="number" min="0" inputmode="numeric" value="${esc(l.pieces)}"><span class="help">When the client hasn't sent sizes yet</span></div>
         </div>
         <div class="line-sum" data-sum></div>
@@ -2483,6 +2527,21 @@ ${IMG_HELPER}`;
       const it = { id: "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, price: Math.abs(num($("#sn-price").value)), custom: true };
       if (adding === "fabric") { draft.pl.fabrics.push(it); draft.fabric = it.id; } else draft.pl.collars.push(it);
       endNew(); if (adding === "fabric") updCalc(); else toggleType(it.id);
+    }
+    function drawSupplier() {
+      const flat = !!flatPrice(draft);
+      $("#flat-box").hidden = !flat; $("#base-box").hidden = flat;
+      $("#f-flat-label").textContent = `${draft.printer} price per shirt (${state.currency})`;
+      $("#f-base").value = draft.base ?? ""; $("#f-flat").value = draft.flat ? draft.base ?? "" : "";
+      $("#f-bigsell").value = draft.bigSell != null && draft.bigSell !== "" ? draft.bigSell : bigSellOf(draft);
+      $("#f-fabric").innerHTML = fabricOpts();
+      drawLines();
+    }
+    function setSupplier(name) { readTop(); applySupplier(draft, name); $("#f-printer").value = draft.printer; $("#f-supplier").innerHTML = supplierOpts(); $("#sup-new").hidden = true; drawSupplier(); if (flatPrice(draft) && !num(draft.base)) $("#f-flat").focus(); }
+    function addSup() {
+      const name = $("#sp-name").value.trim(), flat = $("#sp-how").value === "flat"; if (!name) { $("#sp-name").focus(); return; }
+      if (!savedSuppliers().some(x => sameName(x.name, name))) { addSupplier(name, flat); if (!flat) toast(`Added. Fill in ${name}'s prices in the Cost list.`); }
+      setSupplier(name);
     }
     function drawLines() { $("#m-lines").innerHTML = linesHTML(); updCalc(); }
     function readTop() {
@@ -2513,10 +2572,10 @@ ${IMG_HELPER}`;
       $("#m-calc").innerHTML = [["Pieces", c.q.toLocaleString()], ["Sales", money(c.sale)], ["Cost", money(c.cost)], ["Profit", money(c.profit)], ["Balance", c.sale ? (c.balance > 0 ? money(c.balance) : "Paid") : "—"], ...(c.agents ? [["Agents", money(c.agents)]] : [])]
         .map(([k, v]) => `<div><div class="k">${k}</div><div class="v ${k === "Profit" ? (c.profit >= 0 ? "pos" : "neg") : ""}">${esc(v)}</div></div>`).join("");
       drawSpec();
-      const stale = stable(costsOnly(draft.pl)) !== stable(costsOnly(state.priceList));
+      const stale = !flatPrice(draft) && stable(costsOnly(draft.pl)) !== stable(costsOnly(plFor(draft.printer)));
       $("#m-plnote").innerHTML = stale ? `<p class="note">This project uses the costs from when it was created. <button type="button" class="linkbtn" id="m-plupdate">Use current cost list</button></p>` : "";
     }
-    drawLines();
+    drawSupplier();
     draft.photos = draft.photos || [];
     const removedPhotos = [];
     function drawPhotos() {
@@ -2572,7 +2631,7 @@ ${IMG_HELPER}`;
       draft.kind = b.dataset.kind;
       $("#m-kind").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       showTab(state.modalTab);
-      drawGs(); drawAgents();
+      drawGs(); drawAgents(); drawLines();
     });
     $("#m-gs").addEventListener("click", e => {
       const b = e.target.closest("[data-gs]"); if (!b) return;
@@ -2854,16 +2913,19 @@ ${IMG_HELPER}`;
         if (e.target.dataset.size) { const v = num(e.target.value); if (v > 0) l.sizes[e.target.dataset.size] = v; else delete l.sizes[e.target.dataset.size]; }
         else if (e.target.dataset.k) l[e.target.dataset.k] = e.target.value;
       }
+      if (e.target.id === "f-flat") { draft.flat = true; $("#f-base").value = e.target.value; }
       if (e.target.id === "f-qty") { const l = draft.lines[0]; l.pieces = e.target.value; const pi = document.querySelector('[data-line="0"] [data-k="pieces"]'); if (pi) pi.value = l.pieces; }
       updCalc();
     });
-    form.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest("#spec-new") && e.target.tagName === "INPUT") { e.preventDefault(); addNew(); } });
+    form.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest("#spec-new") && e.target.tagName === "INPUT") { e.preventDefault(); addNew(); } if (e.key === "Enter" && e.target.id === "sp-name") { e.preventDefault(); addSup(); } });
     $("#f-fabric").addEventListener("change", e => { if (e.target.value === "__new") askNew("fabric"); });
-    $("#f-supplier").addEventListener("change", e => { const o = e.target.value === "__new", f = $("#f-printer"); f.hidden = !o; f.value = o ? "" : e.target.value; if (o) f.focus(); });
+    $("#f-supplier").addEventListener("change", e => { if (e.target.value === "__new") { $("#sup-new").hidden = false; $("#sp-name").value = ""; $("#sp-name").focus(); } else setSupplier(e.target.value); });
     form.addEventListener("change", e => { if (e.target.closest("[data-line]") && e.target.tagName === "SELECT") { const l = draft.lines[+e.target.closest("[data-line]").dataset.line]; l[e.target.dataset.k] = e.target.value; updCalc(); } });
     form.addEventListener("click", e => {
       const t = e.target.closest("button"); if (!t) return;
       if (t.dataset.type) { if (t.dataset.type === "__new") askNew("type"); else toggleType(t.dataset.type); return; }
+      if (t.id === "sp-add") { addSup(); return; }
+      if (t.id === "sp-cancel") { $("#sup-new").hidden = true; $("#f-supplier").innerHTML = supplierOpts(); return; }
       if (t.id === "sn-add") { addNew(); return; }
       if (t.id === "sn-cancel") { endNew(); return; }
       const box = t.closest("[data-line]");
@@ -2877,7 +2939,8 @@ ${IMG_HELPER}`;
       if (t.dataset.act === "del" && box) { draft.lines.splice(+box.dataset.line, 1); drawLines(); return; }
       if (t.id === "m-addline") { draft.lines.push(newLine(draft.pl)); drawLines(); return; }
       if (t.id === "m-plupdate") {
-        const pl = clone(state.priceList);
+        const pl = plFor(draft.printer);
+        if (!num(draft.base)) { draft.base = pl.base; $("#f-base").value = pl.base ?? ""; }
         const has = (list, id) => (list || []).some(x => x.id === id);
         ["fabrics", "collars"].forEach(k => pl[k].push(...(draft.pl[k] || []).filter(x => x.custom && !has(pl[k], x.id)))); // keep this project's own options
         if (!has(pl.fabrics, draft.fabric)) draft.fabric = pl.fabrics[0] ? pl.fabrics[0].id : "";
@@ -2928,7 +2991,9 @@ ${IMG_HELPER}`;
   /* ---------- price list editor ---------- */
   const PL_SECTIONS = [["fabrics", "Fabrics", true], ["collars", "Collars", false], ["addons", "Add-ons", false]];
   function openPriceList() {
-    const draft = clone(state.priceList); let editing = noCosts(state.priceList);
+    let who = supplierInfo(SUPPLIERS[0]), draft, editing;
+    const load = name => { who = supplierInfo(name); draft = plFor(name); editing = !who.flat && noCosts(draft); };
+    load(SUPPLIERS[0]);
     const root = $("#modal-root"); const lastFocus = document.activeElement;
     root.innerHTML = `<div class="scrim" id="scrim"><form class="sheet" id="plform" role="dialog" aria-modal="true" aria-labelledby="pl-title" novalidate>
       <div class="sheet-head"><div><div class="code">YOUR COSTS</div><h2 id="pl-title">Cost list</h2></div><button type="button" class="x" id="pl-close" aria-label="Close">×</button></div>
@@ -2937,7 +3002,12 @@ ${IMG_HELPER}`;
     </form></div>`;
     const body = $("#pl-body");
     function draw() {
-      body.innerHTML = `<div class="field"><label for="pl-supplier">Supplier</label><select id="pl-supplier" data-top="supplier" class="inp">${SUPPLIERS.map(n => `<option ${n === supplierOf(draft) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><span class="help">These are this supplier's costs. ${editing ? "Changes apply to new projects only." : "They're locked so nobody changes them by accident."}</span></div>
+      const added = ((state.priceList.suppliers || []).some(x => x.name === who.name));
+      const top = `<div class="field"><label for="pl-supplier">Supplier</label><select id="pl-supplier" class="inp">${savedSuppliers().map(x => `<option ${x.name === who.name ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select><span class="help">${who.flat ? "Quotes one full price per shirt for each job. Type it in the project." : editing ? "Changes apply to new projects only." : "Locked so nobody changes them by accident."}</span></div>
+        ${added ? `<div><button type="button" class="linkbtn danger" id="pl-rmsup">Remove this supplier</button></div>` : ""}`;
+      $("#pl-save").hidden = !editing; $("#pl-edit").hidden = editing || !!who.flat; $("#pl-cancel").textContent = editing ? "Cancel" : "Close";
+      if (who.flat) { body.innerHTML = top; return; }
+      body.innerHTML = top + `
         <div class="grid2">
           <div class="field"><label for="pl-base">Base cost (${esc(state.currency)})</label><input id="pl-base" data-top="base" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.base)}"><span class="help">Round neck + free fabric. Filled in for new projects.</span></div>
           <div class="field"><label for="pl-big">Big size extra cost (${esc(state.currency)})</label><div style="display:flex;gap:6px"><select id="pl-bigfrom" data-top="bigFrom" class="inp" style="max-width:110px" aria-label="From size">${SIZES.map(k => `<option ${k === draft.bigFrom ? "selected" : ""}>${k}</option>`).join("")}</select><input id="pl-big" data-top="big" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(draft.big)}"></div><span class="help">This size and above, per shirt</span></div>
@@ -2952,7 +3022,6 @@ ${IMG_HELPER}`;
           <div><button type="button" class="linkbtn" data-addsec="${key}">+ Add ${title.toLowerCase().replace(/s$/, "")}</button></div>
         </fieldset>`).join("")}`;
       if (!editing) { body.querySelectorAll("input, select:not(#pl-supplier)").forEach(x => (x.disabled = true)); body.querySelectorAll("[data-rm], [data-addsec]").forEach(x => (x.hidden = true)); }
-      $("#pl-save").hidden = !editing; $("#pl-edit").hidden = editing; $("#pl-cancel").textContent = editing ? "Cancel" : "Close";
     }
     draw();
     $("#pl-edit").onclick = () => { editing = true; draw(); $("#pl-base").focus(); };
@@ -2963,8 +3032,13 @@ ${IMG_HELPER}`;
       const it = draft[row.dataset.sec][+row.dataset.i];
       it[t.dataset.f] = t.dataset.f === "price" ? num(t.value) : t.value;
     });
-    body.addEventListener("change", e => { if (e.target.dataset.top === "bigFrom") draft.bigFrom = e.target.value; });
+    body.addEventListener("change", e => { if (e.target.id === "pl-supplier") { load(e.target.value); draw(); return; } if (e.target.dataset.top === "bigFrom") draft.bigFrom = e.target.value; });
     body.addEventListener("click", e => {
+      const rs = e.target.closest("#pl-rmsup");
+      if (rs) {
+        if (!rs.classList.contains("armed")) { rs.classList.add("armed"); rs.textContent = "Tap again to remove. Projects keep their costs."; return; }
+        state.priceList = { ...state.priceList, suppliers: state.priceList.suppliers.filter(x => x.name !== who.name) }; state.priceListAt = new Date().toISOString(); persist(); load(SUPPLIERS[0]); draw(); return;
+      }
       const rm = e.target.closest("[data-rm]");
       if (rm) { const row = rm.closest("[data-sec]"); if (draft[row.dataset.sec].length <= 1) { toast("Keep at least one in each list."); return; } draft[row.dataset.sec].splice(+row.dataset.i, 1); draw(); return; }
       const add = e.target.closest("[data-addsec]");
@@ -2978,9 +3052,9 @@ ${IMG_HELPER}`;
     $("#plform").addEventListener("submit", e => {
       e.preventDefault();
       if (!editing) return;
-      draft.supplier = supplierOf(draft);
       PL_SECTIONS.forEach(([k]) => { draft[k] = draft[k].filter(it => String(it.name).trim()); if (!draft[k].length) draft[k] = clone(DEFAULT_PL[k]); });
-      state.priceList = { ...draft, payment: state.priceList.payment, biz: state.priceList.biz, drive: state.priceList.drive }; state.priceListAt = new Date().toISOString();
+      const { base, bigFrom, big, fabrics, collars, addons } = draft, costs = { base, bigFrom, big, fabrics, collars, addons };
+      state.priceList = who.costs ? { ...state.priceList, suppliers: state.priceList.suppliers.map(x => (x.name === who.name ? { ...x, costs } : x)) } : { ...state.priceList, ...costs, supplier: SUPPLIERS[0] }; state.priceListAt = new Date().toISOString();
       try { persist(); } catch (_) { toast("Couldn't save the cost list."); return; }
       close(); render(); toast("Cost list saved");
     });
