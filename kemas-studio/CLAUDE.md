@@ -35,6 +35,6 @@
 
 ## Posting rhythm (owner, 24 Dec)
 - Several posts a day, grouped in phases by style: cinematic reels together, design carousels/posters together, votes together, order info together.
-- Uneven, human-looking times (12:38, 17:49, 20:55), never all at 9:00.
+- Start in the morning (just after 10:00) and leave exactly 2 hours between posts; make more posts when a day needs filling (owner, 25 Dec). The start minute varies by day.
 - Buffer holds 10 scheduled posts; the rest wait as Buffer drafts with status `queued` in the plan.
 - Data Science crest (`data-0`) has the same misspelled ring as UMS: whole-shirt views only.

@@ -6,8 +6,8 @@ from datetime import datetime
 from pathlib import Path
 import studio
 R, O = studio.ROOT, Path(sys.argv[1]); shutil.rmtree(O, ignore_errors=True); O.mkdir(parents=True)
-DONE = {"scheduled": ("Scheduled in Buffer", "Scheduled"), "queued": ("Approved. Goes into Buffer when there is space", "Approved")}
-e = html.escape; posts = sorted(studio.load_plan()["posts"], key=lambda p: p["status"] in DONE)  # waiting ones first
+DONE = {"sent": ("Posted", "Posted"), "scheduled": ("Scheduled in Buffer", "Scheduled"), "queued": ("Approved. Goes into Buffer when there is space", "Approved")}
+e = html.escape; posts = sorted(studio.load_plan()["posts"], key=lambda p: (p["status"] in DONE, p["status"] == "sent"))  # waiting ones first
 NAME = {"reel": "Reel", "poster": "Poster", "carousel": "Carousel", "story": "Story"}
 
 
@@ -31,14 +31,14 @@ def card(p):
         w, h = (1080, 1920) if p["kind"] == "story" else (1080, 1350)
         m = f'<img src="{fs[0].name}" alt="{alt(0)}" loading="lazy" width="{w}" height="{h}">'; m2 = ""
     cap = f'<details open><summary>Caption</summary><p class="cap" lang="ms">{e(p["caption"])}</p></details>' if p.get("caption") else '<p class="cap">Stories have no caption.</p>'
-    return f'''<article id="{i}" data-v="{version(p)}" data-s="{"scheduled" if p["status"] in DONE else p["status"]}" class="{p["kind"]}" aria-labelledby="h-{i}"><div class="media">{m}</div><div class="info"><p class="when">{t:%A %-d %b}, {t.hour % 12 or 12}:{t:%M} pm · {NAME[p["kind"]]}</p><h2 id="h-{i}">{e(p["title"])}</h2>{m2}{cap}
+    return f'''<article id="{i}" data-v="{version(p)}" data-s="{"scheduled" if p["status"] in DONE else p["status"]}" class="{p["kind"]}" aria-labelledby="h-{i}"><div class="media">{m}</div><div class="info"><p class="when">{t:%A %-d %b}, {t.hour % 12 or 12}:{t:%M} {'am' if t.hour < 12 else 'pm'} · {NAME[p["kind"]]}</p><h2 id="h-{i}">{e(p["title"])}</h2>{m2}{cap}
 <div class="act">{f'<p class="sch">{DONE[p["status"]][0]}</p>' if p["status"] in DONE else f'<button type="button" class="ok" data-ok="{i}" aria-pressed="false" disabled>Approve</button>'}<button type="button" class="ch" data-ch="{i}" aria-expanded="false" aria-controls="f-{i}" disabled>Ask for a change</button></div>
 <form id="f-{i}" data-form="{i}" hidden><label for="n-{i}">What should change?</label><textarea id="n-{i}" rows="3"></textarea><button type="submit" class="ok">Send change</button></form><p class="st" id="s-{i}" role="status"></p></div></article>'''
 
 
 def tile(p):
     t = datetime.fromisoformat(p["when"]); f = f'{p["id"]}-cover.jpg' if p["kind"] == "reel" else studio.media_files(p)[0].name
-    return f'<li><a href="#{p["id"]}"><img src="{f}" alt="" loading="lazy"><span><b>{e(p["title"])}</b>{t:%a %-d %b}, {t.hour % 12 or 12}:{t:%M} pm · {NAME[p["kind"]]}</span><em id="t-{p["id"]}">{DONE.get(p["status"], ("", "Waiting"))[1]}</em></a></li>'
+    return f'<li><a href="#{p["id"]}"><img src="{f}" alt="" loading="lazy"><span><b>{e(p["title"])}</b>{t:%a %-d %b}, {t.hour % 12 or 12}:{t:%M} {'am' if t.hour < 12 else 'pm'} · {NAME[p["kind"]]}</span><em id="t-{p["id"]}">{DONE.get(p["status"], ("", "Waiting"))[1]}</em></a></li>'
 
 
 CSS = '''@font-face{font-family:Oswald;src:url(oswald.woff2);font-weight:200 700}@font-face{font-family:"Public Sans";src:url(public-sans.woff2);font-weight:100 900}

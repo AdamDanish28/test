@@ -164,7 +164,7 @@ def check(posts):
             if re.search(rf"(?<![a-z]){re.escape(w)}", blob): e(f"shows an unpublished design: {w}")
         if p["kind"] == "reel" and not p.get("song") and not any(s.get("speech") for s in p["scenes"]): e("no song picked")
         when = datetime.fromisoformat(p["when"])
-        if any(abs((when - x).total_seconds()) < 1800 for x in last.values()): e("less than 30 minutes from another post")
+        if any(abs((when - x).total_seconds()) < 7200 for x in last.values()): e("less than 2 hours from another post")
         last[p["id"]] = when
         for f in media_files(p):
             if not f.exists(): e(f"{f.name} is not built"); continue
