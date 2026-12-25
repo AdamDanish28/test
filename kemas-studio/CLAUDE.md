@@ -48,3 +48,8 @@
 - Film reels: put text on the dark area above the collar, never over the shirt.
 - `share.js` holds layouts made to be sent to a friend (`chat`, `bingo`, `search`, `score`, `mag`, `cuts`, `wall`). One idea per picture. Chats are jokes with no names: never write a made-up customer message.
 - Buffer is on Essentials since 25 Dec: no 10-post limit. Schedule approved posts straight away, not as drafts.
+
+## Video references for January (owner approved, 25 Dec 2026)
+- TikTok: @jerseycustommalaya (a personality ordering shirts), @fifty7k.sportswear (cover the event, not the shirt), @jim_apparel (photo slides by occasion, such as Family Day), @otusscreenprinting and @lprg.store (how it is made). Retak Apparel stays a style reference only.
+- Pattern: people, events and process got the views; "order now" promos got a few hundred. Some big numbers were ads.
+- Copy the idea, never their footage, designs, slogans or claims. Process and people scenes need the owner's real clips.
