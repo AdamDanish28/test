@@ -56,3 +56,7 @@
 
 ## 3D shirts in videos
 The owner wants every shirt in reels and videos to look 3D; flat drawings are fine for posters only. `python3 warp3d.py [usm utp fbim unisza utm26 unimas]` bends the owner's flat artwork onto the UM shirt body with real folds (no redrawing, no AI images) and writes `out/cut/<name>3-0.png` (front), `<name>3-1.png` (back), `<name>3-duo.png` and `utm263-film.png`. Use those names in scenes. Run `cutout_feed.py` first if `out/cut` is empty. On backs, the part hidden behind the front shirt is mirrored from the visible side, so avoid close-ups of the left sleeve on a back.
+
+## Real photos and new designs (26 Dec 2026)
+The owner sent more of their own designs. `shirts/real/*.jpg` are photos of finished shirts on a mannequin (UMS short and long sleeve, UniSZA long sleeve, UNIMAS striped front); use them with the `real` scene (reel) and the `pair` / `photo` slides. Crop out the biscuit tin under the mannequin and any person in the background. Mockups: `cutout_new.py` writes `burung-duo`, `burung-film` (UNIMAS hornbill) and `krim-0/1/duo` (UNIMAS cream; low resolution, no close-ups, the tagline is unreadable). `bands` is an A/B/C poster.
+Not in use until the owner sends clean files: the UTM / ASIMED mosque muslimah shirt (misspelt text in the picture) and the Da Vinci Club shirt (the UMS logo is overprinted).
