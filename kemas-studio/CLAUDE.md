@@ -71,7 +71,7 @@ Write as a Gen Z social media manager for a custom shirt brand, texting a close 
 - 1 or 2 ironic or expressive emojis at most (💀 😭 ✨ 👀). Never 🚀 or 🔥.
 - Subtle, low-pressure call to action ("dm je if u care", "and run").
 - The fact rules above still apply: no invented claims, even as a joke.
-Posts approved with the old captions keep them unless the owner agrees to change them.
+On 26 Dec 2026 the owner agreed to rewrite the captions of every scheduled post in this voice; all are done.
 
 ## Moving shirts in reels (owner, 25 Dec 2026)
 Every shirt reel should feel filmed: uneven wind, ripples, turning, moving light and shadow, slow camera, motion blur, soft background. 6 to 8 seconds for a single-shirt reel. Never change the design. `cloth.js`:
