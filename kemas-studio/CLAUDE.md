@@ -44,4 +44,5 @@
 - Reach came from shares, not from design close-ups. Favour posts people send to a friend: name several universities, ask people to tag someone from that uni, save-able checklists.
 - Also post general printing services, and keep them broad (owner, 25 Dec). Use a different layout each time: `service.js` has `studio` (white, from the owner's 1 Dec post), `rack` (from the owner's poster), `spec`, `words`, `receipt` and the `sketch` reel scene. Services the owner has listed: jerseys, corporate wear, cotton shirts; minimum 10; delivery to Semenanjung, Sabah and Sarawak. Do not label a shirt with a fabric the owner has not confirmed.
 - Keep posts clean (owner, 25 Dec): one short message per picture, few words, short captions. Do not repeat "MOQ 10 helai" or "konsultasi percuma". Set `"clean": 1` on every new `drop`, `ask` and `service.js` still. Say "cotton", not "kapas". Fabrics and add ons come from the owner's Instagram posts of 12 and 19 September.
+- The ASiD (UiTM) shirt has a retro collar. Never call it a polo.
 - Film reels: put text on the dark area above the collar, never over the shirt.
