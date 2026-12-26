@@ -113,3 +113,4 @@ exports.board = j => { const w = j.w / 2, h = j.h / 2; return `<div class=fm>${j
 const service = require('./service.js')({ src, esc, lines, brand, LOGO, anim });
 Object.assign(exports, require('./share.js')({ src, esc, lines, brand, LOGO }));
 Object.assign(exports, service); exports.css += service.css2;
+{ const c = require('./chat.js')({ src, esc, lines, brand, LOGO }); exports.css += c.css; exports.chatreel = c.chatreel; exports.chatend = c.chatend; }

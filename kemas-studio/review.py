@@ -24,7 +24,7 @@ def card(p):
     if p["kind"] == "reel":
         shutil.copy(R / f"out/media/{i}-cover.jpg", O)
         m = f'<video controls playsinline preload="none" poster="{i}-cover.jpg" src="{i}.mp4" aria-label="{alt(0)}"></video>'
-        s = p["song"]; m2 = f'<p class="song"><b>Song: {e(s["title"])}</b> by {e(s["displayArtist"])}. The video is silent here; Buffer adds the song when it posts. <a href="https://www.instagram.com/reels/audio/{s["audioId"]}/" target="_blank" rel="noopener">Listen on Instagram</a></p>'
+        s = p["song"]; m2 = f'<p class="song"><b>Song: {e(s["title"])}</b> by {e(s["displayArtist"])}. {"You hear only the message sounds here" if p["scenes"][0]["template"] == "chatreel" else "The video is silent here"}; Buffer adds the song when it posts. <a href="https://www.instagram.com/reels/audio/{s["audioId"]}/" target="_blank" rel="noopener">Listen on Instagram</a></p>'
     elif len(fs) > 1:
         m = f'<div class="car" id="car-{i}" tabindex="0" role="region" aria-label="{len(fs)} slides, swipe sideways">' + "".join(f'<img src="{f.name}" alt="Slide {k + 1} of {len(fs)}: {alt(k)}" loading="lazy" width="1080" height="1350">' for k, f in enumerate(fs)) + f'</div><div class="nav"><button type="button" data-go="-1" data-car="car-{i}">Previous</button><span aria-hidden="true">{len(fs)} slides</span><button type="button" data-go="1" data-car="car-{i}">Next</button></div>'; m2 = ""
     else:

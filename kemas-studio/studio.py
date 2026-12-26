@@ -104,6 +104,24 @@ def scene_video(s, i, tmp):
     return dst
 
 
+def chat_sounds(p, dst):
+    """Our own soft message sounds for chat reels: a pop for each message, light ticks while typing."""
+    import math, wave, array
+    r, total = 44100, sum(s["dur"] for s in p["scenes"]); buf = array.array("f", bytes(4 * int(r * (total + .5)))); at = 0
+    def tone(t, f0, f1, d, v):
+        for n in range(int(d * r)):
+            x = n / r; i = int(t * r) + n
+            if i < len(buf): buf[i] += v * math.sin(2 * math.pi * (f0 * x + (f1 - f0) * x * x / (2 * d))) * math.exp(-x * 5 / d) * min(1, x * 400)
+    for s in p["scenes"]:
+        for m in s.get("rows", []) if s["template"] == "chatreel" else []:
+            me = m["k"] == "me"; tone(at + m["t"], 520 if me else 780, 1050 if me else 620, .13, .5)
+            for k in range(int(m["type"] / .085) if me else 0): tone(at + m["t"] - m["type"] + k * .085, 2100 + 300 * (k % 3), 1500, .018, .09)
+        if s["template"] == "chatend": tone(at, 300, 720, .3, .35)
+        at += s["dur"]
+    with wave.open(str(dst), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(r); w.writeframes(array.array("h", (int(max(-1, min(1, v)) * 32000) for v in buf)).tobytes())
+
+
 def build_reel(p):
     scenes = p["scenes"]; dst = MEDIA / f"{p['id']}.mp4"
     with tempfile.TemporaryDirectory() as td:
@@ -120,6 +138,9 @@ def build_reel(p):
                 inputs += ["-ss", str(s["at"]), "-t", str(s["dur"]), "-i", ROOT / s["clip"]]
                 filt.append(f"[{k}:a]adelay={int(at * 1000)}:all=1[v{k}]"); mix.append(f"[v{k}]")
             at += s["dur"]
+        if any(s["template"] == "chatreel" for s in scenes):
+            chat_sounds(p, tmp / "chat.wav"); k = 1 + len(mix)
+            inputs += ["-i", tmp / "chat.wav"]; filt.append(f"[{k}:a]aformat=channel_layouts=stereo[v{k}]"); mix.append(f"[v{k}]")
         filt.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0,apad,atrim=0:{total}{',loudnorm=I=-14:TP=-1.5' if talk else ''},aresample=44100[a]")
         run("ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", 0, "-i", tmp / "list.txt", *inputs, "-filter_complex", ";".join(filt),
             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", total, "-movflags", "+faststart", dst)

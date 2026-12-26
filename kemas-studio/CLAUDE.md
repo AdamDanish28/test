@@ -84,3 +84,6 @@ A shirt next to a tilted one (UMS) should be tilted too.
 Shirts shown together must all be 3D with the same angle (owner, 26 Dec), never flat drawings beside 3D ones:
 - Tilted like UMS: `render.js` job with `template: cloth`, `image: out/cut/x-<name>-0.png`, `yaw [15,15]`, `roll -12`, `pitch -6`, `clear 1`, 1300 x 1300, then trim to `out/cut/<name>-tilt-0.png`. Scale the colours after, because the light turns whites cream.
 - Front-on like UTP and ASiD: rotate the tilted ones upright (`ums-up`, `data-up`, `agri-up`). One shirt per cell, front only.
+
+## Group AJK series (owner, 27 Dec 2026)
+The group chat poster (26 Dec, about 300 views in its first hours) became a story told in episodes: `chat.js` has `chatreel` (messages typed and popping in, own message sounds) and `chatend` (yellow teaser card). One episode a night around 8 pm, same theme song, ends on what happens next. Characters are roles, never names: Pengerusi, Bendahari, AJK Makan, AJK Tidur, and KEMAS. The badly drawn shirt is a joke, not a KEMAS design. It is fiction: never present it as a real customer chat.
