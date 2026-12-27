@@ -112,5 +112,6 @@ exports.real = j => `<div class=fm><img class=c src="${src(j.image)}" style="wid
 exports.board = j => { const w = j.w / 2, h = j.h / 2; return `<div class=fm>${j.tiles.map((x, i) => `<div style="position:absolute;overflow:hidden;left:${i % 2 * w}px;top:${(i >> 1) * h}px;width:${w}px;height:${h}px;background:linear-gradient(#0b0b0b,#333)">${film(x, w, h, i)}</div>`).join('')}<p class="ft cd" style="top:${h - 34}px;font-size:54px;line-height:68px;text-shadow:0 0 34px #000,0 0 14px #000,0 0 5px #000">${esc(j.card)}</p><div class=gr></div></div>` + anim(`t=>{${j.tiles.map((x, i) => cam({ ...x, dur: j.dur }, w, h, i)).join('')}${fx}}`); };
 const service = require('./service.js')({ src, esc, lines, brand, LOGO, anim });
 Object.assign(exports, require('./share.js')({ src, esc, lines, brand, LOGO }));
+Object.assign(exports, require('./katalog.js')({ src, esc, lines, LOGO }));
 Object.assign(exports, service); exports.css += service.css2;
 { const c = require('./chat.js')({ src, esc, lines, brand, LOGO }); exports.css += c.css; exports.chatreel = c.chatreel; exports.chatend = c.chatend; }

@@ -185,7 +185,8 @@ def check(posts):
             if re.search(rf"(?<![a-z]){re.escape(w)}", blob): e(f"shows an unpublished design: {w}")
         if p["kind"] == "reel" and not p.get("song") and not any(s.get("speech") for s in p["scenes"]): e("no song picked")
         when = datetime.fromisoformat(p["when"])
-        if any(abs((when - x).total_seconds()) < 7200 for x in last.values()): e("less than 2 hours from another post")
+        kat = p["id"].startswith("k-")   # catalogue posts sit in the hour between two normal posts
+        if any(abs((when - x).total_seconds()) < (3600 if kat or k.startswith("k-") else 7200) for k, x in last.items()): e("too close to another post")
         last[p["id"]] = when
         for f in media_files(p):
             if not f.exists(): e(f"{f.name} is not built"); continue

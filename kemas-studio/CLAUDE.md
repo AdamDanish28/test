@@ -92,3 +92,7 @@ Last episode: the owner asked (27 Dec) for a new design, the one exception to "n
 ## Design catalogue (owner, 28 Dec 2026)
 Drive folder "KEMAS Apparel - 1000 Shirt Designs": 20 collections of 50 designs, codes KA0001 to KA1000 (Pusaka, Arus, Protokol, Taring, Urat, Songket, Paddock, Larat, Bara, Falak, Klasik, Gelanggang, Denai, Kota, Pecut, Kembang, Lautan, Prisma, Rentak, Jelajah). The owner cleared them for later content. They have no club or client: use them only to show the range of options ("pick one, we put your name on it"), never as a finished order, a real club's shirt or something customers bought.
 The collection PDFs open through the Drive connector (front and back pictures of 960 x 640, fine for grids and votes, too small for one big shirt). The zips with larger JPG and SVG files are over its 10 MB limit. Look at each design before use (text, Arabic wording, other brands' marks).
+- Catalogue posts (`k-<collection>`, `katalog.js`): one carousel per collection, a cover plus five designs. They fill the hours between the normal posts, so about one post an hour.
+- Every collection gets its own poster style. Never reuse a style from another collection or from the older posters.
+- Never mention how many designs there are.
+- Pictures: extract from the collection PDF to `shirts/kat/<code>.jpg` with `names.json`, enlarge 2x, then `katalog.py` cuts out front (`-0`) and back (`-1`).
