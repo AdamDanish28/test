@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent
 MEDIA = ROOT / "out/media"
 FPS = 30
 BRAND = json.loads((ROOT / "brand.json").read_text())
+SLOW = datetime(2027, 1, 2)
 REEL, FEED = (1080, 1920), (1080, 1350)
 
 
@@ -186,8 +187,14 @@ def check(posts):
         if p["kind"] == "reel" and not p.get("song") and not any(s.get("speech") for s in p["scenes"]): e("no song picked")
         when = datetime.fromisoformat(p["when"])
         kat = p["id"].startswith("k-")   # catalogue posts sit in the hour between two normal posts
-        if any(abs((when - x).total_seconds()) < (3600 if kat or k.startswith("k-") else 7200) for k, x in last.items()): e("too close to another post")
-        last[p["id"]] = when
+        # From 2 Jan 2027 (about 100 posts): 3 to 4 hours between posts and reels; stories keep their own fast pace
+        slow = when >= SLOW
+        if slow and p["kind"] == "story":
+            if len(p.get("times", [])) != len(p["slides"]) > 1: e("story set needs one time per picture")
+            when = None
+        elif slow and any(x >= SLOW and abs((when - x).total_seconds()) < 10800 for x in last.values()): e("less than 3 hours from another post")
+        elif any(abs((when - x).total_seconds()) < (3600 if kat or k.startswith("k-") else 7200) for k, x in last.items()): e("too close to another post")
+        if when: last[p["id"]] = when
         for f in media_files(p):
             if not f.exists(): e(f"{f.name} is not built"); continue
             v = probe(f); want = FEED if p["kind"] in ("poster", "carousel") else REEL

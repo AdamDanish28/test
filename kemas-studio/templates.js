@@ -78,7 +78,7 @@ ${frame ? `<rect x=112 y=${T} width=${w - 224} height=${h - T - B} rx=58 fill="v
 const side = (j, l, r) => j.clean ? '' : `<p class=vt style="left:26px;top:${j.h * .4}px">${esc(l)}</p><p class=vt style="right:26px;top:${j.h * .4}px">${esc(r)}</p>`;
 const big = (t, z, top, x = '', m = 0) => `<h1 class=big style="font-size:${z}px;top:${top}px;${m ? 'text-transform:none;' : ''}${x}">${lines(t).map(l => `<div class=ln><span data-fit>${l}</span></div>`).join('')}</h1>`;
 const badges = j => { const st = j.h > 1500; if (j.clean) return `<p style="position:absolute;left:0;right:0;bottom:${st ? 260 : 74}px;text-align:center;font:700 34px/1 'Public Sans';color:#fff">${esc(brand.handle)}</p>`; return `<div style="position:absolute;left:0;right:0;bottom:${st ? 238 : 46}px;display:flex;justify-content:center;align-items:center;gap:30px"><b class=pill>MOQ 10 HELAI</b><span class=bt>Konsultasi design<br>percuma</span><span class=bt style="border-left:4px solid var(--a);padding-left:28px">DM “JERSEY”<br>${esc(brand.handle)}</span></div>`; };
-exports.css += `.big{position:absolute;left:0;right:0;text-align:center;font-family:Barlow;font-weight:400;line-height:.86;letter-spacing:-.015em;color:#fff;text-shadow:0 10px 30px rgba(0,0,0,.5)}.big .ln{padding:.04em .1em .06em}
+exports.css += `.big{position:absolute;left:0;right:0;text-align:center;font-family:Barlow;font-weight:400;line-height:.86;letter-spacing:-.015em;color:#fff;text-shadow:0 10px 30px rgba(0,0,0,.5)}.big .ln{padding:.04em .1em .2em;margin-bottom:-.14em}
 .scr{position:absolute;font:400 120px/1 Kaushan;color:var(--a);transform:rotate(-5deg);text-shadow:0 5px 0 var(--b),0 8px 26px rgba(0,0,0,.7)}
 .vt{position:absolute;writing-mode:vertical-rl;font:400 32px/1 Barlow;letter-spacing:.2em;text-transform:uppercase;color:#fff;text-shadow:0 0 10px var(--b),0 0 4px var(--b)}
 .pill{font:400 46px/1 Barlow;background:var(--i);color:#17110b;border-radius:14px;padding:16px 24px 18px}.bt{font:700 27px/1.22 "Public Sans";color:#fff;text-shadow:0 0 12px var(--b),0 0 5px var(--b)}`;
@@ -113,5 +113,6 @@ exports.board = j => { const w = j.w / 2, h = j.h / 2; return `<div class=fm>${j
 const service = require('./service.js')({ src, esc, lines, brand, LOGO, anim });
 Object.assign(exports, require('./share.js')({ src, esc, lines, brand, LOGO }));
 Object.assign(exports, require('./katalog.js')({ src, esc, lines, LOGO }));
+Object.assign(exports, require('./lead.js')({ src, esc, lines, brand }));
 Object.assign(exports, service); exports.css += service.css2;
 { const c = require('./chat.js')({ src, esc, lines, brand, LOGO }); exports.css += c.css; exports.chatreel = c.chatreel; exports.chatend = c.chatend; }

@@ -12,9 +12,14 @@ NAME = {"reel": "Reel", "poster": "Poster", "carousel": "Carousel", "story": "St
 
 
 def version(p):
-    h = hashlib.sha256(json.dumps([p.get("caption"), p["when"], p.get("song")]).encode())
+    h = hashlib.sha256(json.dumps([p.get("caption"), p["when"], p.get("song")] + ([p["times"]] if p.get("times") else [])).encode())
     for f in studio.media_files(p): h.update(f.read_bytes())
     return h.hexdigest()[:12]
+
+
+def clock(p):
+    f = lambda t: f"{t.hour % 12 or 12}:{t:%M} {'am' if t.hour < 12 else 'pm'}"; ts = p.get("times")
+    return f"{len(ts)} stories, {f(datetime.strptime(ts[0], '%H:%M'))} to {f(datetime.strptime(ts[-1], '%H:%M'))}" if ts else f(datetime.fromisoformat(p["when"]))
 
 
 def card(p):
@@ -26,19 +31,19 @@ def card(p):
         m = f'<video controls playsinline preload="none" poster="{i}-cover.jpg" src="{i}.mp4" aria-label="{alt(0)}"></video>'
         s = p["song"]; m2 = f'<p class="song"><b>Song: {e(s["title"])}</b> by {e(s["displayArtist"])}. {"You hear only the message sounds here" if p["scenes"][0]["template"] == "chatreel" else "The video is silent here"}; Buffer adds the song when it posts. <a href="https://www.instagram.com/reels/audio/{s["audioId"]}/" target="_blank" rel="noopener">Listen on Instagram</a></p>'
     elif len(fs) > 1:
-        m = f'<div class="car" id="car-{i}" tabindex="0" role="region" aria-label="{len(fs)} slides, swipe sideways">' + "".join(f'<img src="{f.name}" alt="Slide {k + 1} of {len(fs)}: {alt(k)}" loading="lazy" width="1080" height="1350">' for k, f in enumerate(fs)) + f'</div><div class="nav"><button type="button" data-go="-1" data-car="car-{i}">Previous</button><span aria-hidden="true">{len(fs)} slides</span><button type="button" data-go="1" data-car="car-{i}">Next</button></div>'; m2 = ""
+        m = f'<div class="car" id="car-{i}" tabindex="0" role="region" aria-label="{len(fs)} slides, swipe sideways">' + "".join(f'<img src="{f.name}" alt="Slide {k + 1} of {len(fs)}: {alt(k)}" loading="lazy" width="1080" height="{1920 if p["kind"] == "story" else 1350}">' for k, f in enumerate(fs)) + f'</div><div class="nav"><button type="button" data-go="-1" data-car="car-{i}">Previous</button><span aria-hidden="true">{len(fs)} slides</span><button type="button" data-go="1" data-car="car-{i}">Next</button></div>'; m2 = ""
     else:
         w, h = (1080, 1920) if p["kind"] == "story" else (1080, 1350)
         m = f'<img src="{fs[0].name}" alt="{alt(0)}" loading="lazy" width="{w}" height="{h}">'; m2 = ""
     cap = f'<details open><summary>Caption</summary><p class="cap" lang="ms">{e(p["caption"])}</p></details>' if p.get("caption") else '<p class="cap">Stories have no caption.</p>'
-    return f'''<article id="{i}" data-v="{version(p)}" data-s="{"sent" if p["status"] == "sent" else "scheduled" if p["status"] in DONE else p["status"]}" data-t="{p["when"]}:00+08:00" class="{p["kind"]}" aria-labelledby="h-{i}"><div class="media">{m}</div><div class="info"><p class="when">{t:%A %-d %b}, {t.hour % 12 or 12}:{t:%M} {'am' if t.hour < 12 else 'pm'} · {NAME[p["kind"]]}</p><h2 id="h-{i}">{e(p["title"])}</h2>{m2}{cap}
+    return f'''<article id="{i}" data-v="{version(p)}" data-s="{"sent" if p["status"] == "sent" else "scheduled" if p["status"] in DONE else p["status"]}" data-t="{p["when"][:11] + p.get("times", [p["when"][11:]])[-1]}:00+08:00" class="{p["kind"]}" aria-labelledby="h-{i}"><div class="media">{m}</div><div class="info"><p class="when">{t:%A %-d %b}, {clock(p)} · {NAME[p["kind"]]}</p><h2 id="h-{i}">{e(p["title"])}</h2>{m2}{cap}
 <div class="act">{f'<p class="sch">{DONE[p["status"]][0]}</p>' if p["status"] in DONE else f'<button type="button" class="ok" data-ok="{i}" aria-pressed="false" disabled>Approve</button>'}<button type="button" class="ch" data-ch="{i}" aria-expanded="false" aria-controls="f-{i}" disabled>Ask for a change</button></div>
 <form id="f-{i}" data-form="{i}" hidden><label for="n-{i}">What should change?</label><textarea id="n-{i}" rows="3"></textarea><button type="submit" class="ok">Send change</button></form><p class="st" id="s-{i}" role="status"></p></div></article>'''
 
 
 def tile(p):
     t = datetime.fromisoformat(p["when"]); f = f'{p["id"]}-cover.jpg' if p["kind"] == "reel" else studio.media_files(p)[0].name
-    return f'<li id="l-{p["id"]}"><a href="#{p["id"]}"><img src="{f}" alt="" loading="lazy"><span><b>{e(p["title"])}</b>{t:%a %-d %b}, {t.hour % 12 or 12}:{t:%M} {'am' if t.hour < 12 else 'pm'} · {NAME[p["kind"]]}</span><em id="t-{p["id"]}">{DONE.get(p["status"], ("", "Waiting"))[1]}</em></a></li>'
+    return f'<li id="l-{p["id"]}"><a href="#{p["id"]}"><img src="{f}" alt="" loading="lazy"><span><b>{e(p["title"])}</b>{t:%a %-d %b}, {clock(p)} · {NAME[p["kind"]]}</span><em id="t-{p["id"]}">{DONE.get(p["status"], ("", "Waiting"))[1]}</em></a></li>'
 
 
 CSS = '''@font-face{font-family:Oswald;src:url(oswald.woff2);font-weight:200 700}@font-face{font-family:"Public Sans";src:url(public-sans.woff2);font-weight:100 900}
