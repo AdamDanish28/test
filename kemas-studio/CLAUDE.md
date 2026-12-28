@@ -94,6 +94,7 @@ Drive folder "KEMAS Apparel - 1000 Shirt Designs": 20 collections of 50 designs,
 The collection PDFs open through the Drive connector (front and back pictures of 960 x 640, fine for grids and votes, too small for one big shirt). The zips with larger JPG and SVG files are over its 10 MB limit. Look at each design before use (text, Arabic wording, other brands' marks).
 - Catalogue posts (`k-<collection>`, `katalog.js`): one carousel per collection, a cover plus five designs. They fill the hours between the normal posts, so about one post an hour.
 - Never literal (owner rejected these as "slop", 28 Dec): no ball, shuttlecock, court or flower-label posters, no sport word that repeats what is on the shirt. Pick pattern designs and a calm layout, and let the shirt be the picture.
+- Some catalogue shirts have broken Arabic digits (a solid box or bar): KA0004, 0009, 0013, 0016, 0022, 0045, 0048, 0452, 0454, 0461, 0477, 0493. Check every number before using a back view, and never cut an Arabic word in half.
 - Every collection gets its own poster style. Never reuse a style from another collection or from the older posters.
 - Never mention how many designs there are.
 - Pictures: extract from the collection PDF to `shirts/kat/<code>.jpg` with `names.json`, enlarge 2x, then `katalog.py` cuts out front (`-0`) and back (`-1`).

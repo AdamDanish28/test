@@ -111,6 +111,53 @@ ${j.i ? T(j.items[j.i - 1].k, 'right:52px;bottom:46px;font:34px KGrotesk;color:#
     return page(x.wall, macro(x, `${r ? 'left' : 'right'}:0;top:0;width:430px;height:1350px`, 'left:-900px;top:-1500px;height:3000px') + shirt(x, `${r ? 'right' : 'left'}:44px;top:190px;height:960px`, 0, `${r ? -26 : 26}px 40px 34px rgba(30,24,20,.34)`) + T(code(x), `${r ? 'right' : 'left'}:60px;bottom:54px;font:34px KBodoni;color:${x.ink}`));
   };
 
+  // Larat: pale wall, hard window light falling across the shirt
+  L.larat = j => {
+    const x = j.items[Math.max(0, j.i - 1)], d = [0, 26, -14, 38, 8, -26][j.i];
+    const pane = (l, t) => `<div style="left:${l}px;top:${t}px;width:300px;height:470px;background:#fff"></div>`;
+    const sun = (o, m) => `<div style="inset:0;overflow:hidden;opacity:${o};mix-blend-mode:${m}"><div style="left:${160 + d * 4}px;top:-120px;width:640px;height:1500px;transform:skew(-24deg,9deg);filter:blur(5px)">${[0, 500, 1000].map(t => pane(0, t) + pane(330, t)).join('')}</div></div>`;
+    const wall = `<div style="inset:0;background:linear-gradient(160deg,${x.wall[0]},${x.wall[1]})"></div>${sun(.5, 'soft-light')}${sun(.22, 'normal')}${grain(.18, 'multiply')}`;
+    if (!j.i) return page(x.wall[0], wall + j.items.slice(0, 3).map((q, k) => shirt(q, `left:${[-150, 500, 150][k]}px;top:${[470, 470, 540][k]}px;height:${[760, 760, 840][k]}px`, 0, '30px 40px 26px rgba(50,35,25,.34)')).join('') + sun(.2, 'soft-light') + T(j.title, `left:64px;top:64px;font:112px/1.05 KGrotesk;letter-spacing:-.05em;color:${x.ink}`));
+    return page(x.wall[0], wall + shirt(x, 'left:50%;top:120px;height:1080px;transform:translateX(-50%)', 0, '44px 52px 26px rgba(50,35,25,.36)') + sun(.32, 'soft-light') + T(code(x), `left:64px;bottom:54px;font:32px KGrotesk;color:${x.ink}`));
+  };
+
+  // Pecut: the shirt leaves copies of itself behind, on one loud flat colour
+  L.pecut = j => {
+    const x = j.items[Math.max(0, j.i - 1)], n = 7, dir = j.i % 2 ? 1 : -1;
+    const run = (q, top, h, cx, v, step) => Array.from({ length: n }, (_, k) => { const b = n - 1 - k; return `<img src="${cut(q, v)}" style="left:${cx - b * step * dir}px;top:${top}px;height:${h}px;transform:translateX(-50%);opacity:${b ? (.62 - b * .085).toFixed(2) : 1};${b ? '' : 'filter:drop-shadow(0 30px 30px rgba(0,0,0,.35))'}">`; }).join('');
+    if (!j.i) return page(x.bg, run(x, 330, 980, 440, 1, 74) + T(j.title, `left:58px;top:70px;font:italic 178px KAnton;color:${x.ink}`));
+    return page(x.bg, run(x, 140, 1060, dir > 0 ? 650 : 430, j.i % 2 ? 1 : 0, 78) + T(code(x), `${dir > 0 ? 'left' : 'right'}:58px;bottom:48px;font:italic 44px KAnton;color:${x.ink}`));
+  };
+
+  // Falak: dark studio, one soft light from above
+  L.falak = j => {
+    const x = j.items[Math.max(0, j.i - 1)], c = x.c;
+    const room = `<div style="inset:0;background:radial-gradient(62% 46% at 50% 40%,${c},transparent 78%),#08080a"></div><div style="left:-200px;top:1090px;width:1480px;height:420px;border-radius:50%;background:radial-gradient(closest-side,${c},transparent);opacity:.55"></div>`;
+    const fade = `<div style="inset:0;background:linear-gradient(180deg,transparent 52%,rgba(8,8,10,.62) 92%),radial-gradient(75% 65% at 50% 42%,transparent 55%,rgba(8,8,10,.6))"></div>`;
+    if (!j.i) return page('#08080a', room + [[3, 0, -330, 620], [4, 0, 330, 620], [1, 0, -180, 760], [2, 0, 180, 760], [0, 0, 0, 920]].map(([k, v, dx, h]) => `<img src="${cut(j.items[k], v)}" style="left:${540 + dx}px;top:${1190 - h}px;height:${h}px;transform:translateX(-50%);filter:brightness(${h < 700 ? .72 : h < 900 ? .92 : 1.12}) drop-shadow(0 20px 40px #000)">`).join('') + fade + T(j.title, 'left:0;right:0;text-align:center;top:84px;font:92px KUnbounded;color:#f3ead6'));
+    return page('#08080a', room + `<img src="${cut(x, 0)}" style="left:50%;top:110px;height:1090px;transform:translateX(-50%);filter:brightness(1.12) contrast(1.05) drop-shadow(0 40px 50px #000)">` + fade + T(code(x), 'left:0;right:0;text-align:center;bottom:50px;font:26px KUnbounded;color:#f3ead6'));
+  };
+
+  // Kota: product sheet, four tiles: the back, the front, and two close-ups
+  L.kota = j => {
+    const box = (l, t, w, h, bg, im) => `<div style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;overflow:hidden;background:${bg}">${im}</div>`, G = 18;
+    const im = (q, v, st, f = 'drop-shadow(0 22px 20px rgba(0,0,0,.3))') => `<img src="${cut(q, v)}" style="filter:${f};${st}">`;
+    if (!j.i) { const w = (1080 - 3 * G) / 2, h = (1350 - 4 * G) / 3; const cell = (k, c) => [G + (k % 2) * (w + G), G + (k / 2 | 0) * (h + G), w, h];
+      return page(j.items[0].paper, j.items.map((q, k) => box(...cell(k), q.tile[k % 2], im(q, 1, `left:50%;top:-150px;height:900px;transform:translateX(-50%)`, 'none'))).join('') + box(...cell(5), j.items[0].ink, '') + T(j.title, `left:${G * 2 + w + 36}px;bottom:${G + 34}px;font:64px/1.05 KGrotesk;letter-spacing:-.04em;color:${j.items[0].paper}`)); }
+    const x = j.items[j.i - 1], L1 = 700, H1 = 880;
+    return page(x.paper, box(G, G, L1, H1, x.tile[0], im(x, 1, 'left:50%;top:44px;height:800px;transform:translateX(-50%)')) + box(G * 2 + L1, G, 1080 - L1 - 3 * G, H1, x.tile[1], im(x, 0, 'left:-250px;top:60px;height:1240px', 'none'))
+      + box(G, G * 2 + H1, 1080 - L1 - 3 * G, 1350 - H1 - 3 * G, x.tile[1], im(x, 0, 'left:50%;top:26px;height:380px;transform:translateX(-50%)')) + box(G * 2 + 1080 - L1 - 3 * G, G * 2 + H1, L1, 1350 - H1 - 3 * G, x.tile[0], im(x, 1, 'left:50%;top:-560px;height:1500px;transform:translateX(-50%)', 'none'))
+      + T(code(x), `left:${G + 26}px;top:${G + 24}px;font:30px KGrotesk;color:${x.ink}`));
+  };
+
+  // Pusaka: two-colour page, back above and front below, both whole (never cut Arabic words)
+  L.pusaka = j => {
+    const x = j.items[Math.max(0, j.i - 1)];
+    const ground = q => `<div style="left:0;top:0;width:540px;height:1350px;background:${q.two[0]}"></div><div style="left:540px;top:0;width:540px;height:1350px;background:${q.two[1]}"></div>${grain(.2)}`;
+    if (!j.i) return page(x.two[0], ground(x) + shirt(j.items[1], 'left:-330px;top:300px;height:1000px') + shirt(j.items[2], 'left:640px;top:300px;height:1000px') + shirt(x, 'left:50%;top:360px;height:960px;transform:translateX(-50%)', 0, '0 34px 44px rgba(0,0,0,.6)') + T(j.title, 'left:0;right:0;text-align:center;top:84px;font:100px/1.05 KCinzel;color:#f6e8c8'));
+    return page(x.two[0], ground(x) + shirt(x, 'left:760px;top:84px;height:800px;transform:translateX(-50%)', 1, '0 30px 30px rgba(0,0,0,.42)') + shirt(x, 'left:392px;top:352px;height:900px;transform:translateX(-50%)', 0, '14px 34px 34px rgba(0,0,0,.55)') + T(code(x), `right:60px;bottom:54px;font:32px KCinzel;color:${x.two[2]}`));
+  };
+
   // Urat: black page, thin white frame, one shirt on a hanger
   L.urat = j => {
     const x = j.items[Math.max(0, j.i - 1)], r = rnd(5 + j.i); let v = '';
