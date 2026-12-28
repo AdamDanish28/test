@@ -2,7 +2,7 @@
 // Job: {template:'katalog', look, i (0 = cover), items:[{k, a, b?, view, name, ...}], title, note}
 module.exports = ({ src, esc, lines, LOGO }) => {
   const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const ff = { anton: 'Anton', shrikhand: 'Shrikhand', 'chakra-petch': 'Chakra', 'alfa-slab-one': 'Alfa', yellowtail: 'Yellowtail', unbounded: 'Unbounded', 'bodoni-moda': 'Bodoni', 'bowlby-one': 'Bowlby', teko: 'Teko', cinzel: 'Cinzel', 'space-grotesk': 'Grotesk' };
+  const ff = { anton: 'Anton', shrikhand: 'Shrikhand', 'chakra-petch': 'Chakra', 'alfa-slab-one': 'Alfa', yellowtail: 'Yellowtail', unbounded: 'Unbounded', 'bodoni-moda': 'Bodoni', 'bowlby-one': 'Bowlby', teko: 'Teko', cinzel: 'Cinzel', 'space-grotesk': 'Grotesk', 'pirata-one': 'Pirata', graduate: 'Graduate', 'black-ops-one': 'Ops', 'squada-one': 'Squada', 'russo-one': 'Russo' };
   const css = Object.entries(ff).map(([f, n]) => `@font-face{font-family:K${n};src:url(${src(`assets/fonts/kat/${f}.woff2`)})}`).join('') + `.k{position:relative;width:1080px;height:1350px;overflow:hidden}.k *{position:absolute}.k span,.k br,.k b{position:static}.k svg{overflow:visible}.k .t{white-space:nowrap;line-height:1}`;
   const cut = (x, v) => src(`out/cut/${x.k.toLowerCase()}-${v ?? x.view ?? 0}.png`);
   const shirt = (x, st, v, sh = '0 30px 30px rgba(0,0,0,.38)') => `<img src="${cut(x, v)}" style="filter:drop-shadow(${sh});${st}">`;
@@ -167,6 +167,71 @@ ${j.i ? T(j.items[j.i - 1].k, 'right:52px;bottom:46px;font:34px KGrotesk;color:#
     const wall = `radial-gradient(70% 60% at 40% 30%,${x.room[0]},${x.room[1]})`;
     const w = j.i ? [150, 200, 780, 940] : [150, 200, 780, 940];
     return page('#0c0c0d', bg + logo('left:435px;top:62px;width:210px') + `<div style="left:${w[0]}px;top:${w[1]}px;width:${w[2]}px;height:${w[3]}px;border:3px solid #fff;overflow:hidden;background:${wall}">${j.i ? `<div style="inset:0;clip-path:polygon(38% 0,62% 0,62% 18%,38% 18%)">${hanger(383, 46, .85)}</div>` + shirt(x, 'left:84px;top:136px;height:772px', undefined, '16px 26px 20px rgba(0,0,0,.6)') : shirt(x, 'left:-150px;top:-60px;height:1380px', undefined)}</div>` + `<div class=t style="left:0;right:0;bottom:104px;text-align:center;font:${j.i ? 54 : 66}px KCinzel;color:#fff;letter-spacing:.05em">${esc(j.i ? x.name : j.title)}</div>` + (j.i ? `<div class=t style="left:0;right:0;bottom:56px;text-align:center;font:27px KGrotesk;color:#c9c5bb">${code(x)}</div>` : ''));
+  };
+  // Kad: white card with a big title, both views cut out like stickers, giant words down the sides
+  L.kad = j => {
+    const x = j.items[Math.max(0, j.i - 1)], c = x.c, st = 'drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 26px 22px rgba(0,0,0,.35))';
+    const stick = (q, v, s) => `<img src="${cut(q, v)}" style="filter:${st};${s}">`;
+    const side = (s, p) => `<div class=t style="${p};font:210px/1 KAnton;color:${c};opacity:.42;writing-mode:vertical-rl">${s}</div>`;
+    const bg = `<div style="inset:0;background:linear-gradient(165deg,#f4f7f8 8%,${c} 96%)"></div><div class=t style="right:-90px;top:-150px;font:640px/1 KAnton;color:${c};filter:blur(16px);opacity:.5">K</div><div class=t style="left:-80px;bottom:-190px;font:640px/1 KAnton;color:#fff;filter:blur(16px);opacity:.35">A</div>`;
+    const card = `<div style="left:190px;top:120px;width:700px;height:1090px;background:#fff;border-radius:0 0 350px 350px;box-shadow:0 30px 60px rgba(0,0,0,.22);overflow:hidden"><div style="left:26px;top:270px;width:648px;height:794px;border-radius:0 0 324px 324px;background:linear-gradient(rgba(255,255,255,.28) 2px,transparent 2px) 0 40px/108px 108px,linear-gradient(90deg,rgba(255,255,255,.28) 2px,transparent 2px) 0 0/108px 108px,${c}"></div></div>`;
+    const frame = `<div style="left:84px;top:44px;right:84px;bottom:44px;border:5px solid #fff"></div>`;
+    const title = T(j.i ? x.name : j.title, `left:190px;width:700px;top:150px;text-align:center;font:${j.i ? x.fs || 200 : 158}px/1 KAnton;color:${c}`);
+    const pics = j.i ? stick(x, 1, 'left:508px;top:396px;height:700px') + stick(x, 0, 'left:28px;top:500px;height:710px')
+      : stick(j.items[3], 0, 'left:-30px;top:430px;height:640px') + stick(j.items[2], 0, 'left:610px;top:430px;height:640px') + stick(x, 0, 'left:236px;top:440px;height:790px');
+    return page('#fff', bg + side('KEMAS', 'left:-46px;top:90px') + side('APPAREL', 'right:-46px;bottom:60px') + frame + card + title + pics + (j.i ? T(code(x), 'left:0;right:0;text-align:center;bottom:66px;font:34px KAnton;letter-spacing:.06em;color:#fff') : ''));
+  };
+
+  // Panel: grid paper fading to dark, a thick coloured frame with a tab, front above and back below on the diagonal
+  L.panel = j => {
+    const x = j.items[Math.max(0, j.i - 1)], c = x.c;
+    const bg = `<div style="inset:0;background:linear-gradient(#0002 2px,transparent 2px) 0 30px/90px 90px,linear-gradient(90deg,#0002 2px,transparent 2px) 0 0/90px 90px,#fbfbfa"></div><div style="inset:0;background:linear-gradient(transparent 46%,#0d0e10 94%)"></div>`;
+    const P = `M100 90H700Q740 90 740 130V190Q740 230 780 230H940Q980 230 980 270V1190Q980 1230 940 1230H100Q60 1230 60 1190V130Q60 90 100 90ZM150 300Q104 300 104 346V800Q104 846 150 846H190Q236 846 236 892V1130Q236 1176 282 1176H890Q936 1176 936 1130V346Q936 300 890 300Z`;
+    const frame = `<svg width=1080 height=1350 style="left:20px;top:0;filter:drop-shadow(0 20px 24px rgba(0,0,0,.35))"><path d="${P}" fill="${c}" fill-rule=evenodd /></svg><svg width=130 height=130 viewBox="0 0 100 100" style="left:838px;top:78px" fill=none stroke="#111" stroke-width=13><path d="M84 14L20 80M18 28V82H72"/></svg>`;
+    const title = T(j.i ? x.name : j.title, `left:122px;width:${j.i ? 600 : 610}px;top:116px;font:${j.i ? 150 : 150}px/1 KSquada;color:#fff`);
+    const pics = j.i ? shirt(x, 'left:470px;top:560px;height:700px', 1, '0 26px 26px rgba(0,0,0,.5)') + shirt(x, 'left:70px;top:290px;height:700px', 0, '0 26px 26px rgba(0,0,0,.45)')
+      : shirt(j.items[4], 'left:36px;top:300px;height:600px', 0) + shirt(j.items[2], 'left:560px;top:380px;height:600px', 0) + shirt(x, 'left:240px;top:520px;height:740px', 0, '0 26px 34px rgba(0,0,0,.6)');
+    return page('#fff', bg + frame + title + pics + (j.i ? T(code(x), 'left:0;right:0;text-align:center;bottom:42px;font:44px KSquada;letter-spacing:.06em;color:#fff') : ''));
+  };
+
+  // Rel: grey studio, shirts hanging from two steel rods at different depths
+  L.rel = j => {
+    const x = j.items[Math.max(0, j.i - 1)];
+    const room = `<div style="inset:0;background:radial-gradient(70% 50% at 52% 36%,#8b8a87,transparent 80%),linear-gradient(#4b4a49 0 78%,#2c2b2b 80%,#6d6b69 100%)"></div>${grain(.22)}<div style="left:40px;top:40px;right:40px;bottom:40px;border:2px solid rgba(255,255,255,.45)"></div>`;
+    const rod = (y, l, w, h = 14) => `<div style="left:${l}px;top:${y}px;width:${w}px;height:${h}px;border-radius:9px;background:linear-gradient(#fafafa,#85868a 45%,#3b3c3f);box-shadow:0 16px 14px rgba(0,0,0,.3)"></div>`;
+    const wire = (cx, y, s) => `<svg style="left:${cx - 150 * s}px;top:${y - 8}px" width=${300 * s} height=${190 * s} viewBox="0 0 300 190" fill=none stroke="#17181a" stroke-linecap=round><path stroke-width=9 d="M150 92V60Q150 46 164 38Q184 24 172 9Q160 -3 144 6"/><path stroke-width=17 d="M150 92L262 168M150 92L38 168"/></svg>`;
+    const hang = (q, cx, y, h, v, f = '') => wire(cx, y, h / 760) + `<img src="${cut(q, v)}" style="left:${cx}px;top:${y + h * .135}px;height:${h}px;transform:translateX(-50%);filter:${f} drop-shadow(0 34px 26px rgba(0,0,0,.5))">`;
+    if (!j.i) return page('#555', room + rod(420, 0, 1080) + j.items.slice(1).map((q, k) => hang(q, [70, 1010, 270, 810][k], 420, 640, 0, `brightness(${k < 2 ? .74 : .88})`)).join('') + hang(x, 540, 420, 740, 0, 'brightness(1.08)') + T(j.title, 'left:84px;top:96px;font:210px/1 KTeko;color:#fff'));
+    return page('#555', room + rod(168, 420, 660, 12) + hang(x, 745, 168, 720, 1, 'brightness(.9)') + rod(300, 0, 545, 16) + hang(x, 352, 300, 820, 0, 'brightness(1.08)') + `<div style="left:120px;top:1262px;width:840px;height:34px;border-radius:50%;background:#000;opacity:.4;filter:blur(18px)"></div>` + T(code(x), 'right:76px;bottom:64px;font:44px KTeko;color:#fff'));
+  };
+
+  // Gantung: one shirt on a wooden hanger against a ribbed metal wall
+  L.gantung = j => {
+    const x = j.items[Math.max(0, j.i - 1)], w = x.wall;
+    const wall = `<div style="inset:0;background:${w}"></div><div style="inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.15) 0 4px,rgba(255,255,255,.03) 10px 78px,rgba(0,0,0,.72) 88px 100px,rgba(0,0,0,.28) 116px 134px,rgba(255,255,255,.15) 135px)"></div><div style="inset:0;background:url(${src('assets/bg-plaster.png')}) center/cover;filter:grayscale(1);mix-blend-mode:overlay;opacity:.45"></div>${[[130, 210], [940, 210], [130, 1010], [940, 1010]].map(([a, b]) => `<div style="left:${a}px;top:${b}px;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#aaa,#222 70%);box-shadow:3px 5px 5px #000a"></div>`).join('')}<div style="inset:0;background:radial-gradient(70% 60% at 34% 24%,rgba(255,255,255,.2),transparent 70%),linear-gradient(125deg,transparent 50%,rgba(0,0,0,.5))"></div>`;
+    const nail = `<div style="left:530px;top:86px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ddd,#444 75%);box-shadow:5px 9px 8px #000b"></div>`;
+    if (!j.i) return page(w, wall + `<div style="left:0;top:330px;width:1080px;height:500px">` + hanger(540, -10, 1.05) + `</div>` + shirt(x, 'left:50%;top:430px;height:960px;transform:translateX(-50%)', 0, '30px 40px 26px rgba(0,0,0,.65)') + T(j.title, `left:64px;top:66px;font:98px/1 KBowlby;color:#fff`));
+    return page(w, wall + nail + hanger(540, 86, 1.12) + shirt(x, 'left:50%;top:196px;height:1040px;transform:translateX(-50%) rotate(-1deg)', j.i % 2 ? 0 : 1, '34px 44px 26px rgba(0,0,0,.65)') + T(code(x), 'right:54px;bottom:44px;font:34px KBowlby;color:#fff'));
+  };
+
+  // Langit: open sky, a rush of blur below, giant blackletter running off the page
+  L.langit = j => {
+    const x = j.items[Math.max(0, j.i - 1)], s = x.sky, r = rnd(11 + j.i * 7);
+    let blob = ''; for (let k = 0; k < 46; k++) blob += `<div style="left:${(r() * 1300 - 150).toFixed(0)}px;top:${(1010 + r() * 330).toFixed(0)}px;width:${(180 + r() * 420).toFixed(0)}px;height:${(20 + r() * 70).toFixed(0)}px;border-radius:50%;background:${s.land[r() * s.land.length | 0]};opacity:.75"></div>`;
+    const sky = `<div style="inset:0;background:linear-gradient(${s.top},${s.mid} 62%,${s.low})"></div><div style="inset:-60px;background:url(${src('assets/bg-clouds.png')}) center/cover;mix-blend-mode:screen;filter:contrast(3.2) brightness(.62) blur(10px);opacity:.5"></div><div style="inset:0;filter:blur(20px);transform:rotate(-4deg) scale(1.08)">${blob}</div><div style="inset:0;background:radial-gradient(60% 40% at 82% 12%,rgba(255,255,255,.55),transparent 70%)"></div>`;
+    const W = (t, st, c) => `<div class=t style="left:0;right:0;text-align:center;font:${st};color:${c};white-space:nowrap">${t}</div>`;
+    const [a, b] = j.i ? [x.day, ''] : j.title.split('\n');
+    const words = j.i ? `<div style="left:0;right:0;top:-24px;height:420px">${W(a, `${x.fs || 390}px/1 KPirata`, s.ink)}</div>` : `<div style="left:0;right:0;top:-10px;height:400px">${W(a, '430px/1 KPirata', s.ink)}</div><div style="left:0;right:0;bottom:-60px;height:430px">${W(b, '430px/1 KPirata', s.ink2)}</div>`;
+    const body = hanger(540, j.i ? 296 : 268, .8) + `<img src="${cut(x, 1)}" style="left:50%;top:${j.i ? 374 : 346}px;height:${j.i ? 870 : 770}px;transform:translateX(-50%) rotate(${[2, -2, 2, -1.5, 2, -2][j.i]}deg);filter:drop-shadow(0 40px 34px rgba(10,30,60,.42))">`;
+    return page(s.mid, sky + (j.i ? words + body : words.split('<div style="left:0;right:0;bottom')[0] + body + '<div style="left:0;right:0;bottom' + words.split('<div style="left:0;right:0;bottom')[1]) + grain(.18) + (j.i ? T(code(x), 'left:0;right:0;text-align:center;bottom:44px;font:46px KPirata;color:#fff;text-shadow:0 2px 14px #0008') : ''));
+  };
+
+  // Nombor: name and number lettering sheet on a soft blurred colour
+  L.nombor = j => {
+    const x = j.items[Math.max(0, j.i - 1)], f = `K${x.f}`, bold = q => q.f === 'Graduate' ? '-webkit-text-stroke:.035em currentColor;' : '', C = `left:0;right:0;text-align:center;${j.i ? bold(x) : ''}`;
+    const bg = `<div style="inset:0;background:radial-gradient(60% 34% at 18% 30%,${x.bg[1]},transparent),radial-gradient(70% 30% at 88% 62%,${x.bg[1]},transparent),radial-gradient(60% 26% at 30% 96%,${x.bg[1]},transparent),${x.bg[0]}"></div>${grain(.2)}`;
+    if (!j.i) return page(x.bg[0], bg + j.items.map((q, k) => `<div class=t style="left:${[70, 390, 710, 230, 550][k]}px;width:300px;text-align:center;top:${k < 3 ? 450 : 780}px;font:${q.cs || 330}px/1 K${q.f};color:${x.ink};${bold(q)}">${k + 1}</div>`).join('') + T(j.title, `${C}top:130px;font:128px/1.05 KSquada;color:${x.ink}`) + logo('left:450px;bottom:70px;width:180px'));
+    return page(x.bg[0], bg + T(x.nm, `${C}top:112px;font:${x.s[0]}px/1 ${f};color:${x.ink}`) + T(x.no, `${C}top:250px;font:${x.s[1]}px/1 ${f};color:${x.ink}`) + `<div style="left:330px;top:776px;width:420px;height:76px;background:${x.bar}"></div>` + T('FONT ' + j.i, `${C}top:790px;font:48px/1 ${f};color:${x.barink || '#fff'}`) + T('ABCDEFGHIJKLM\nNOPQRSTUVWXYZ', `${C}top:912px;font:${x.s[2]}px/1.12 ${f};color:${x.ink}`) + T('1234567890', `${C}top:1146px;font:${x.s[2] * 1.15}px/1 ${f};color:${x.ink}`));
   };
   return { katalog: j => L[j.look](j) };
 };

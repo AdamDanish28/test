@@ -96,5 +96,7 @@ The collection PDFs open through the Drive connector (front and back pictures of
 - Never literal (owner rejected these as "slop", 28 Dec): no ball, shuttlecock, court or flower-label posters, no sport word that repeats what is on the shirt. Pick pattern designs and a calm layout, and let the shirt be the picture.
 - Some catalogue shirts have broken Arabic digits (a solid box or bar): KA0004, 0009, 0013, 0016, 0022, 0045, 0048, 0452, 0454, 0461, 0477, 0493. Check every number before using a back view, and never cut an Arabic word in half.
 - Every collection gets its own poster style. Never reuse a style from another collection or from the older posters.
+- Styles already used also include `kad`, `panel`, `rel`, `gantung`, `langit`, `nombor` (from the owner's references of 28 Dec: card with stickers, tab frame, clothes rail, metal wall, blackletter sky, font sheet).
+- Leave out shirts with three parallel sleeve bars (KA0871-0880 and others): too close to Adidas.
 - Never mention how many designs there are.
 - Pictures: extract from the collection PDF to `shirts/kat/<code>.jpg` with `names.json`, enlarge 2x, then `katalog.py` cuts out front (`-0`) and back (`-1`).
