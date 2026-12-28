@@ -25,8 +25,12 @@ def clock(p):
 def card(p):
     fs = studio.media_files(p); i = p["id"]; t = datetime.fromisoformat(p["when"]); alts = p.get("alt", [])
     alt = lambda k: e(alts[k] if k < len(alts) else p["title"])
-    for f in fs: shutil.copy(f, O / f.name)
-    if p["kind"] == "reel":
+    gone = p["kind"] == "reel" and p["status"] == "sent"   # posted reels keep only their cover: the page may hold 256 MB
+    for f in fs if not gone else []: shutil.copy(f, O / f.name)
+    if gone:
+        shutil.copy(R / f"out/media/{i}-cover.jpg", O)
+        m = f'<img src="{i}-cover.jpg" alt="{alt(0)}" loading="lazy" width="1080" height="1920">'; m2 = '<p class="song">This reel is on Instagram.</p>'
+    elif p["kind"] == "reel":
         shutil.copy(R / f"out/media/{i}-cover.jpg", O)
         m = f'<video controls playsinline preload="none" poster="{i}-cover.jpg" src="{i}.mp4" aria-label="{alt(0)}"></video>'
         s = p["song"]; m2 = f'<p class="song"><b>Song: {e(s["title"])}</b> by {e(s["displayArtist"])}. {"You hear only the message sounds here" if p["scenes"][0]["template"] == "chatreel" else "The video is silent here"}; Buffer adds the song when it posts. <a href="https://www.instagram.com/reels/audio/{s["audioId"]}/" target="_blank" rel="noopener">Listen on Instagram</a></p>'
