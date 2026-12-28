@@ -57,14 +57,6 @@ ${j.i ? T(j.items[j.i - 1].k, 'right:52px;bottom:46px;font:34px KGrotesk;color:#
     return page(c2, bg + shirt(x, 'left:474px;top:112px;height:800px;transform:rotate(7deg);filter:drop-shadow(0 28px 30px rgba(0,0,0,.5)) brightness(.95)', 0) + shirt(x, 'left:10px;top:236px;height:960px;transform:rotate(-4deg)', 1, '0 34px 34px rgba(0,0,0,.55)') + tag(x.tags[0], 'left:60px;top:76px') + tag(x.tags[1], 'right:54px;top:944px') + tag(x.tags[2], 'right:54px;top:1028px') + T(code(x), 'right:56px;bottom:52px;font:40px KAlfa;color:#fff4d8') + T(x.name, 'left:56px;bottom:44px;font:76px KAlfa;color:#fff4d8'));
   };
 
-  // Kembang: halftone paper, loud red title, colour-combo bar
-  L.kembang = j => {
-    const x = j.items[j.i - 1], paper = `<div style="inset:0;background:radial-gradient(70% 50% at 75% 18%,#cfe0f4,transparent),radial-gradient(60% 50% at 15% 70%,#f6d9de,transparent),#f1efe9"></div><div style="inset:0;background:radial-gradient(circle,#8f9bb0 0 2.6px,transparent 3.1px) 0 0/15px 15px;-webkit-mask:linear-gradient(200deg,#000,transparent 48%,transparent 62%,#0009);opacity:.55"></div>${grain(.13, 'multiply')}`;
-    const red = '#d3182b';
-    if (!j.i) return page('#f1efe9', paper + T(j.title, `left:0;right:0;top:92px;text-align:center;font-size:322px;line-height:.98;font-family:KAnton;color:${red}`) + `<div class=t style="left:150px;top:330px;font:150px KYellowtail;color:#17110f;transform:rotate(-7deg)">${esc(j.script)}</div>` + j.items.map((q, k) => shirt(q, `left:${-36 + k * 186}px;top:${k % 2 ? 806 : 846}px;height:520px`, 0, '0 14px 14px rgba(0,0,0,.35)')).join(''));
-    return page('#f1efe9', paper + T(`KOMBO ${j.i}`, `left:64px;top:56px;font-size:168px;font-family:KAnton;color:${red}`) + `<div class=t style="right:66px;top:112px;font:76px KYellowtail;color:#17110f;transform:rotate(-5deg)">${esc(x.flower)}</div><div style="left:64px;right:64px;top:262px;height:84px;display:flex">${x.combo.map(([n, c, i]) => `<div style="position:static;flex:1;background:${c};color:${i};font:40px/84px KAnton;letter-spacing:.06em;text-align:center">${esc(n)}</div>`).join('')}</div>` + shirt(x, 'left:135px;top:374px;height:936px', 0, '0 26px 22px rgba(0,0,0,.33)') + `<div class=t style="right:64px;bottom:44px;font:34px KAnton;color:${red}">${code(x)}</div>`);
-  };
-
   // Lautan: tilted flat lay, tone on tone, nearly no words
   L.lautan = j => {
     const x = j.items[Math.max(0, j.i - 1)], [c1, c2] = x.tone, d = j.i ? [-13, 11, -9, 14, -12][j.i - 1] : -24;
@@ -103,14 +95,20 @@ ${j.i ? T(j.items[j.i - 1].k, 'right:52px;bottom:46px;font:34px KGrotesk;color:#
     return page(bg, map + trail + shirt(x, 'left:115px;top:190px;height:1085px', undefined, '0 30px 26px rgba(0,0,0,.42)') + `<div style="left:52px;top:52px;height:104px;padding:0 34px;background:${acc};border-radius:14px;font:58px/104px KBowlby;color:${bg}">CP ${j.i}</div>` + T(x.name, `right:58px;top:70px;font:46px/1.45 KBowlby;color:${ink}`) + T(code(x), `right:58px;bottom:44px;font:32px KBowlby;color:${ink}`));
   };
 
-  // Gelanggang: shirt lying on the court floor, seen from above, with a score strip
-  L.gelanggang = j => {
-    const x = j.items[Math.max(0, j.i - 1)], [f1, f2] = x.floor, wh = 'stroke="#fff" stroke-width="13" fill="none"';
-    const court = { futsal: `<path d="M-20 1080H1100" ${wh}/><path d="M140 1080A400 400 0 0 1 940 1080" ${wh}/><circle cx=540 cy=300 r=12 fill="#fff"/><path d="M80 -20V1370" ${wh}/>`, badminton: `<path d="M110 -20V1370M200 -20V1370M880 -20V1370M970 -20V1370M-20 1120H1100M-20 1235H1100M540 -20V1120M-20 170H1100" ${wh}/>`, handball: `<path d="M-20 1230H1100M60 1230V1080A480 480 0 0 1 1020 1080V1230" ${wh}/><path d="M-60 1000A620 620 0 0 1 1140 1000" ${wh} stroke-dasharray="54 40"/><path d="M470 640H610" ${wh}/>` }[x.sport];
-    const floor = `<div style="inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px),radial-gradient(70% 45% at 68% 24%,rgba(255,255,255,.34),transparent),linear-gradient(160deg,${f1},${f2})"></div>${grain(.4)}<svg width=1080 height=1350 style="left:0;top:0;opacity:.93">${court}</svg>`;
-    const led = (s, st, z = 60) => `<div class=t style="${st};background:#0c0d10;border-radius:12px;padding:12px 26px 4px;font:${z}px/1 KTeko;letter-spacing:.05em;color:#ffb21e;text-shadow:0 0 16px #ff8a00">${esc(s)}</div>`;
-    if (!j.i) return page(f2, floor + j.items.map((q, k) => shirt(q, `left:${[-60, 550, 230, -40, 560][k]}px;top:${[330, 300, 560, 800, 780][k]}px;height:${620}px;transform:rotate(${[-14, 12, 3, 16, -11][k]}deg)`, k % 2, '10px 16px 12px rgba(0,0,0,.45)')).join('') + led(j.title, 'left:60px;right:60px;top:64px;text-align:center', 152));
-    return page(f2, floor + shirt(x, `left:474px;top:140px;height:740px;transform:rotate(12deg)`, 0, '12px 18px 14px rgba(0,0,0,.45)') + shirt(x, `left:44px;top:330px;height:960px;transform:rotate(-8deg)`, 1, '14px 22px 16px rgba(0,0,0,.5)') + led(x.sport.toUpperCase(), 'left:52px;top:50px', 84) + led(code(x), 'right:52px;bottom:50px', 54));
+  // Arus: one colour per page, taken from the shirt; the cover is one shirt cut into all five
+  L.arus = j => {
+    const n = j.items.length, w = 1080 / n;
+    if (!j.i) return page('#111', j.items.map((q, k) => `<div style="left:${k * w}px;top:0;width:${w + 1}px;height:1350px;overflow:hidden;background:linear-gradient(180deg,${q.tone[0]},${q.tone[1]})"><img src="${cut(q, 0)}" style="left:${-k * w}px;top:105px;height:1140px;width:1080px;object-fit:contain;filter:drop-shadow(0 26px 26px rgba(0,0,0,.35))"></div>`).join('') + grain(.16));
+    const x = j.items[j.i - 1];
+    return page(x.tone[0], `<div style="inset:0;background:radial-gradient(70% 50% at 50% 38%,rgba(255,255,255,.3),transparent 75%),linear-gradient(180deg,${x.tone[0]},${x.tone[1]})"></div>` + shirt(x, 'left:50%;top:96px;height:1110px;transform:translateX(-50%)', 0, '0 44px 40px rgba(0,0,0,.36)') + grain(.16) + T(code(x), `left:0;right:0;text-align:center;bottom:52px;font:30px KGrotesk;color:${x.ink}`));
+  };
+
+  // Rentak: quiet lookbook page. A close-up of the fabric on top, the whole shirt stepping out of it
+  L.rentak = j => {
+    const x = j.items[Math.max(0, j.i - 1)], macro = (q, st, im) => `<div style="overflow:hidden;${st}"><img src="${cut(q, 0)}" style="${im}"></div>`;
+    if (!j.i) return page(x.wall, macro(x, 'inset:0', 'left:-760px;top:-1560px;height:3300px') + `<div style="inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 40%)"></div>` + T(j.title, `left:64px;top:60px;font:118px/1 KBodoni;color:#fff4dc`));
+    const r = j.i % 2;
+    return page(x.wall, macro(x, `${r ? 'left' : 'right'}:0;top:0;width:430px;height:1350px`, 'left:-900px;top:-1500px;height:3000px') + shirt(x, `${r ? 'right' : 'left'}:44px;top:190px;height:960px`, 0, `${r ? -26 : 26}px 40px 34px rgba(30,24,20,.34)`) + T(code(x), `${r ? 'right' : 'left'}:60px;bottom:54px;font:34px KBodoni;color:${x.ink}`));
   };
 
   // Urat: black page, thin white frame, one shirt on a hanger
