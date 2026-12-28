@@ -190,7 +190,7 @@ def check(posts):
         # From 2 Jan 2027 (about 100 posts): 3 to 4 hours between posts and reels; stories keep their own fast pace
         slow = when >= SLOW
         if slow and p["kind"] == "story":
-            if len(p.get("times", [])) != len(p["slides"]) > 1: e("story set needs one time per picture")
+            if len(p["slides"]) > 1 and len(p.get("times", [])) != len(p["slides"]): e("story set needs one time per picture")
             when = None
         elif slow and any(x >= SLOW and abs((when - x).total_seconds()) < 10800 for x in last.values()): e("less than 3 hours from another post")
         elif any(abs((when - x).total_seconds()) < (3600 if kat or k.startswith("k-") else 7200) for k, x in last.items()): e("too close to another post")
