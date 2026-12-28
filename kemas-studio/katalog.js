@@ -233,5 +233,48 @@ ${j.i ? T(j.items[j.i - 1].k, 'right:52px;bottom:46px;font:34px KGrotesk;color:#
     if (!j.i) return page(x.bg[0], bg + j.items.map((q, k) => `<div class=t style="left:${[70, 390, 710, 230, 550][k]}px;width:300px;text-align:center;top:${k < 3 ? 450 : 780}px;font:${q.cs || 330}px/1 K${q.f};color:${x.ink};${bold(q)}">${k + 1}</div>`).join('') + T(j.title, `${C}top:130px;font:128px/1.05 KSquada;color:${x.ink}`) + logo('left:450px;bottom:70px;width:180px'));
     return page(x.bg[0], bg + T(x.nm, `${C}top:112px;font:${x.s[0]}px/1 ${f};color:${x.ink}`) + T(x.no, `${C}top:250px;font:${x.s[1]}px/1 ${f};color:${x.ink}`) + `<div style="left:330px;top:776px;width:420px;height:76px;background:${x.bar}"></div>` + T('FONT ' + j.i, `${C}top:790px;font:48px/1 ${f};color:${x.barink || '#fff'}`) + T('ABCDEFGHIJKLM\nNOPQRSTUVWXYZ', `${C}top:912px;font:${x.s[2]}px/1.12 ${f};color:${x.ink}`) + T('1234567890', `${C}top:1146px;font:${x.s[2] * 1.15}px/1 ${f};color:${x.ink}`));
   };
+
+  // Tag: a giant black woven label sewn on the shirt's own fabric colour
+  L.tag = j => {
+    const x = j.items[Math.max(0, j.i - 1)];
+    const cloth = `<div style="inset:0;background:${x.c}"></div><div style="inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 3px,transparent 3px 8px),repeating-linear-gradient(-45deg,rgba(0,0,0,.13) 0 2px,transparent 2px 8px)"></div><div style="inset:-80px;filter:blur(34px);background:linear-gradient(112deg,transparent 12%,rgba(0,0,0,.34) 20%,rgba(255,255,255,.2) 27%,transparent 40%,rgba(0,0,0,.26) 58%,rgba(255,255,255,.16) 65%,transparent 80%)"></div>${grain(.2)}`;
+    const label = (st, w, h, body) => { const e = Math.round(w * .022); return `<div style="${st};width:${w}px;height:${h}px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 4px),#101113;border-radius:${e / 2}px;box-shadow:0 ${e}px ${e * 1.6}px rgba(0,0,0,.5),inset 0 0 0 2px #2b2c30"><div style="inset:${e}px;border:${Math.max(3, e / 3.4)}px dashed rgba(240,236,224,.62);border-radius:4px"></div>${body}</div>`; };
+    if (!j.i) return page(x.c, cloth + label('left:70px;top:370px;transform:rotate(-4deg)', 940, 430, logo('left:130px;width:680px;top:50%;transform:translateY(-50%)')) + T(j.title, 'left:80px;bottom:76px;font:132px/1 KSquada;color:#fff'));
+    return page(x.c, cloth + shirt(x, 'left:486px;top:64px;height:765px', 1, '0 26px 24px rgba(0,0,0,.42)') + shirt(x, 'left:2px;top:362px;height:860px', 0, '0 34px 30px rgba(0,0,0,.5)') + label('right:56px;bottom:66px;transform:rotate(-4deg)', 330, 132, T(code(x), 'left:0;right:0;text-align:center;top:39px;font:56px/1 KSquada;letter-spacing:.04em;color:#f3efe2')));
+  };
+
+  // Cip: paint colour cards, one shirt per colour
+  L.cip = j => {
+    const chip = (q, s, st, both) => `<div style="${st};width:${860 * s}px;height:${1190 * s}px;background:#fdfcf8;border-radius:${22 * s}px;box-shadow:0 ${26 * s}px ${44 * s}px rgba(40,30,20,.3);overflow:hidden"><div style="left:0;top:0;right:0;height:${930 * s}px;background:${q.c}"></div>${both ? shirt(q, `left:${392 * s}px;top:${60 * s}px;height:${600 * s}px`, 1, '0 18px 18px rgba(0,0,0,.3)') + shirt(q, `left:${24 * s}px;top:${190 * s}px;height:${710 * s}px`, 0, '0 24px 22px rgba(0,0,0,.36)') : shirt(q, `left:${110 * s}px;top:${60 * s}px;height:${815 * s}px`, 0, '0 18px 18px rgba(0,0,0,.34)')}<div class=t style="left:${46 * s}px;top:${976 * s}px;font:${104 * s}px/1 KUnbounded;font-weight:700;letter-spacing:-.05em;color:#17171a">${q.name}</div><div class=t style="left:${50 * s}px;top:${1098 * s}px;font:${36 * s}px/1 KGrotesk;color:#17171a">${q.k}</div></div>`;
+    const x = j.items[Math.max(0, j.i - 1)], desk = `<div style="inset:0;background:${j.i ? x.d : '#ded6c8'}"></div>${grain(.18)}`;
+    if (!j.i) return page('#ded6c8', desk + j.items.map((q, k) => chip(q, .45, `left:${k % 2 ? 572 : 112}px;top:${k < 2 ? 206 : 772}px;transform:rotate(${[-2, 1.6, 1.4, -1.8][k]}deg)`)).join('') + T(j.title, 'left:0;right:0;text-align:center;top:70px;font:84px/1 KUnbounded;font-weight:700;letter-spacing:-.05em;color:#17171a'));
+    return page(x.d, desk + chip(x, 1, `left:110px;top:80px;transform:rotate(${[0, -2, 1.6, -1.4, 2][j.i]}deg)`, 1));
+  };
+
+  // Lif: a lift opens floor by floor; the mirror at the back shows the back of the shirt
+  L.lif = j => {
+    const x = j.items[Math.max(0, j.i - 1)], g = j.i ? 700 : 360, l = 540 - g / 2;
+    const steel = (a, w, o) => `<div style="left:${a}px;top:250px;width:${w}px;height:960px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px),linear-gradient(180deg,rgba(255,255,255,.12),transparent 40%,rgba(0,0,0,.22)),linear-gradient(90deg,#96989c,#b9bbbe 45%,#aaacb0 80%,#8a8c90)"></div>`;
+    const inside = `<div style="left:140px;top:250px;width:800px;height:960px;background:linear-gradient(#f3e3c4,#b89a6c 74%,#4a3a2a 74.2%,#6b563d)"></div><div style="left:200px;top:300px;width:680px;height:560px;background:linear-gradient(135deg,#dfe3e1,#aeb7b6 45%,#e6e9e6 60%,#a3adad);box-shadow:inset 0 0 0 6px #8a744f,inset 0 0 50px #0005"></div><div style="left:140px;top:250px;width:800px;height:26px;background:#fffbe9;box-shadow:0 0 70px 26px #fff3c8"></div>`;
+    const wall = `<div style="inset:0;background:linear-gradient(90deg,#1b1d20,#33363a 30%,#2a2c30 70%,#17181b)"></div>${grain(.2)}`;
+    const mask = `<svg width=1080 height=1350 style="left:0;top:0"><defs><linearGradient id=lw><stop offset=0 stop-color="#1b1d20"/><stop offset=.3 stop-color="#33363a"/><stop offset=.7 stop-color="#2a2c30"/><stop offset=1 stop-color="#17181b"/></linearGradient></defs><path fill="url(#lw)" fill-rule=evenodd d="M0 0H1080V1350H0ZM140 250V1210H940V250Z"/><path d="M126 1210V236H954V1210" fill=none stroke="#b9bbbf" stroke-width=28 /><path d="M100 1210H980V1232H100Z" fill="#8c8e92"/></svg><div style="left:0;top:1232px;width:1080px;height:118px;background:linear-gradient(#5a5650,#2b2926)"></div>`;
+    const disp = `<div style="left:${j.i ? 430 : 780}px;top:70px;width:220px;height:110px;background:#0a0a0b;border-radius:12px;box-shadow:inset 0 0 0 4px #55585d"></div><div class=t style="left:${j.i ? 430 : 780}px;width:220px;top:84px;text-align:center;font:88px/1 KChakra;color:#ff5a2b;text-shadow:0 0 22px #ff5a2b">${j.i || 'G'}</div>`;
+    const doors = steel(140, l - 140) + steel(l + g, 940 - l - g, 1) + `<div style="left:${l - 5}px;top:250px;width:6px;height:960px;background:#2a2b2e"></div><div style="left:${l + g}px;top:250px;width:6px;height:960px;background:#2a2b2e"></div>`;
+    const mirror = j.i ? `<div style="left:206px;top:306px;width:668px;height:548px;overflow:hidden"><img src="${cut(x, 1)}" style="left:318px;top:26px;height:560px;opacity:.86;filter:brightness(.92) blur(.6px)"></div>` : '';
+    const body = j.i ? shirt(x, 'left:212px;top:440px;height:740px', 0, '0 34px 26px rgba(0,0,0,.5)') : shirt(x, 'left:50%;top:380px;height:760px;transform:translateX(-50%)', 0, '0 30px 26px rgba(0,0,0,.5)');
+    return page('#222', wall + inside + mirror + body + doors + mask + disp + (j.i ? T(code(x), 'left:0;right:0;text-align:center;bottom:36px;font:46px KChakra;color:#fff') : T(j.title, 'left:112px;top:78px;font:104px/1 KChakra;color:#fff')));
+  };
+
+  // Gerbang: plaster arches in afternoon sun
+  L.gerbang = j => {
+    const x = j.items[Math.max(0, j.i - 1)];
+    const arch = (l, t, w, h, c, body) => `<div style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;border-radius:${w / 2}px ${w / 2}px 0 0;background:linear-gradient(100deg,rgba(0,0,0,.3),transparent 34%),${c};box-shadow:inset 34px 26px 44px rgba(0,0,0,.36),inset -10px 0 0 rgba(255,255,255,.22);overflow:hidden">${body}</div>`;
+    const wall = c => `<div style="inset:0;background:${c}"></div><div style="inset:0;background:url(${src('assets/bg-plaster.png')}) center/cover;filter:grayscale(1);mix-blend-mode:soft-light;opacity:.7"></div>`;
+    const sun = `<div style="inset:0;clip-path:polygon(0 0,62% 0,100% 58%,100% 100%,46% 100%,0 34%);background:linear-gradient(135deg,rgba(255,244,214,.5),rgba(255,236,190,.2));mix-blend-mode:soft-light;opacity:.55"></div><div style="inset:0;background:url(${src('assets/bg-leaves.png')}) center/cover;filter:grayscale(1) contrast(1.6) blur(5px);mix-blend-mode:multiply;opacity:.24"></div>`;
+    const floor = c => `<div style="left:0;right:0;top:1190px;height:160px;background:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.06)),${c}"></div>`;
+    const S0 = '-26px 30px 24px rgba(40,20,10,.42)';
+    if (!j.i) return page(x.w, wall(x.w) + [0, 1, 2].map(k => arch(60 + k * 330, 460, 300, 730, j.items[k].n, '')).join('') + floor(x.w) + sun + [0, 1, 2].map(k => shirt(j.items[k], `left:${210 + k * 330}px;top:690px;height:410px;transform:translateX(-50%)`, 0, S0)).join('') + T(j.title, 'left:64px;top:92px;font:150px/1 KBodoni;color:#3a1a14'));
+    return page(x.w, wall(x.w) + arch(520, 90, 490, 1100, x.n, shirt(x, 'left:50%;top:230px;height:640px;transform:translateX(-50%)', 1, S0)) + floor(x.w) + sun + shirt(x, 'left:26px;top:330px;height:880px', 0, S0) + T(code(x), 'left:64px;bottom:60px;font:52px KBodoni;color:' + (x.ink || '#fff')));
+  };
   return { katalog: j => L[j.look](j) };
 };

@@ -100,3 +100,6 @@ The collection PDFs open through the Drive connector (front and back pictures of
 - Leave out shirts with three parallel sleeve bars (KA0871-0880 and others): too close to Adidas.
 - Never mention how many designs there are.
 - Pictures: extract from the collection PDF to `shirts/kat/<code>.jpg` with `names.json`, enlarge 2x, then `katalog.py` cuts out front (`-0`) and back (`-1`).
+- "Hem Tag Series 01" (KA1001 to KA1050, added by the owner 28 Dec 2026): ten collections, each shirt with a small KEMAS tag above the front hem. The PDF and zip are both over the Drive connector's 10 MB limit; twelve designs were cut from the preview JPG. Eight are used in the looks `tag` and `cip`. Left out: KA1001, KA1004 and KA1021 (real Universiti Malaya name or crest) and KA1046 (three shoulder stripes).
+- Styles used since: `tag` (woven label on cloth), `cip` (paint cards), `lif` (lift with a mirror), `gerbang` (sunlit arches).
+- `armpit.py` hides the pale sliver under the arms of dark cut-outs.
