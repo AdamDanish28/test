@@ -37,10 +37,10 @@
 - Several posts a day, grouped in phases by style: cinematic reels together, design carousels/posters together, votes together, order info together.
 - Start in the morning (just after 10:00) and leave exactly 2 hours between posts; make more posts when a day needs filling (owner, 25 Dec). The start minute varies by day.
 
-### From 100 posts on (owner, 28 Dec 2026)
-- The fast pace above was only to fill the account. From about the 100th post, posts and reels are 3 to 4 hours apart; stories keep the fast pace. In the plan this starts on 2 January 2027 (`SLOW` in `studio.py`; `check` enforces 3 hours).
+### Slower rhythm (owner, 28 Dec 2026)
+- The fast pace above was only to fill the account. Posts and reels are 3 to 4 hours apart; stories keep the fast pace. The owner first said from the 100th post, then "slow down now" (28 Dec), so it starts on 29 December 2026 (`SLOW` in `studio.py`; `check` enforces 3 hours).
 - Slots: 10:05, 13:05, 16:35, 20:15. The strongest post of the day goes at 20:15. Move them when the account's own numbers say so.
-- The aim is leads, not a catalogue: posts that answer a question, start a reply or get sent to a friend, with a soft DM line. Catalogue designs now go in stories, not the feed.
+- The aim is leads, not a catalogue: posts that answer a question, start a reply or get sent to a friend, with a soft DM line. Catalogue designs go in stories. The catalogue posts approved earlier are spread out at one a day (10:05) until 19 January; 13:05 and 20:15 from 4 January are kept free for new lead posts.
 - Why: on 26 Dec five posts reached 28 to 440 people each; on 28 Dec, with a post nearly every hour, 11 of 12 reached under 25 (measured the same night). The best posts so far are the group chats, university drops people shared, and real finished shirts.
 - Layouts are in `lead.js`: `soal`, `nak`, `borang`, `salin`; stories `sbesar`, `sdua`, `sfoto`, `stanya`, `sbaru`, `slima`. A day of stories is one plan entry (`st-<day>`) with a `times` list, one time per picture: the owner approves it once, and each picture is its own story in Buffer.
 

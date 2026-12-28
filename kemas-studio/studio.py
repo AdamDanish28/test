@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent
 MEDIA = ROOT / "out/media"
 FPS = 30
 BRAND = json.loads((ROOT / "brand.json").read_text())
-SLOW = datetime(2027, 1, 2)
+SLOW = datetime(2026, 12, 29)
 REEL, FEED = (1080, 1920), (1080, 1350)
 
 
@@ -187,7 +187,7 @@ def check(posts):
         if p["kind"] == "reel" and not p.get("song") and not any(s.get("speech") for s in p["scenes"]): e("no song picked")
         when = datetime.fromisoformat(p["when"])
         kat = p["id"].startswith("k-")   # catalogue posts sit in the hour between two normal posts
-        # From 2 Jan 2027 (about 100 posts): 3 to 4 hours between posts and reels; stories keep their own fast pace
+        # From 29 Dec 2026: 3 to 4 hours between posts and reels; stories keep their own fast pace
         slow = when >= SLOW
         if slow and p["kind"] == "story":
             if len(p["slides"]) > 1 and len(p.get("times", [])) != len(p["slides"]): e("story set needs one time per picture")
