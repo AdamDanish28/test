@@ -9,7 +9,7 @@ rd = lambda n: cv2.imread(str(C / n), cv2.IMREAD_UNCHANGED).astype(np.float32) /
 
 def shirt(code, tint=(1, 1, 1), gain=1.0):
     """BGRA float, trimmed, with the softer, contrastier look of an old game texture."""
-    s = rd(f"ka{code}-0.png"); y, x = np.where(s[..., 3] > .5); s = s[y.min():y.max() + 1, x.min():x.max() + 1]
+    s = rd(f"ka{code}-0.png" if isinstance(code, int) else code + ".png"); y, x = np.where(s[..., 3] > .5); s = s[y.min():y.max() + 1, x.min():x.max() + 1]
     c = np.clip((s[..., :3] - .5) * 1.08 + .5, 0, 1) * np.array(tint, np.float32)[None, None] * gain
     s[..., :3] = np.clip(c, 0, 1); return s
 
@@ -125,21 +125,21 @@ def lay(bg, code, q, k, tint, gain=1., sh=(5, 8, 6, .5)):
     L[..., :3] *= (1 - .2 * np.exp(-((np.arange(H)[:, None] - y[None]) / 8.) ** 2))[..., None]
     put(bg, L, sh)
 
-def yard():
+def yard(a=(1006, 1031, 1041, 1036, 1016, 1011), out="game-yard.png"):
     bg = scene(5); sun = (.86, .95, 1.0)
-    for code, cx, y, sw in ((1006, 372, 196, .03), (1031, 640, 200, -.02), (1041, 908, 194, .025)): hang(bg, code, cx, y, 272, sw, sun, 1.0)
-    for code, q in ((1036, [(590, 784), (765, 790), (562, 914), (735, 930), (515, 970), (692, 993)]),
-                    (1016, [(728, 794), (908, 800), (704, 930), (882, 948), (650, 992), (838, 1022)]),
-                    (1011, [(874, 804), (1066, 814), (856, 946), (1042, 966), (802, 1012), (1000, 1050)])): lay(bg, code, q, .66, (.80, .91, 1.0), .96)
-    save(bg, "game-yard.png")
+    for code, cx, y, sw in ((a[0], 372, 196, .03), (a[1], 640, 200, -.02), (a[2], 908, 194, .025)): hang(bg, code, cx, y, 272, sw, sun, 1.0)
+    for code, q in ((a[3], [(590, 784), (765, 790), (562, 914), (735, 930), (515, 970), (692, 993)]),
+                    (a[4], [(728, 794), (908, 800), (704, 930), (882, 948), (650, 992), (838, 1022)]),
+                    (a[5], [(874, 804), (1066, 814), (856, 946), (1042, 966), (802, 1012), (1000, 1050)])): lay(bg, code, q, .66, (.80, .91, 1.0), .96)
+    save(bg, out)
 
 BAGS = ([(300, 690), (330, 680), (395, 800), (398, 880), (378, 1000), (352, 1100), (326, 1195), (180, 1212), (40, 1195), (50, 1120), (90, 960), (140, 830)],
         [(740, 690), (765, 680), (925, 820), (985, 990), (1040, 1190), (880, 1215), (735, 1195), (716, 1090), (690, 960), (670, 830)])
 
-def bags():
+def bags(a=(1036, 1006, 1031, 1016, 1041, 1008), out="game-bags.png"):
     """Shirts inside the clear bags: clipped to each bag, with the bag's own creases and shine put back on top."""
     bg = scene(6); orig = bg.copy(); tint = (.90, .97, 1.0); lum = orig.mean(2)
-    sets = (((1036, 285, 775, 185), (1006, 292, 892, 210), (1031, 176, 900, 218)), ((1016, 782, 775, 185), (1041, 782, 892, 210), (1008, 900, 900, 218)))
+    sets = (((a[0], 285, 775, 185), (a[1], 292, 892, 210), (a[2], 176, 900, 218)), ((a[3], 782, 775, 185), (a[4], 782, 892, 210), (a[5], 900, 900, 218)))
     for poly, ss in zip(BAGS, sets):
         z = np.zeros((H, W), np.float32); cv2.fillPoly(z, [np.int32(poly)], 1); z = cv2.GaussianBlur(cv2.erode(z, np.ones((7, 7))), (0, 0), 2)
         for code, cx, y, w in ss:
@@ -149,12 +149,20 @@ def bags():
         base = cv2.medianBlur((lum * 255).astype(np.uint8), 41).astype(np.float32) / 255
         shine = np.clip((lum - base - .03) * 1.15, 0, .9) * z
         bg += (1 - bg) * shine[..., None]; bg += (.80 - bg) * (z * .07)[..., None]
-    save(bg, "game-bags.png")
+    save(bg, out)
 
-def fence():
+def fence(a=(1008, 1026, 1011), out="game-fence.png"):
     bg = scene(7); dusk = (.74, .86, 1.0)
-    for code, cx, sw in ((1008, 172, .01), (1026, 455, -.01), (1011, 738, .01)): hang(bg, code, cx, 437, 276, sw, dusk, .94, (9, 10, 8, .5))
-    save(bg, "game-fence.png")
+    for code, cx, sw in ((a[0], 172, .01), (a[1], 455, -.01), (a[2], 738, .01)): hang(bg, code, cx, 437, 276, sw, dusk, .94, (9, 10, 8, .5))
+    save(bg, out)
+
+def real():
+    """The same scenes with shirts KEMAS really made for clubs (owner, 30 Dec: "dont forget the first few designs")."""
+    from concurrent.futures import ThreadPoolExecutor as X
+    with X() as x:
+        x.submit(bags, ("usm3-0", "utp3-0", "x-utm-gold-f", "krim-0", "fbim3-0", "x-uniten-f"), "game-bags2.png")
+        x.submit(yard, ("utm263-0", "unisza3-0", "unimas3-0", "ums-up", "x-um26-f", "x-burung-0"), "game-yard2.png")
+        x.submit(fence, ("asid-cream", "um-retro", "asid-maroon"), "game-fence2.png")
 
 if __name__ == "__main__":
     import sys

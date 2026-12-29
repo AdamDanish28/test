@@ -114,7 +114,8 @@ The collection PDFs open through the Drive connector (front and back pictures of
 
 ### Game look and hem tag shirts (owner, 30 Dec 2026)
 
-- New content uses hem tag shirts (KA1001 to KA1050). Do not start new posts with the KA0001 to KA1000 shirts: they carry the KEMAS logo awkwardly on the chest.
+- New content uses hem tag shirts (KA1001 to KA1050). The KA0001 to KA1000 shirts carry the KEMAS logo awkwardly on the chest: before using one, run `python3 retag.py <code> ...`, which removes the printed logo (front and back) and sews the hem tag on. Originals stay in `out/cut/logo/`. Look at every result; small words under the logo (MARBLE, KUCHING) need removing by hand.
+- Put the shirts KEMAS really made first (UMS, USM, UTP, UTM, UNIMAS, UniSZA, FBIM, UNITEN, ASiD, UM): they were ordered and worn, while the KA shirts are only designs (owner, 30 Dec: "dont forget the first few designs"). `game.py real` puts them in the game scenes.
 - The owner likes scenes in the look of an early-2000s open-world game. `game.py` puts the real cut-outs into the scenes `out/cut/scene-*.png` ; `game` in `lead.js` shows them. Generate each scene WITHOUT shirts and add the owner's cut-outs in code, so designs and tags stay exact. These invented game characters are the one exception to "people come only from the owner's real clips".
 - Stick to the look of the owner's references (30 Dec: "stick with the gta ones, no need to change it"): sunny 1990s Los Angeles streets and backyards, palms, old cars, a man in a white tank top and jeans, big shirts, NO text on the picture. Current scenes: `bags`, `yard`, `fence`. The Malaysian versions (kampung, pasar, abang, flat) are not in use.
 - Original characters, plain clothes and shoes. Never the characters, logo, lettering or map of a real game, and never another clothing brand's name.
