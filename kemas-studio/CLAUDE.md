@@ -42,7 +42,7 @@
 - Slots: 10:05, 13:05, 16:35, 20:15. The strongest post of the day goes at 20:15. Move them when the account's own numbers say so.
 - The aim is leads, not a catalogue: posts that answer a question, start a reply or get sent to a friend, with a soft DM line. Catalogue designs go in stories. The catalogue posts approved earlier are spread out at one a day (10:05) until 19 January; 13:05 and 20:15 from 4 January are kept free for new lead posts.
 - Why: on 26 Dec five posts reached 28 to 440 people each; on 28 Dec, with a post nearly every hour, 11 of 12 reached under 25 (measured the same night). The best posts so far are the group chats, university drops people shared, and real finished shirts.
-- Layouts are in `lead.js`: `soal`, `nak`, `borang`, `salin`; stories `sbesar`, `sdua`, `sfoto`, `stanya`, `sbaru`, `slima`. A day of stories is one plan entry (`st-<day>`) with a `times` list, one time per picture: the owner approves it once, and each picture is its own story in Buffer.
+- Layouts are in `lead.js`: `soal`, `nak`, `borang`, `salin`, `nama`, `dicari`, `belah`, `kalendar`, `muzium`, `nota`; stories `sbesar`, `sdua`, `sfoto`, `stanya`, `sbaru`, `slima`. A day of stories is one plan entry (`st-<day>`) with a `times` list, one time per picture: the owner approves it once, and each picture is its own story in Buffer.
 
 - Data Science crest (`data-0`) has the same misspelled ring as UMS: whole-shirt views only.
 

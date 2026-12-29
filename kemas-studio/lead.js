@@ -1,7 +1,7 @@
 // Posts that start a conversation (from 100 posts on, owner 28 Dec 2026), and the story frames. One message per picture.
 module.exports = ({ src, esc, lines, brand }) => {
   const x = {}, ff = (n, f) => `@font-face{font-family:${n};src:url(${src(`assets/fonts/kat/${f}.woff2`)})}`;
-  const css = `<style>${ff('LBodoni', 'bodoni-moda')}${ff('LAnton', 'anton')}${ff('LGrotesk', 'space-grotesk')}${ff('LUnb', 'unbounded')}.q *{position:absolute}.q span,.q br{position:static}.q .t{line-height:1;white-space:nowrap}</style>`;
+  const css = `<style>${ff('LBodoni', 'bodoni-moda')}${ff('LAnton', 'anton')}${ff('LGrotesk', 'space-grotesk')}${ff('LUnb', 'unbounded')}${ff('LSlab', 'alfa-slab-one')}${ff('LGrad', 'graduate')}.q *{position:absolute}.q span,.q br{position:static}.q .t{line-height:1;white-space:nowrap}</style>`;
   const page = (bg, b) => `${css}<div class="p q" style="background:${bg}">${b}</div>`;
   const T = (s, st) => `<div class=t style="${st}">${lines(s).map(l => `<span data-fit>${l}</span>`).join('<br>')}</div>`;
   const im = (s, st, sh = '0 34px 34px rgba(0,0,0,.35)') => `<img src="${src(s)}" style="object-fit:contain;filter:drop-shadow(${sh});${st}">`;
@@ -22,6 +22,28 @@ module.exports = ({ src, esc, lines, brand }) => {
   x.salin = j => page('#ff7a59', T(j.t, `left:64px;top:76px;font:${j.size || 210}px/1.04 LAnton;color:#fff`)
     + `<div style="left:64px;right:64px;top:590px;height:560px;background:#fff;border-radius:64px 64px 14px 64px;box-shadow:0 30px 50px rgba(120,30,10,.28)"></div>`
     + j.rows.map((r, i) => T(r, `left:122px;top:${655 + i * 112}px;font:600 56px/1 'Public Sans';color:#241712`) + (i ? `<div style="left:${j.at[i]}px;right:122px;top:${708 + i * 112}px;height:5px;border-radius:3px;background:#ffb7a3"></div>` : '')).join('') + at('#fff'));
+  // An empty shirt waiting for a name, with a text cursor
+  x.nama = j => page('radial-gradient(80% 70% at 50% 45%,#ff9ec4,#e2528d)', im(j.image, 'left:50%;transform:translateX(-50%);top:150px;height:1300px;width:auto;max-width:none', '0 50px 60px rgba(90,10,50,.4)')
+    + T(j.t, `left:0;right:0;text-align:center;top:560px;font:${j.size || 78}px/1.15 LGrad;color:#3b2a1a`) + `<div style="left:${j.cur[0]}px;top:${j.cur[1]}px;width:8px;height:88px;background:#e2528d"></div>`);
+  // Old paper notice
+  x.dicari = j => page('#5b3d26', `<div style="inset:44px;background:radial-gradient(75% 75% at 50% 45%,#f1dfb8,#d9ba82);box-shadow:0 24px 40px rgba(0,0,0,.45);transform:rotate(${j.rot || -1}deg)"></div>`
+    + T(j.t || 'DICARI', `left:0;right:0;text-align:center;top:115px;font:${j.big || 212}px/1 LSlab;color:#3a2213`)
+    + (j.image ? `<div style="left:215px;top:375px;width:650px;height:600px;border:7px solid #3a2213;background:#c79f63;overflow:hidden">${im(j.image, 'left:50%;transform:translateX(-50%);top:36px;height:760px;width:auto;max-width:none;filter:sepia(.55) contrast(1.05)')}</div>` : '')
+    + T(j.s, `left:0;right:0;text-align:center;top:${j.image ? 1035 : 560}px;font:${j.size || 78}px/1.2 LSlab;color:#3a2213`) + at('#3a2213', 'left:0;right:0;text-align:center;bottom:84px'));
+  // Two shirts cut down the middle into one
+  x.belah = j => page(`linear-gradient(90deg,${j.c[0]} 50%,${j.c[1]} 50%)`, j.shirts.map((s, i) => `<div style="top:0;bottom:0;width:540px;left:${i * 540}px;overflow:hidden"><img src="${src(s)}" style="max-width:none;width:900px;top:230px;left:${i ? -450 : 90}px"></div>`).join('')
+    + j.t.map((t, i) => T(t, `${i ? 'right' : 'left'}:60px;top:80px;font:${j.size || 120}px/1 ${i ? 'LUnb;font-weight:900;letter-spacing:-.05em' : 'LBodoni'};color:${j.ink[i]}`)).join(''));
+  // A torn-off calendar page behind the shirt
+  x.kalendar = j => page(j.bg, `<div style="left:110px;top:90px;width:860px;height:1010px;background:#fffdf6;border-radius:18px;box-shadow:0 30px 50px rgba(0,0,0,.28)"></div><div style="left:110px;top:90px;width:860px;height:190px;background:${j.head};border-radius:18px 18px 0 0"></div>`
+    + [300, 740].map(l => `<div style="left:${l}px;top:52px;width:40px;height:96px;border-radius:20px;background:#22201c"></div>`).join('')
+    + T(j.day, `left:0;right:0;text-align:center;top:168px;font:84px/1 LAnton;letter-spacing:.06em;color:#fff`) + T(j.t, `left:0;right:0;text-align:center;top:325px;font:${j.size || 190}px/1.02 LAnton;color:#22201c`)
+    + (j.image ? im(j.image, 'left:50%;transform:translateX(-50%) rotate(-3deg);top:555px;height:900px;width:auto;max-width:none', '0 34px 40px rgba(0,0,0,.4)') : at('#22201c', 'left:0;right:0;text-align:center;bottom:300px')));
+  // Museum wall
+  x.muzium = j => page('radial-gradient(60% 55% at 50% 38%,#f6efe2,#b9ab93 75%,#8d8069)', `<div style="left:0;right:0;bottom:0;height:130px;background:linear-gradient(#5a4532,#3c2d20)"></div><div style="left:215px;top:80px;width:650px;height:850px;background:linear-gradient(135deg,#d8b25c,#8a6420 45%,#e6c878 60%,#7c591b);box-shadow:0 44px 60px rgba(40,25,10,.5)"></div><div style="left:253px;top:118px;width:574px;height:774px;background:#1f2b28;box-shadow:inset 0 0 40px #000"></div>`
+    + im(j.image, 'left:290px;top:175px;width:500px;height:660px', '0 24px 28px rgba(0,0,0,.6)') + `<div style="left:300px;top:985px;width:480px;height:190px;background:#fffdf7;box-shadow:0 10px 16px rgba(40,25,10,.35)"></div>` + T(j.t, `left:0;right:0;text-align:center;top:1018px;font:${j.size || 58}px/1.12 LBodoni;color:#231c14`));
+  // A phone note written in the dark
+  x.nota = j => page('#0d0d10', T(j.time, `left:80px;top:90px;font:700 44px/1 'Public Sans';color:#8b8b93`) + T(j.t, `left:80px;top:220px;font:700 104px/1.1 'Public Sans';color:#fff`)
+    + T(j.rows, `left:80px;top:470px;font:500 66px/1.5 'Public Sans';color:#e8e8ee`) + `<div style="left:${j.cur[0]}px;top:${j.cur[1]}px;width:7px;height:74px;background:#ffc93c"></div>`);
   // ---- stories, 1080 x 1920; text stays between y 260 and 1560
   x.sbesar = j => page(`radial-gradient(80% 55% at 50% 58%,${j.c[0]},${j.c[1]})`, im(j.image, `left:50%;transform:translateX(-50%);top:650px;height:1200px;width:auto;max-width:none`, '0 50px 60px rgba(0,0,0,.4)') + T(j.t, `left:70px;top:270px;font:${j.size || 170}px/1.05 LAnton;color:${j.ink || '#fff'}`));
   x.sdua = j => page('#111', j.sides.map(([s, c], i) => `<div style="left:0;right:0;top:${i * 960}px;height:960px;background:${c}"></div>` + im(s, `left:300px;top:${i ? 1000 : 230}px;width:740px;height:690px`) + T('AB'[i], `left:70px;top:${i ? 1110 : 340}px;font:380px/1 LAnton;color:#fff`)).join('') + `<div style="left:50%;transform:translateX(-50%);top:896px;background:#fff;border-radius:70px;padding:32px 54px"><span style="font:700 52px/1.2 'Public Sans';color:#111;white-space:nowrap">${esc(j.t)}</span></div>`);
