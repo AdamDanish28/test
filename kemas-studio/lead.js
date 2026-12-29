@@ -57,6 +57,10 @@ module.exports = ({ src, esc, lines, brand }) => {
       + `<div style="left:0;right:0;top:762px;bottom:0;background:#2b2b2e"></div>` + row('qwertyuiop', 12, 790) + row('asdfghjkl', 65, 928) + row('zxcvbnm', 172, 1066)
       + key('⇧', 12, 1066, 136, '#464649') + key('⌫', 932, 1066, 136, '#464649', 50) + key('123', 12, 1204, 250, '#464649', 42) + key('space', 277, 1204, 526, '#6b6b6f', 42) + key('return', 818, 1204, 250, '#464649', 42));
   };
+  // A scene from an old open-world game (pictures from game.py), with a subtitle; `who` is the speaker, in colour
+  x.game = j => page('#000', `<img src="${src(j.image)}" style="left:0;top:0;width:1080px;height:1350px">`
+    + T(j.who, `left:0;right:0;text-align:center;top:${j.top || 1130}px;font:800 44px/1 'Public Sans';color:${j.c || '#ffd84d'};paint-order:stroke;-webkit-text-stroke:10px #0b0b0b`)
+    + T(j.t, `left:0;right:0;text-align:center;top:${(j.top || 1130) + 56}px;font:700 52px/1.14 'Public Sans';color:#fff;paint-order:stroke;-webkit-text-stroke:10px #0b0b0b`));
   // ---- stories, 1080 x 1920; text stays between y 260 and 1560
   x.sbesar = j => page(`radial-gradient(80% 55% at 50% 58%,${j.c[0]},${j.c[1]})`, im(j.image, `left:50%;transform:translateX(-50%);top:650px;height:1200px;width:auto;max-width:none`, '0 50px 60px rgba(0,0,0,.4)') + T(j.t, `left:70px;top:270px;font:${j.size || 170}px/1.05 LAnton;color:${j.ink || '#fff'}`));
   x.sdua = j => page('#111', j.sides.map(([s, c], i) => `<div style="left:0;right:0;top:${i * 960}px;height:960px;background:${c}"></div>` + im(s, `left:300px;top:${i ? 1000 : 230}px;width:740px;height:690px`) + T('AB'[i], `left:70px;top:${i ? 1110 : 340}px;font:380px/1 LAnton;color:#fff`)).join('') + `<div style="left:50%;transform:translateX(-50%);top:896px;background:#fff;border-radius:70px;padding:32px 54px"><span style="font:700 52px/1.2 'Public Sans';color:#111;white-space:nowrap">${esc(j.t)}</span></div>`);

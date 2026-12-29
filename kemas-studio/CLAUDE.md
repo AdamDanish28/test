@@ -111,3 +111,10 @@ The collection PDFs open through the Drive connector (front and back pictures of
 - Styles used since: `tag` (woven label on cloth), `cip` (paint cards), `lif` (lift with a mirror), `gerbang` (sunlit arches).
 - Never call the hem tag shirts a "series" in posts (owner, 28 Dec): the KEMAS tag on the hem is simply how the shirts should have been branded from the start, replacing the odd printed logo.
 - `armpit.py` hides the pale sliver under the arms of dark cut-outs.
+
+### Game look and hem tag shirts (owner, 30 Dec 2026)
+
+- New content uses hem tag shirts (KA1001 to KA1050). Do not start new posts with the KA0001 to KA1000 shirts: they carry the KEMAS logo awkwardly on the chest.
+- The owner likes scenes in the look of an early-2000s open-world game. `game.py` puts the real cut-outs into the scenes `out/cut/scene-*.png` (kampung, pasar, abang, flat); `game` in `lead.js` adds one subtitle. Generate each scene WITHOUT shirts and add the owner's cut-outs in code, so designs and tags stay exact. These invented game characters are the one exception to "people come only from the owner's real clips".
+- Malaysian places, original characters, plain clothes. Never the characters, logo, lettering or map of a real game, and never another clothing brand's name.
+- Scenes come from Canva `generate-image` (the preview is tiny): put them on pages of one Canva design with `update_fill`, then export at 1080 x 1350.
