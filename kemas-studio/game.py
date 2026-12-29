@@ -113,6 +113,49 @@ def flat():
     bg += ((shine * .55 + glare + .035) * film)[..., None]
     save(bg, "game-flat.png")
 
+def lay(bg, code, q, k, tint, gain=1., sh=(5, 8, 6, .5)):
+    """Lay a shirt over a seat: q = top L/R, fold L/R, bottom L/R; k = the share of the shirt above the fold."""
+    q = np.float32(q); s = shirt(code, tint, gain)
+    def f(u, v):
+        a, b, t = (q[0:2], q[2:4], v / k) if v < k else (q[2:4], q[4:6], (v - k) / (1 - k))
+        p = (a[0] * (1 - u) + a[1] * u) * (1 - t) + (b[0] * (1 - u) + b[1] * u) * t
+        return p[0], p[1] + np.sin(u * 7 + q[0][0]) * 2 * v
+    L = mesh(s, f, abs(q[1][0] - q[0][0]), 200)
+    y = q[2][1] + (np.arange(W) - q[2][0]) / (q[3][0] - q[2][0]) * (q[3][1] - q[2][1])
+    L[..., :3] *= (1 - .2 * np.exp(-((np.arange(H)[:, None] - y[None]) / 8.) ** 2))[..., None]
+    put(bg, L, sh)
+
+def yard():
+    bg = scene(5); sun = (.86, .95, 1.0)
+    for code, cx, y, sw in ((1006, 372, 196, .03), (1031, 640, 200, -.02), (1041, 908, 194, .025)): hang(bg, code, cx, y, 272, sw, sun, 1.0)
+    for code, q in ((1036, [(590, 784), (765, 790), (562, 914), (735, 930), (515, 970), (692, 993)]),
+                    (1016, [(728, 794), (908, 800), (704, 930), (882, 948), (650, 992), (838, 1022)]),
+                    (1011, [(874, 804), (1066, 814), (856, 946), (1042, 966), (802, 1012), (1000, 1050)])): lay(bg, code, q, .66, (.80, .91, 1.0), .96)
+    save(bg, "game-yard.png")
+
+BAGS = ([(300, 690), (330, 680), (395, 800), (398, 880), (378, 1000), (352, 1100), (326, 1195), (180, 1212), (40, 1195), (50, 1120), (90, 960), (140, 830)],
+        [(740, 690), (765, 680), (925, 820), (985, 990), (1040, 1190), (880, 1215), (735, 1195), (716, 1090), (690, 960), (670, 830)])
+
+def bags():
+    """Shirts inside the clear bags: clipped to each bag, with the bag's own creases and shine put back on top."""
+    bg = scene(6); orig = bg.copy(); tint = (.90, .97, 1.0); lum = orig.mean(2)
+    sets = (((1036, 285, 775, 185), (1006, 292, 892, 210), (1031, 176, 900, 218)), ((1016, 782, 775, 185), (1041, 782, 892, 210), (1008, 900, 900, 218)))
+    for poly, ss in zip(BAGS, sets):
+        z = np.zeros((H, W), np.float32); cv2.fillPoly(z, [np.int32(poly)], 1); z = cv2.GaussianBlur(cv2.erode(z, np.ones((7, 7))), (0, 0), 2)
+        for code, cx, y, w in ss:
+            s = shirt(code, tint, .95); h = w * s.shape[0] / s.shape[1]
+            L = mesh(s, lambda u, v: (cx + (u - .5) * w * (1 + .05 * np.sin(np.pi * v)), y + v * h + 6 * np.sin(np.pi * u)), w, h) * z[..., None]
+            put(bg, L, (3, 6, 7, .5), z)
+        base = cv2.medianBlur((lum * 255).astype(np.uint8), 41).astype(np.float32) / 255
+        shine = np.clip((lum - base - .03) * 1.15, 0, .9) * z
+        bg += (1 - bg) * shine[..., None]; bg += (.80 - bg) * (z * .07)[..., None]
+    save(bg, "game-bags.png")
+
+def fence():
+    bg = scene(7); dusk = (.74, .86, 1.0)
+    for code, cx, sw in ((1008, 172, .01), (1026, 455, -.01), (1011, 738, .01)): hang(bg, code, cx, 437, 276, sw, dusk, .94, (9, 10, 8, .5))
+    save(bg, "game-fence.png")
+
 if __name__ == "__main__":
     import sys
-    for n in sys.argv[1:] or ["kampung", "pasar", "abang", "flat"]: globals()[n]()
+    for n in sys.argv[1:] or ["bags", "yard", "fence"]: globals()[n]()
