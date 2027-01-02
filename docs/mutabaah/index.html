@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutabaah</title>
+<meta name="claude:search" content="A minimalist weekly checklist for daily amal (mutabaah). Tap a row to tick it for the day and see its total for the week out of 7. Plain white page with indigo ticks, a seven-day strip, a copyable summary and an editable list. Also known as a habit tracker or ibadah tracker.">
+<meta name="theme-color" content="#2f3f9e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12141f);--ink:light-dark(#171a2b,#f1f2f8);--soft:light-dark(#62667a,#a3a7bb);--line:light-dark(#e6e7ee,#292d3f);--off:light-dark(#d4d6e0,#3b4057);--ac:light-dark(#2f3f9e,#a9b5ff);--on:light-dark(#fff,#12141f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:28px 20px 40px}
+button,input{font:inherit;color:inherit;background:none;border:0;border-radius:10px;padding:0}
+button{cursor:pointer;min-height:44px;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.35}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+nav{display:flex;align-items:center;color:var(--soft);font-size:15px;white-space:nowrap}
+nav button{width:44px;font-size:22px}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:20px 0 12px}
+#days button{padding:8px 0;font-size:14px;color:var(--soft);display:grid;justify-items:center}
+#days b{font-size:18px;color:var(--ink);font-weight:600}
+#days .now b{color:var(--ac);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+#days [aria-pressed=true],#days [aria-pressed=true] b{background:var(--ac);color:var(--on)}
+ul{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--line);display:flex;align-items:center}
+.row{flex:1;display:flex;align-items:center;gap:14px;min-height:66px;text-align:start;border-radius:0}
+.row svg{flex:none;width:30px;height:30px;border:2px solid var(--off);border-radius:50%;stroke:transparent;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.row[aria-pressed=true] svg{background:var(--ac);border-color:var(--ac);stroke:var(--on)}
+.name{flex:1;font-weight:500;overflow-wrap:anywhere}
+.dots{display:flex;gap:4px;flex:none}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--off)}.dots .on{background:var(--ac)}
+.num{flex:none;width:34px;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+li input,#add input{flex:1;height:58px;font-size:17px;padding:0 4px}
+li .x{width:44px;color:var(--soft);font-size:24px}
+#add{display:flex;align-items:center}
+#add button{color:var(--ac);font-weight:600;padding:0 8px}
+footer{display:flex;justify-content:space-between;margin-top:16px}
+footer button{color:var(--ac);font-weight:600}
+#note{color:var(--soft);font-size:14px;margin:12px 0 0}
+#toast{position:fixed;inset:auto 16px 20px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:12px;padding:2px 18px;min-height:48px;display:flex;align-items:center;gap:16px;font-size:15px}
+#toast button{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Mutabaah</h1><nav><button id="prev" aria-label="Previous week">‹</button><span id="range"></span><button id="next" aria-label="Next week">›</button></nav></header>
+  <div id="days" role="group" aria-label="Day"></div>
+  <ul id="list"></ul>
+  <form id="add" hidden><input id="newname" aria-label="New item" placeholder="Add an item" maxlength="60" autocomplete="off"><button>Add</button></form>
+  <footer><button id="copy">Copy summary</button><button id="edit">Edit list</button></footer>
+  <p id="note" role="status" hidden></p>
+</main>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEFAULTS=[['tahajud','Tahajud'],['subuh','Subuh jemaah'],['dhuha','Dhuhah'],['mathurat','Mathurat'],['juz','1 juz'],['istighfar','Istighfar']].map(([id,name])=>({id,name}));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=()=>plus(new Date(),0);
+const monday=d=>plus(d,-((d.getDay()+6)%7));
+const short=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+
+// data: {items:{list:[{id,name}]}, 'w-YYYY-MM-DD':{d:{itemId:[0..6]}}}, week keyed by its Monday
+let data={},sel=today(),seen=key(sel),editing=false,ready=false,save;
+const items=()=>data.items?.list||DEFAULTS;
+const wk=()=>'w-'+key(monday(sel));
+const ticks=id=>data[wk()]?.d?.[id]||[];
+
+function render(){
+  const mon=monday(sel),now=today(),idx=(sel.getDay()+6)%7;
+  $('range').textContent=short(mon)+' – '+short(plus(mon,6));
+  $('next').disabled=plus(mon,7)>now;
+  const days=$('days');
+  if(!days.children.length)for(let i=0;i<7;i++){
+    const b=document.createElement('button');b.append('MTWTFSS'[i],document.createElement('b'));
+    b.onclick=()=>{sel=plus(monday(sel),i);render()};days.append(b);
+  }
+  [...days.children].forEach((b,i)=>{
+    const d=plus(mon,i);b.lastChild.textContent=d.getDate();b.disabled=d>now;
+    b.className=+d===+now?'now':'';b.setAttribute('aria-pressed',i===idx);
+    b.setAttribute('aria-label',d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}));
+  });
+  $('add').hidden=!editing;$('copy').disabled=$('edit').disabled=!ready;
+  $('edit').textContent=editing?'Done':'Edit list';
+  const focus=document.activeElement?.dataset?.id;
+  $('list').replaceChildren(...items().map(it=>{
+    const li=document.createElement('li');
+    if(editing){
+      const f=document.createElement('input'),x=document.createElement('button');
+      f.value=it.name;f.maxLength=60;f.id='item-'+it.id;f.setAttribute('aria-label','Item name');
+      f.onchange=()=>{const v=f.value.trim();if(v)setItems(items().map(o=>o.id===it.id?{...o,name:v}:o));else f.value=it.name};
+      f.onkeydown=e=>{if(e.key==='Enter')f.blur()};
+      x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+it.name);
+      x.onclick=()=>{const at=items().findIndex(o=>o.id===it.id),gone=items()[at];setItems(items().filter(o=>o.id!==it.id));render();
+        toast(gone.name+' removed',()=>{const l=[...items()];l.splice(at,0,gone);setItems(l);render()})};
+      li.append(f,x);return li;
+    }
+    const t=ticks(it.id),on=t.includes(idx),b=document.createElement('button');
+    b.className='row';b.dataset.id=it.id;b.disabled=!ready;b.setAttribute('aria-pressed',on);
+    b.setAttribute('aria-label',it.name+', '+t.length+' of 7 this week');
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 12.5 3.5 3.5L17 9"/></svg><span class="name"></span><span class="dots">'+[0,1,2,3,4,5,6].map(i=>'<i'+(t.includes(i)?' class="on"':'')+'></i>').join('')+'</span><span class="num">'+t.length+'/7</span>';
+    b.querySelector('.name').textContent=it.name;
+    b.onclick=()=>{roll();const k=wk(),i=(sel.getDay()+6)%7,c=ticks(it.id);
+      save(k,{d:{...data[k]?.d,[it.id]:c.includes(i)?c.filter(n=>n!==i):[...c,i].sort()}});render()};
+    li.append(b);return li;
+  }));
+  if(focus)document.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus();
+}
+const setItems=list=>save('items',{list});
+
+let tt;
+function toast(msg,undo){
+  const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=msg;t.hidden=false;b.hidden=!undo;
+  b.onclick=()=>{t.hidden=true;undo()};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?6000:2200);
+}
+const note=m=>{$('note').textContent=m;$('note').hidden=!m};
+
+// follow midnight if the page stays open on today
+function roll(){
+  const n=key(today());if(n===seen)return;
+  const was=key(sel)===seen;seen=n;if(was)sel=today();if(!editing)render();
+}
+document.addEventListener('visibilitychange',()=>document.hidden||roll());setInterval(roll,30000);
+
+$('prev').onclick=()=>{sel=plus(monday(sel),-1);render()};
+$('next').onclick=()=>{const d=plus(monday(sel),13),n=today();sel=d>n?n:d;render()};
+$('edit').onclick=()=>{if(editing&&$('newname').value.trim())addItem();editing=!editing;render()};
+function addItem(){
+  const v=$('newname').value.trim();if(!v)return;
+  setItems([...items(),{id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:v}]);
+  $('newname').value='';render();
+}
+$('add').onsubmit=e=>{e.preventDefault();addItem()};
+$('copy').onclick=async()=>{
+  const m=monday(sel),s='Mutabaah '+short(m)+' – '+short(plus(m,6))+'\n\n'+items().map(i=>i.name+' '+ticks(i.id).length+'/7').join('\n');
+  try{await navigator.clipboard.writeText(s);toast('Summary copied')}catch{toast('Could not copy on this browser')}
+};
+
+function local(){
+  const K='mutabaah';let ok=true;
+  const load=()=>{try{data=JSON.parse(localStorage.getItem(K))||{}}catch{ok=false}};
+  load();
+  save=(k,v)=>{if(ok)load();data[k]=v;try{localStorage.setItem(K,JSON.stringify(data))}catch{note('This browser is blocking storage, so ticks will not be kept.')}};
+  addEventListener('storage',()=>{load();if(!editing)render()});
+  ready=true;render();
+}
+function synced(db,uid){
+  const col='data/users/'+uid,dirty=new Set(),busy=new Set();
+  const flush=async k=>{
+    if(busy.has(k))return;busy.add(k);
+    while(dirty.has(k)){
+      const v=data[k];
+      try{await db.doc(col+'/'+k).set(v);if(data[k]===v)dirty.delete(k);if(!dirty.size)note('')}
+      catch{note('Not saved yet. Trying again…');await new Promise(r=>setTimeout(r,4000))}
+    }
+    busy.delete(k);
+  };
+  save=(k,v)=>{data[k]=v;dirty.add(k);flush(k)};
+  const fail=()=>{if(!ready)note('Could not load your ticks. Check your connection and reopen this page.')};
+  const timer=setTimeout(fail,10000);
+  db.collection(col).onSnapshot(s=>{
+    if(s.metadata?.fromCache&&!ready)return; // never edit on top of a stale copy
+    const next={};s.docs.forEach(d=>next[d.id]=d.data());dirty.forEach(k=>next[k]=data[k]);
+    data=next;if(!ready){ready=true;clearTimeout(timer);note('')}
+    if(!editing)render();
+  },()=>{clearTimeout(timer);fail()});
+}
+async function start(s){
+  if(s?.sel){const d=new Date(s.sel+'T00:00');if(d<=today())sel=d;$('newname').value=s.add||''}
+  render();
+  if(!window.claude?.use)return local();
+  note('Loading…');
+  let db,uid;
+  try{const[a,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=a;uid=a&&u&&await u.id()}catch{}
+  if(db&&uid)synced(db,uid);else{local();note('Ticks are kept on this device only.')}
+  if(s?.editing){editing=true;render()}
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({sel:key(sel)===seen?'':key(sel),editing,add:$('newname').value}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+if('serviceWorker'in navigator&&!window.claude&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
