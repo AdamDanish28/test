@@ -69,25 +69,31 @@ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const today=()=>plus(new Date(),0);
 const monday=d=>plus(d,-((d.getDay()+6)%7));
+const START=4; // weeks run Thursday (4) to Wednesday
+const first=d=>plus(d,-((d.getDay()-START+7)%7));
 const short=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 
-// data: {items:{list:[{id,name}]}, 'w-YYYY-MM-DD':{d:{itemId:[0..6]}}}, week keyed by its Monday
+// data: {items:{list:[{id,name}]}, 'w-YYYY-MM-DD':{d:{itemId:[0..6]}}}
+// Storage is always keyed by Monday (0 = Monday), whatever day the shown week starts on.
 let data={},sel=today(),seen=key(sel),editing=false,ready=false,save;
 const items=()=>data.items?.list||DEFAULTS;
-const wk=()=>'w-'+key(monday(sel));
-const ticks=id=>data[wk()]?.d?.[id]||[];
+const wk=d=>'w-'+key(monday(d));
+const at=d=>(d.getDay()+6)%7;
+const stored=(id,d)=>data[wk(d)]?.d?.[id]||[];
+// positions 0..6 within the shown week that are ticked
+const ticks=id=>[0,1,2,3,4,5,6].filter(i=>{const d=plus(first(sel),i);return stored(id,d).includes(at(d))});
 
 function render(){
-  const mon=monday(sel),now=today(),idx=(sel.getDay()+6)%7;
-  $('range').textContent=short(mon)+' – '+short(plus(mon,6));
-  $('next').disabled=plus(mon,7)>now;
+  const from=first(sel),now=today(),idx=(sel.getDay()-START+7)%7;
+  $('range').textContent=short(from)+' – '+short(plus(from,6));
+  $('next').disabled=plus(from,7)>now;
   const days=$('days');
   if(!days.children.length)for(let i=0;i<7;i++){
-    const b=document.createElement('button');b.append('MTWTFSS'[i],document.createElement('b'));
-    b.onclick=()=>{sel=plus(monday(sel),i);render()};days.append(b);
+    const b=document.createElement('button');b.append('SMTWTFS'[(START+i)%7],document.createElement('b'));
+    b.onclick=()=>{sel=plus(first(sel),i);render()};days.append(b);
   }
   [...days.children].forEach((b,i)=>{
-    const d=plus(mon,i);b.lastChild.textContent=d.getDate();b.disabled=d>now;
+    const d=plus(from,i);b.lastChild.textContent=d.getDate();b.disabled=d>now;
     b.className=+d===+now?'now':'';b.setAttribute('aria-pressed',i===idx);
     b.setAttribute('aria-label',d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}));
   });
@@ -111,7 +117,7 @@ function render(){
     b.setAttribute('aria-label',it.name+', '+t.length+' of 7 this week');
     b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 12.5 3.5 3.5L17 9"/></svg><span class="name"></span><span class="dots">'+[0,1,2,3,4,5,6].map(i=>'<i'+(t.includes(i)?' class="on"':'')+'></i>').join('')+'</span><span class="num">'+t.length+'/7</span>';
     b.querySelector('.name').textContent=it.name;
-    b.onclick=()=>{roll();const k=wk(),i=(sel.getDay()+6)%7,c=ticks(it.id);
+    b.onclick=()=>{roll();const k=wk(sel),i=at(sel),c=stored(it.id,sel);
       save(k,{d:{...data[k]?.d,[it.id]:c.includes(i)?c.filter(n=>n!==i):[...c,i].sort()}});render()};
     li.append(b);return li;
   }));
@@ -133,8 +139,8 @@ function roll(){
 }
 document.addEventListener('visibilitychange',()=>document.hidden||roll());setInterval(roll,30000);
 
-$('prev').onclick=()=>{sel=plus(monday(sel),-1);render()};
-$('next').onclick=()=>{const d=plus(monday(sel),13),n=today();sel=d>n?n:d;render()};
+$('prev').onclick=()=>{sel=plus(first(sel),-1);render()};
+$('next').onclick=()=>{const d=plus(first(sel),13),n=today();sel=d>n?n:d;render()};
 $('edit').onclick=()=>{if(editing&&$('newname').value.trim())addItem();editing=!editing;render()};
 function addItem(){
   const v=$('newname').value.trim();if(!v)return;
@@ -143,7 +149,7 @@ function addItem(){
 }
 $('add').onsubmit=e=>{e.preventDefault();addItem()};
 $('copy').onclick=async()=>{
-  const m=monday(sel),s='Mutabaah '+short(m)+' – '+short(plus(m,6))+'\n\n'+items().map(i=>i.name+' '+ticks(i.id).length+'/7').join('\n');
+  const m=first(sel),s='Mutabaah '+short(m)+' – '+short(plus(m,6))+'\n\n'+items().map(i=>i.name+' '+ticks(i.id).length+'/7').join('\n');
   try{await navigator.clipboard.writeText(s);toast('Summary copied')}catch{toast('Could not copy on this browser')}
 };
 

@@ -2,7 +2,7 @@
 
 A minimalist weekly checklist for daily amal. Tap a row to tick it for the day; each row shows its total for the week, e.g. `Tahajud 3/7`.
 
-- Weeks run Monday to Sunday. Counts start from 0 each week and past weeks are kept.
+- Weeks run Thursday to Wednesday. Counts start from 0 each week and past weeks are kept.
 - Tap an earlier day to fill in something you forgot.
 - **Copy summary** copies the week as plain text, ready to paste into WhatsApp.
 - **Edit list** adds, renames or removes items.
